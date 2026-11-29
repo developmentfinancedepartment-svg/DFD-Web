@@ -484,6 +484,18 @@ onUnmounted(() => {
   min-height: 100vh;
 }
 
+@media (max-width: 991.98px) {
+  .gallery-page {
+    padding-top: 68px;
+  }
+}
+
+@media (max-width: 767px) {
+  .gallery-page {
+    padding-top: 52px;
+  }
+}
+
 /* Top Hero Header */
 .gallery-hero {
   background: linear-gradient(135deg, #004d5a 0%, #008795 100%);
@@ -551,6 +563,33 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   gap: 0.75rem;
+}
+
+@media (max-width: 639.98px) {
+  .filter-dropdown-area {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.375rem;
+    width: 100%;
+  }
+
+  .custom-dropdown {
+    width: 100% !important;
+    min-width: 100% !important;
+  }
+
+  .dropdown-btn {
+    width: 100% !important;
+    min-width: 100% !important;
+  }
+
+  .dropdown-menu-list {
+    width: 100% !important;
+    min-width: 100% !important;
+    left: 0 !important;
+    right: 0 !important;
+  }
 }
 
 .filter-label {
@@ -709,15 +748,33 @@ onUnmounted(() => {
   font-weight: 600;
   margin-bottom: 15px;
   letter-spacing: 0.5px;
+  word-break: break-word;
 }
 
 .hero-subtitle {
-  color: rgba(255, 255, 255, 0.5);
+  color: rgba(255, 255, 255, 0.7);
   font-size: 1rem;
   opacity: 0.9;
   max-width: 800px;
+  width: 100%;
   margin: 0 auto;
   line-height: 1.6;
+  word-break: break-word;
+}
+
+@media (max-width: 640px) {
+  .hero-header {
+    padding: 2.25rem 1rem;
+  }
+  .hero-title {
+    font-size: 1.65rem;
+    line-height: 1.3;
+    margin-bottom: 10px;
+  }
+  .hero-subtitle {
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
 }
 
 /* Gallery Grid - Centered Flexbox Layout */

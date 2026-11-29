@@ -153,7 +153,7 @@
           </div>
 
           <!-- Label Typography -->
-          <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 text-center mt-2 leading-snug min-h-[32px] flex items-center justify-center">
+          <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 text-center mt-2 leading-snug min-h-[32px] flex items-center justify-center px-3 break-words max-w-full">
             {{ stat.label }}
           </div>
         </div>
@@ -735,10 +735,20 @@ onBeforeUnmount(() => {
   transform: translateY(-50%);
   left: 5%;
   max-width: 620px;
+  width: 90%;
+  box-sizing: border-box;
   z-index: 10;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+}
+
+@media (max-width: 768px) {
+  .hero-overlay {
+    left: 4%;
+    width: 92%;
+    padding: 0 4px;
+  }
 }
 
 .hero-tagline {
@@ -1267,14 +1277,34 @@ onBeforeUnmount(() => {
 }
 
 @media (max-width: 768px) {
+  .hero-tagline {
+    font-size: 0.95rem;
+    margin-top: 1.5rem;
+    margin-bottom: 0.5rem;
+    letter-spacing: 0.8px;
+    word-break: break-word;
+  }
+  .hero-title {
+    margin-bottom: 1rem;
+    max-width: 100%;
+  }
   .title-line-1 {
-    font-size: 24px;
-    font-weight: 500;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+    word-break: break-word;
   }
   .title-line-2 {
-    font-size: 34px;
-  
-    font-style: italic;}
+    font-size: 1.75rem;
+    line-height: 1.25;
+    font-style: italic;
+    word-break: break-word;
+  }
+  .hero-btn {
+    margin-top: 1rem;
+    padding: 10px 24px;
+    font-size: 0.85rem;
+  }
   .management-grid {
     grid-template-columns: 1fr;
   }
@@ -1285,7 +1315,7 @@ onBeforeUnmount(() => {
     font-size: 1.8rem;
   }
   .home-container {
-    padding-top: 50px;
+    padding-top: 0;
   }
 }
 

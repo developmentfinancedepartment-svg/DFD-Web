@@ -1,6 +1,6 @@
 ﻿<template>
   <div class="header-wrapper">
-    <header class="main-header" :class="{ 'navbar-scrolled': isScrolled || !isHomePage }">
+    <header class="main-header" :class="{ 'navbar-scrolled': isScrolled || !isHomePage || !isCollapsed }">
       <!-- Top Bar: Social, Language Switcher -->
       <div class="top-bar d-none d-lg-flex">
       <div class="container-fluid d-flex justify-content-between align-items-center">
@@ -73,7 +73,7 @@
             <img src="../../assets/national-emblem.svg" class="gov-logo" alt="National Emblem" />
             <div class="brand-divider"></div>
             <!-- <img src="../../assets/dfd-logo.png" class="dfd-logo" alt="DFD Logo" /> -->
-            <div class="brand-text d-none d-md-block">
+            <div class="brand-text">
               <div class="dept-name">
                 <span class="dept-small">{{ $t('nav.deptSmall') }}</span>
                 <span class="dept-main">{{ $t('nav.deptMain') }}</span>
@@ -99,7 +99,10 @@
                 <!-- Nav Links -->
         <div class="collapse navbar-collapse d-xl-flex justify-content-between" :class="{ show: !isCollapsed }">
           <!-- Mobile Trilingual Switcher (Visible only in collapsed mobile menu) -->
-          <div class="mobile-lang-bar d-xl-none my-2.5 py-2 px-3 rounded-xl bg-white/10 d-flex justify-content-center align-items-center gap-2">
+          <div
+            class="mobile-lang-bar d-xl-none mb-4 py-2 px-3 rounded-xl bg-white/10 d-flex justify-content-center align-items-center gap-2"
+            style="margin-bottom: 16px !important;"
+          >
             <button
               type="button"
               class="lang-btn"
@@ -128,79 +131,12 @@
             </button>
           </div>
 
-          <ul class="navbar-nav mx-auto align-items-xl-center">
-            <li class="nav-item">
-              <router-link
-                to="/"
-                class="nav-link text-base font-medium text-white/80 transition-colors duration-200 hover:text-[#00c5d6]"
-                exact-active-class="!text-[#00c5d6] !font-bold"
-                active-class="!text-[#00c5d6] !font-bold"
-                @click="closeNavbar"
-              >{{ $t('nav.home') }}</router-link>
-            </li>
-            <li class="nav-item">
-              <router-link
-                to="/About"
-                class="nav-link text-base font-medium text-white/80 transition-colors duration-200 hover:text-[#00c5d6]"
-                active-class="!text-[#00c5d6] !font-bold"
-                @click="closeNavbar"
-              >{{ $t('nav.about') }}</router-link>
-            </li>
-            <li class="nav-item">
-              <router-link
-                to="/Services"
-                class="nav-link text-base font-medium text-white/80 transition-colors duration-200 hover:text-[#00c5d6]"
-                active-class="_"
-                exact-active-class="_"
-                :class="{ '!text-[#00c5d6] !font-bold active': isServicesActive }"
-                @click="handleServicesClick"
-              >{{ servicesNavLabel }}</router-link>
-            </li>
-            <li class="nav-item">
-              <router-link
-                to="/publications"
-                class="nav-link text-base font-medium text-white/80 transition-colors duration-200 hover:text-[#00c5d6]"
-                active-class="!text-[#00c5d6] !font-bold"
-                @click="closeNavbar"
-              >{{ $t('nav.publications') }}</router-link>
-            </li>
-            <li class="nav-item">
-              <router-link
-                to="/gallery"
-                class="nav-link text-base font-medium text-white/80 transition-colors duration-200 hover:text-[#00c5d6]"
-                active-class="!text-[#00c5d6] !font-bold"
-                @click="closeNavbar"
-              >{{ $t('nav.gallery') }}</router-link>
-            </li>
-            <li class="nav-item">
-              <router-link
-                to="/team"
-                class="nav-link text-base font-medium text-white/80 transition-colors duration-200 hover:text-[#00c5d6]"
-                active-class="_"
-                exact-active-class="_"
-                :class="{ '!text-[#00c5d6] !font-bold active': isTeamPage && !isRtiActive }"
-                @click="handleTeamClick"
-              >{{ $t('nav.team') }}</router-link>
-            </li>
-            <li class="nav-item">
-              <a
-                href="#/team#rti-section"
-                class="nav-link text-base font-medium text-white/80 transition-colors duration-200 hover:text-[#00c5d6] cursor-pointer"
-                :class="{ '!text-[#00c5d6] !font-bold active': isTeamPage && isRtiActive }"
-                @click.prevent="handleRtiClick"
-              >{{ rtiNavLabel }}</a>
-            </li>
-            <li class="nav-item">
-              <router-link
-                to="/Contact"
-                class="nav-link text-base font-medium text-white/80 transition-colors duration-200 hover:text-[#00c5d6]"
-                active-class="!text-[#00c5d6] !font-bold"
-                @click="closeNavbar"
-              >{{ $t('nav.contact') }}</router-link>
-            </li>
-          </ul>
-          
-          <div class="search-container-wrapper mt-3 mt-xl-0" ref="searchWrapperRef">
+          <!-- Search bar (Top of mobile drawer before navigation links, and desktop right position) -->
+          <div
+            class="search-container-wrapper mt-4 mb-3 my-xl-0 order-xl-last"
+            style="margin-top: 16px; margin-bottom: 14px;"
+            ref="searchWrapperRef"
+          >
             <div class="search-container position-relative">
               <input 
                 ref="navbarSearchInput"
@@ -355,6 +291,78 @@
               </transition>
             </div>
           </div>
+
+          <ul class="navbar-nav mx-auto align-items-xl-center">
+            <li class="nav-item">
+              <router-link
+                to="/"
+                class="nav-link text-base font-medium text-white/80 transition-colors duration-200 hover:text-[#00c5d6]"
+                exact-active-class="!text-[#00c5d6] !font-bold"
+                active-class="!text-[#00c5d6] !font-bold"
+                @click="closeNavbar"
+              >{{ $t('nav.home') }}</router-link>
+            </li>
+            <li class="nav-item">
+              <router-link
+                to="/About"
+                class="nav-link text-base font-medium text-white/80 transition-colors duration-200 hover:text-[#00c5d6]"
+                active-class="!text-[#00c5d6] !font-bold"
+                @click="closeNavbar"
+              >{{ $t('nav.about') }}</router-link>
+            </li>
+            <li class="nav-item">
+              <router-link
+                to="/Services"
+                class="nav-link text-base font-medium text-white/80 transition-colors duration-200 hover:text-[#00c5d6]"
+                active-class="_"
+                exact-active-class="_"
+                :class="{ '!text-[#00c5d6] !font-bold active': isServicesActive }"
+                @click="handleServicesClick"
+              >{{ servicesNavLabel }}</router-link>
+            </li>
+            <li class="nav-item">
+              <router-link
+                to="/publications"
+                class="nav-link text-base font-medium text-white/80 transition-colors duration-200 hover:text-[#00c5d6]"
+                active-class="!text-[#00c5d6] !font-bold"
+                @click="closeNavbar"
+              >{{ $t('nav.publications') }}</router-link>
+            </li>
+            <li class="nav-item">
+              <router-link
+                to="/gallery"
+                class="nav-link text-base font-medium text-white/80 transition-colors duration-200 hover:text-[#00c5d6]"
+                active-class="!text-[#00c5d6] !font-bold"
+                @click="closeNavbar"
+              >{{ $t('nav.gallery') }}</router-link>
+            </li>
+            <li class="nav-item">
+              <router-link
+                to="/team"
+                class="nav-link text-base font-medium text-white/80 transition-colors duration-200 hover:text-[#00c5d6]"
+                active-class="_"
+                exact-active-class="_"
+                :class="{ '!text-[#00c5d6] !font-bold active': isTeamPage && !isRtiActive }"
+                @click="handleTeamClick"
+              >{{ $t('nav.team') }}</router-link>
+            </li>
+            <li class="nav-item">
+              <a
+                href="#/team#rti"
+                class="nav-link text-base font-medium text-white/80 transition-colors duration-200 hover:text-[#00c5d6] cursor-pointer"
+                :class="{ '!text-[#00c5d6] !font-bold active': isTeamPage && isRtiActive }"
+                @click.prevent="handleRtiClick"
+              >{{ rtiNavLabel }}</a>
+            </li>
+            <li class="nav-item">
+              <router-link
+                to="/Contact"
+                class="nav-link text-base font-medium text-white/80 transition-colors duration-200 hover:text-[#00c5d6]"
+                active-class="!text-[#00c5d6] !font-bold"
+                @click="closeNavbar"
+              >{{ $t('nav.contact') }}</router-link>
+            </li>
+          </ul>
         </div>
       </div>
     </nav>
@@ -624,12 +632,12 @@ export default {
       this.closeNavbar();
       this.isRtiActive = true;
       if (this.isTeamPage) {
-        if (this.$route.hash !== '#rti-section') {
-          this.$router.replace({ path: '/team', hash: '#rti-section' }).catch(() => {});
+        if (this.$route.hash !== '#rti' && this.$route.hash !== '#rti-section') {
+          this.$router.replace({ path: '/team', hash: '#rti' }).catch(() => {});
         }
         this.scrollToRti();
       } else {
-        this.$router.push({ path: '/team', hash: '#rti-section' }).then(() => {
+        this.$router.push({ path: '/team', hash: '#rti' }).then(() => {
           this.scrollToRti();
         }).catch(() => {});
       }
@@ -948,6 +956,12 @@ export default {
   border-bottom: none !important;
 }
 
+@media (max-width: 1199px) {
+  .navbar-scrolled .primary-nav {
+    background: #00797b !important;
+  }
+}
+
 .brand-wrapper {
   display: flex;
   align-items: center;
@@ -1142,7 +1156,7 @@ export default {
 
 @media (max-width: 1199px) {
   .navbar-collapse {
-    background: #008E9B;
+    background: #00797b;
     position: absolute;
     top: 100%;
     left: 0;
@@ -1151,6 +1165,19 @@ export default {
     border-top: 1px solid rgba(255, 255, 255, 0.1);
     box-shadow: 0 10px 20px rgba(0,0,0,0.3);
   }
+  .mobile-lang-bar {
+    margin-bottom: 16px !important;
+  }
+  .search-container-wrapper {
+    margin-top: 16px !important;
+    margin-bottom: 14px !important;
+    width: 100% !important;
+    display: flex !important;
+    justify-content: center !important;
+  }
+  .search-container {
+    width: 100% !important;
+  }
   .nav-item { margin: 5px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
   .nav-item:last-child { border-bottom: none; }
   .nav-link { font-size: 0.9rem; padding: 12px 10px !important; }
@@ -1158,11 +1185,42 @@ export default {
 }
 
 @media (max-width: 767px) {
-  .brand-text { display: none; }
-  .gov-logo { height: 45px; }
+  .brand-text { display: block; }
+  .gov-logo { height: 42px; margin-right: 6px; }
   .dfd-logo { height: 60px; }
   .primary-nav { padding: 4px 8px; }
-  .brand-divider { height: 35px; }
+  .brand-divider { height: 32px; margin: 0 4px; }
+  .dept-name {
+    line-height: 1.15;
+    max-width: 220px;
+  }
+  .dept-small {
+    font-size: 0.75rem !important;
+    letter-spacing: 0.5px !important;
+  }
+  .dept-main {
+    font-size: 0.875rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.2px !important;
+    line-height: 1.2 !important;
+    white-space: normal !important;
+  }
+}
+
+@media (max-width: 420px) {
+  .gov-logo { height: 36px; margin-right: 4px; }
+  .brand-divider { height: 26px; margin: 0 2px; }
+  .dept-name {
+    max-width: 170px;
+  }
+  .dept-small {
+    font-size: 0.65rem !important;
+    letter-spacing: 0.2px !important;
+  }
+  .dept-main {
+    font-size: 0.8rem !important;
+    line-height: 1.15 !important;
+  }
 }
 
 /* Search Bar Styles & Smooth Hover Transitions */

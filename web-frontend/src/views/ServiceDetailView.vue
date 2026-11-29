@@ -1944,9 +1944,15 @@ onMounted(() => {
   }
 }
 
+@media (max-width: 991.98px) {
+  .service-hero {
+    padding: 95px 20px 65px 20px;
+  }
+}
+
 @media (max-width: 767px) {
   .service-hero {
-    padding: 110px 16px 65px 16px;
+    padding: 72px 16px 55px 16px;
     margin-bottom: -35px;
   }
   .service-title {

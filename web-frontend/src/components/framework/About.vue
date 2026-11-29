@@ -145,7 +145,13 @@ const localizedResponsibilities = computed(() => {
 
 @media (max-width: 991.98px) {
   .about-page {
-    padding-top: 76px;
+    padding-top: 68px;
+  }
+}
+
+@media (max-width: 767px) {
+  .about-page {
+    padding-top: 52px;
   }
 }
 
@@ -639,7 +645,9 @@ const localizedResponsibilities = computed(() => {
 
 .hero-container {
   max-width: 800px;
+  width: 100%;
   margin: 0 auto;
+  box-sizing: border-box;
 }
 
 .hero-title {
@@ -648,14 +656,32 @@ const localizedResponsibilities = computed(() => {
   font-weight: 600;
   margin-bottom: 15px;
   letter-spacing: 0.5px;
+  word-break: break-word;
 }
 
 .hero-subtitle {
-  color: rgba(255, 255, 255, 0.5);
+  color: rgba(255, 255, 255, 0.7);
   font-size: 1rem;
   opacity: 0.9;
   max-width: 800px;
+  width: 100%;
   margin: 0 auto;
   line-height: 1.6;
+  word-break: break-word;
+}
+
+@media (max-width: 640px) {
+  .hero-header {
+    padding: 2.25rem 1rem;
+  }
+  .hero-title {
+    font-size: 1.65rem;
+    line-height: 1.3;
+    margin-bottom: 10px;
+  }
+  .hero-subtitle {
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
 }
 </style>

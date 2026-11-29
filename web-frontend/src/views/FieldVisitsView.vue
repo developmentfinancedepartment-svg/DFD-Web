@@ -589,6 +589,18 @@ onUnmounted(() => {
   min-height: 100vh;
 }
 
+@media (max-width: 991.98px) {
+  .field-visits-page {
+    padding-top: 68px;
+  }
+}
+
+@media (max-width: 767px) {
+  .field-visits-page {
+    padding-top: 52px;
+  }
+}
+
 .hero-header {
   background: linear-gradient(135deg, #004d5a 0%, #008795 100%);
   padding: 3.8rem 1rem;

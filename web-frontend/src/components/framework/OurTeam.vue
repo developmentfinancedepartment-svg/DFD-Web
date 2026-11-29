@@ -231,7 +231,13 @@
 /* Responsive */
 @media (max-width: 768px) {
   .ourteam-page {
-    padding-top: 90px;
+    padding-top: 68px;
+  }
+}
+
+@media (max-width: 767px) {
+  .ourteam-page {
+    padding-top: 52px;
   }
 
   .team-section {

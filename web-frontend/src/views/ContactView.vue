@@ -3,7 +3,7 @@
     <!-- ================================================================= -->
     <!-- 1. TOP HERO HEADER                                                -->
     <!-- ================================================================= -->
-    <header class="hero-header text-center px-4">
+    <header class="hero-header text-center px-4 pb-20 sm:pb-24">
       <div class="hero-container">
         <h1 class="hero-title">{{ $t('contact.heroTitle') }}</h1>
         <p class="hero-subtitle">
@@ -13,11 +13,11 @@
     </header>
 
     <!-- ================================================================= -->
-    <!-- 2. FOUR KEY CONTACT CARDS (-mt-16 NEGATIVE MARGIN OVERLAP)        -->
+    <!-- 2. FOUR KEY CONTACT CARDS (-mt-10 sm:-mt-12 OVERLAP ACROSS HERO BORDER)-->
     <!-- ================================================================= -->
     <section
       id="hotline"
-      class="max-w-6xl mx-auto px-4 sm:px-8 lg:px-4 -mt-16 relative z-10"
+      class="contact-cards-section max-w-6xl mx-auto px-4 sm:px-8 lg:px-4 -mt-10 sm:-mt-12 relative z-10"
     >
       <div
         class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 max-w-6xl mx-auto"
@@ -678,7 +678,13 @@ const handleSubmitInquiry = async () => {
 
 @media (max-width: 991.98px) {
   .contact-view-page {
-    padding-top: 76px;
+    padding-top: 68px;
+  }
+}
+
+@media (max-width: 767px) {
+  .contact-view-page {
+    padding-top: 52px;
   }
 }
 
@@ -1354,13 +1360,25 @@ textarea {
 
 .hero-header {
   background: linear-gradient(135deg, #004d5a 0%, #008795 100%);
-  padding: 4.95rem 1rem;
+  padding: 4.5rem 1rem 6.5rem;
   border-bottom: 5px solid #00e5ff;
+}
+
+.contact-cards-section {
+  margin-top: -2.5rem !important; /* -mt-10: 40px overlap across cyan border */
+}
+
+@media (min-width: 640px) {
+  .contact-cards-section {
+    margin-top: -3rem !important; /* sm:-mt-12: 48px overlap */
+  }
 }
 
 .hero-container {
   max-width: 800px;
+  width: 100%;
   margin: 0 auto;
+  box-sizing: border-box;
 }
 
 .hero-title {
@@ -1369,14 +1387,32 @@ textarea {
   font-weight: 600;
   margin-bottom: 15px;
   letter-spacing: 0.5px;
+  word-break: break-word;
 }
 
 .hero-subtitle {
-  color: rgba(255, 255, 255, 0.5);
+  color: rgba(255, 255, 255, 0.7);
   font-size: 1rem;
   opacity: 0.9;
   max-width: 800px;
+  width: 100%;
   margin: 0 auto;
   line-height: 1.6;
+  word-break: break-word;
+}
+
+@media (max-width: 640px) {
+  .hero-header {
+    padding: 2.25rem 1rem 5.75rem;
+  }
+  .hero-title {
+    font-size: 1.65rem;
+    line-height: 1.3;
+    margin-bottom: 10px;
+  }
+  .hero-subtitle {
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
 }
 </style>

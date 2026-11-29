@@ -312,6 +312,18 @@ watch(
   padding-top: 96px;
 }
 
+@media (max-width: 991.98px) {
+  .search-view-page {
+    padding-top: 68px;
+  }
+}
+
+@media (max-width: 767px) {
+  .search-view-page {
+    padding-top: 52px;
+  }
+}
+
 .hero-header {
   background: linear-gradient(135deg, #004d5a 0%, #008795 100%);
   padding: 3.5rem 1rem 3rem;

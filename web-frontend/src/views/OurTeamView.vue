@@ -100,57 +100,57 @@
         <!-- ================================================================= -->
         <!-- LEVEL 0: EXECUTIVE SPOTLIGHT - DIRECTOR GENERAL                   -->
         <!-- ================================================================= -->
-        <section v-if="showSpotlight" class="spotlight-section">
-          <div class="spotlight-card">
+        <section v-if="showSpotlight" class="spotlight-section w-full max-w-full">
+          <div class="spotlight-card w-full max-w-full overflow-hidden p-4 sm:p-8">
             <!-- Teal Top Accent Bar -->
             <div class="spotlight-top-accent"></div>
 
-            <div class="spotlight-grid grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div class="spotlight-grid grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center w-full max-w-full">
               <!-- Left Column: lg:col-span-7 -->
-              <div class="spotlight-col-left lg:col-span-7">
+              <div class="spotlight-col-left lg:col-span-7 w-full max-w-full overflow-hidden">
                 <div class="spotlight-title-group">
                   <span class="spotlight-eyebrow">{{ $t('team.headOfDept') }}</span>
-                  <h2 class="spotlight-name">{{ directorGeneral.name }}</h2>
-                  <p class="spotlight-designation">{{ directorGeneral.designation }}</p>
+                  <h2 class="spotlight-name break-words">{{ directorGeneral.name }}</h2>
+                  <p class="spotlight-designation break-words">{{ directorGeneral.designation }}</p>
                 </div>
 
-                <p class="spotlight-mandate text-base leading-relaxed">
+                <p class="spotlight-mandate text-base leading-relaxed break-words">
                   {{ directorGeneral.description || 'Leading the Department of Development Finance in coordinating national concessionary credit schemes, interest subsidy mechanisms, and financial inclusion frameworks across Sri Lanka.' }}
                 </p>
 
-                <div class="spotlight-location text-sm" v-if="directorGeneral.room">
-                  <svg class="loc-icon" viewBox="0 0 20 20" fill="currentColor">
+                <div class="spotlight-location text-sm flex items-start sm:items-center gap-2 break-words" v-if="directorGeneral.room">
+                  <svg class="loc-icon mt-0.5 sm:mt-0 flex-shrink-0" viewBox="0 0 20 20" fill="currentColor">
                     <path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd" />
                   </svg>
-                  <span>{{ directorGeneral.room }}</span>
+                  <span class="break-words leading-snug">{{ directorGeneral.room }}</span>
                 </div>
               </div>
 
               <!-- Right Column: lg:col-span-5 Compact Contact Channels Panel -->
-              <div class="spotlight-col-right lg:col-span-5">
-                <div class="spotlight-contact-panel">
+              <div class="spotlight-col-right lg:col-span-5 w-full max-w-full overflow-hidden">
+                <div class="spotlight-contact-panel w-full max-w-full overflow-hidden">
                   <!-- Dynamic Contact Numbers List (Office, Ext, Mobile, Fax) - 2-Column Grid -->
-                  <div class="contact-numbers-grid grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <div class="contact-numbers-grid grid grid-cols-1 sm:grid-cols-2 gap-2 w-full">
                     <a
                       v-for="c in getAvailableContacts(directorGeneral)"
                       :key="c.type"
                       :href="c.link"
-                      class="spotlight-num-pill py-2 px-3"
+                      class="spotlight-num-pill py-2 px-3 flex items-center flex-wrap sm:flex-nowrap gap-2 w-full"
                       :class="`pill-${c.type}`"
                       :title="`Call ${c.label}: ${c.value}`"
                     >
                       <span class="num-type-badge text-xs">{{ c.label }}</span>
-                      <span class="num-val-text text-sm font-bold">{{ c.value }}</span>
+                      <span class="num-val-text text-sm font-bold break-all">{{ c.value }}</span>
                     </a>
                   </div>
 
                   <!-- Multiple Emails Stacked (1-Column Stack so long addresses do not truncate) -->
-                  <div class="emails-panel-grid flex flex-col gap-2" v-if="getEmailList(directorGeneral).length > 0">
+                  <div class="emails-panel-grid flex flex-col gap-2 w-full" v-if="getEmailList(directorGeneral).length > 0">
                     <a
                       v-for="email in getEmailList(directorGeneral)"
                       :key="email"
                       :href="'mailto:' + email"
-                      class="spotlight-email-row py-2 px-3"
+                      class="spotlight-email-row py-2 px-3 flex items-center gap-2.5 w-full max-w-full overflow-hidden"
                       :title="`Send email to ${email}`"
                     >
                       <!-- Compact email icon container -->
@@ -160,7 +160,7 @@
                           <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" />
                         </svg>
                       </div>
-                      <span class="email-row-text text-sm font-semibold truncate">{{ email }}</span>
+                      <span class="email-row-text text-sm font-semibold break-all leading-snug">{{ email }}</span>
                     </a>
                   </div>
                 </div>
@@ -1547,6 +1547,18 @@ onUnmounted(() => {
   padding-top: 96px;
 }
 
+@media (max-width: 991.98px) {
+  .team-page {
+    padding-top: 68px;
+  }
+}
+
+@media (max-width: 767px) {
+  .team-page {
+    padding-top: 52px;
+  }
+}
+
 .container { 
   max-width: 1440px !important;
   margin: 0 auto;
@@ -1565,15 +1577,33 @@ onUnmounted(() => {
   font-weight: 600;
   margin-bottom: 15px;
   letter-spacing: 0.5px;
+  word-break: break-word;
 }
 
 .hero-subtitle {
-  color: rgba(255, 255, 255, 0.5);
+  color: rgba(255, 255, 255, 0.7);
   font-size: 1rem;
   opacity: 0.9;
   max-width: 800px;
+  width: 100%;
   margin: 0 auto;
   line-height: 1.6;
+  word-break: break-word;
+}
+
+@media (max-width: 640px) {
+  .hero-header {
+    padding: 2.25rem 1rem;
+  }
+  .hero-title {
+    font-size: 1.65rem;
+    line-height: 1.3;
+    margin-bottom: 10px;
+  }
+  .hero-subtitle {
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
 }
 
 .text-teal {
@@ -1701,6 +1731,33 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   gap: 0.75rem;
+}
+
+@media (max-width: 639.98px) {
+  .filter-dropdown-area {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.375rem;
+    width: 100%;
+  }
+
+  .custom-dropdown {
+    width: 100% !important;
+    min-width: 100% !important;
+  }
+
+  .dropdown-btn {
+    width: 100% !important;
+    min-width: 100% !important;
+  }
+
+  .dropdown-menu-list {
+    width: 100% !important;
+    min-width: 100% !important;
+    left: 0 !important;
+    right: 0 !important;
+  }
 }
 
 .filter-label {
@@ -1901,7 +1958,16 @@ onUnmounted(() => {
   box-shadow: 0 10px 30px rgba(0, 135, 149, 0.06);
   padding: 2.25rem;
   overflow: hidden;
+  max-width: 100%;
+  box-sizing: border-box;
   transition: box-shadow 0.3s ease;
+}
+
+@media (max-width: 640px) {
+  .spotlight-card {
+    padding: 1.25rem;
+    border-radius: 20px;
+  }
 }
 
 .spotlight-card:hover {
