@@ -27,60 +27,107 @@ function parseJwtPayload(token) {
   }
 }
 
-function clearLegacyLocalStorage() {
+export function getStoredToken() {
+  return (
+    sessionStorage.getItem("accessToken") ||
+    localStorage.getItem("accessToken") ||
+    getCookie("accessToken") ||
+    ""
+  );
+}
+
+export function setStoredSession(token, role, username, rememberDevice = false) {
+  if (rememberDevice) {
+    localStorage.setItem("accessToken", token);
+    localStorage.setItem("role", role || "");
+    localStorage.setItem("username", username || "");
+    localStorage.setItem("rememberDevice", "true");
+    sessionStorage.removeItem("accessToken");
+    sessionStorage.removeItem("role");
+    sessionStorage.removeItem("username");
+  } else {
+    sessionStorage.setItem("accessToken", token);
+    sessionStorage.setItem("role", role || "");
+    sessionStorage.setItem("username", username || "");
+    localStorage.removeItem("accessToken");
+    localStorage.removeItem("role");
+    localStorage.removeItem("username");
+    localStorage.removeItem("rememberDevice");
+  }
+}
+
+export function clearStoredSession() {
+  sessionStorage.removeItem("accessToken");
+  sessionStorage.removeItem("role");
+  sessionStorage.removeItem("username");
   localStorage.removeItem("token");
   localStorage.removeItem("accessToken");
   localStorage.removeItem("role");
   localStorage.removeItem("username");
+  localStorage.removeItem("rememberDevice");
+  document.cookie = "accessToken=; Path=/; Max-Age=0; SameSite=Lax";
 }
 
 export const useAuthStore = defineStore("auth", {
   state: () => {
-    clearLegacyLocalStorage();
+    const token = getStoredToken();
+    const payload = parseJwtPayload(token);
 
-    const accessToken = getCookie("accessToken");
-    const payload = parseJwtPayload(accessToken);
+    const savedRole =
+      sessionStorage.getItem("role") ||
+      localStorage.getItem("role") ||
+      payload?.role ||
+      (Array.isArray(payload?.roles) && payload.roles.length > 0 ? payload.roles[0] : "");
 
-    if (accessToken) {
-      axios.defaults.headers.common["Authorization"] = `Bearer ${accessToken}`;
+    const savedUsername =
+      sessionStorage.getItem("username") ||
+      localStorage.getItem("username") ||
+      payload?.sub ||
+      "";
+
+    if (token) {
+      axios.defaults.headers.common["Authorization"] = `Bearer ${token}`;
     }
 
     return {
-      accessToken: accessToken || "",
-      role:
-        payload?.role ||
-        (Array.isArray(payload?.roles) && payload.roles.length > 0
-          ? payload.roles[0]
-          : ""),
-      username: payload?.sub || "",
+      accessToken: token || "",
+      role: savedRole || "",
+      username: savedUsername || "",
       status: "",
+      lastActivityTime: Date.now(),
     };
   },
 
   getters: {
-    isAuthenticated: (state) => !!(state.accessToken || getCookie("accessToken")),
+    isAuthenticated: (state) => !!(state.accessToken || getStoredToken()),
     isSuperAdmin: (state) => state.role === "ROLE_SUPERADMIN",
   },
 
   actions: {
-    async login(credentials) {
+    async login(credentials, rememberDevice = false) {
       try {
-        clearLegacyLocalStorage();
-
         const response = await baseURL.post("/api/auth/login", credentials, {
           withCredentials: true,
         });
-        const { accessToken, roles, username } = response.data;
 
-        const cookieToken = getCookie("accessToken") || accessToken || "";
-        this.accessToken = cookieToken;
-        this.role = roles && roles.length > 0 ? roles[0] : "";
-        this.username = username || "";
+        const { accessToken, roles, username } = response.data;
+        const finalToken = accessToken || getCookie("accessToken") || "";
+        const role = roles && roles.length > 0 ? roles[0] : "";
+        const user = username || "";
+
+        // Secure token storage: sessionStorage by default, localStorage only if rememberDevice checked
+        setStoredSession(finalToken, role, user, rememberDevice);
+
+        this.accessToken = finalToken;
+        this.role = role;
+        this.username = user;
+        this.lastActivityTime = Date.now();
 
         if (this.accessToken) {
           axios.defaults.headers.common["Authorization"] = `Bearer ${this.accessToken}`;
         }
         this.status = "success";
+        return response.data;
       } catch (error) {
         this.status = "error";
         throw error;
@@ -91,16 +138,20 @@ export const useAuthStore = defineStore("auth", {
       try {
         await baseURL.post("/api/auth/logout", {}, { withCredentials: true });
       } catch {
-        // Ignore network/401 errors during logout cleanup
+        // Ignore network errors during logout
       }
 
-      document.cookie = "accessToken=; Path=/; Max-Age=0; SameSite=Lax";
+      clearStoredSession();
       this.accessToken = "";
       this.role = "";
       this.username = "";
-      clearLegacyLocalStorage();
       delete axios.defaults.headers.common["Authorization"];
       this.status = "";
+      this.lastActivityTime = 0;
+    },
+
+    touchActivity() {
+      this.lastActivityTime = Date.now();
     },
   },
 });

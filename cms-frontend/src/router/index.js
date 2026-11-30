@@ -15,6 +15,7 @@ import StaffMember from "@/components/StaffMember.vue";
 import EditStaff from "@/components/EditStaff.vue";
 import AdminManagement from "@/components/AdminManagement.vue"
 import AuditLogs from "@/components/AuditLogs.vue"
+import AuditLogsView from "@/views/AuditLogsView.vue"
 import ManageSchemes from "@/components/ManageSchemes.vue"
 import ManageNewsView from "@/views/ManageNewsView.vue"
 import AdminPublicationsView from "@/views/AdminPublicationsView.vue"
@@ -48,6 +49,10 @@ const router = createRouter({
     {
       path: "/home/staff",
       redirect: "/home/staff/category",
+    },
+    {
+      path: "/audit-logs",
+      redirect: "/home/audit-logs",
     },
     {
       path: "/home",
@@ -233,11 +238,10 @@ const router = createRouter({
         {
           path: "audit-logs",
           name: "audit-logs",
-          component: AuditLogs,
+          component: AuditLogsView,
           meta: {
             title: "Audit Logs",
             requiresAuth: true,
-            requiresSuperAdmin: true,
           }
         }
       ],

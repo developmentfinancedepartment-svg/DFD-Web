@@ -4,12 +4,15 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.logic.springjwt.models.GalleryItem;
 import com.logic.springjwt.repository.GalleryRepository;
+import com.logic.springjwt.security.services.AuditLogService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -26,13 +29,15 @@ import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 
-@CrossOrigin(originPatterns = "*", allowCredentials = "true", maxAge = 3600)
 @RestController
 @RequestMapping("/api/v1/gallery")
 public class GalleryController {
 
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
     private final GalleryRepository galleryRepository;
+
+    @Autowired(required = false)
+    private AuditLogService auditLogService;
 
     public GalleryController(GalleryRepository galleryRepository) {
         this.galleryRepository = galleryRepository;
@@ -56,6 +61,7 @@ public class GalleryController {
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("hasAnyRole('ADMIN', 'SUPERADMIN')")
     public ResponseEntity<?> createGalleryItem(
             @RequestParam("title") String title,
             @RequestParam("category") String category,
@@ -84,6 +90,9 @@ public class GalleryController {
             }
 
             GalleryItem savedItem = galleryRepository.save(item);
+            if (auditLogService != null) {
+                auditLogService.recordAction("CREATE_GALLERY", "GALLERY", "Created gallery item: " + savedItem.getTitle(), "SUCCESS");
+            }
             return ResponseEntity.status(HttpStatus.CREATED).body(savedItem);
         } catch (IOException e) {
             e.printStackTrace();
@@ -134,6 +143,7 @@ public class GalleryController {
     }
 
     @RequestMapping(value = "/{id}", method = {RequestMethod.PUT, RequestMethod.PATCH}, consumes = MediaType.APPLICATION_JSON_VALUE)
+    @PreAuthorize("hasAnyRole('ADMIN', 'SUPERADMIN')")
     public ResponseEntity<?> updateGalleryItemJson(@PathVariable Long id, @RequestBody GalleryItem updateData) {
         return galleryRepository.findById(id)
                 .map(existingItem -> {
@@ -153,6 +163,7 @@ public class GalleryController {
     }
 
     @RequestMapping(value = "/{id}", method = {RequestMethod.PUT, RequestMethod.PATCH}, consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("hasAnyRole('ADMIN', 'SUPERADMIN')")
     public ResponseEntity<?> updateGalleryItemMultipart(
             @PathVariable Long id,
             @RequestParam(value = "title", required = false) String title,
@@ -250,6 +261,7 @@ public class GalleryController {
     }
 
     @RequestMapping(value = "/{id}", method = {RequestMethod.PUT, RequestMethod.PATCH})
+    @PreAuthorize("hasAnyRole('ADMIN', 'SUPERADMIN')")
     public ResponseEntity<?> updateGalleryItem(
             @PathVariable Long id,
             @RequestParam(value = "title", required = false) String title,
@@ -260,6 +272,7 @@ public class GalleryController {
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'SUPERADMIN')")
     public ResponseEntity<?> deleteGalleryItem(@PathVariable Long id) {
         return galleryRepository.findById(id)
                 .map(item -> {
@@ -274,6 +287,9 @@ public class GalleryController {
                     } catch (Exception ignored) {
                     }
                     galleryRepository.delete(item);
+                    if (auditLogService != null) {
+                        auditLogService.recordAction("DELETE_GALLERY", "GALLERY", "Deleted gallery item ID " + id + ": " + item.getTitle(), "SUCCESS");
+                    }
                     return ResponseEntity.noContent().build();
                 })
                 .orElse(ResponseEntity.notFound().build());

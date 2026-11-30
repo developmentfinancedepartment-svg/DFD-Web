@@ -2,12 +2,15 @@ package com.logic.springjwt.controllers;
 
 import com.logic.springjwt.models.Publication;
 import com.logic.springjwt.repository.PublicationRepository;
+import com.logic.springjwt.security.services.AuditLogService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -21,12 +24,14 @@ import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.util.List;
 
-@CrossOrigin(originPatterns = "*", allowCredentials = "true", maxAge = 3600)
 @RestController
 @RequestMapping("/api/v1/publications")
 public class PublicationController {
 
     private final PublicationRepository publicationRepository;
+
+    @Autowired(required = false)
+    private AuditLogService auditLogService;
 
     public PublicationController(PublicationRepository publicationRepository) {
         this.publicationRepository = publicationRepository;
@@ -107,6 +112,7 @@ public class PublicationController {
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("hasAnyRole('ADMIN', 'SUPERADMIN')")
     public ResponseEntity<?> createPublication(
             @RequestParam("title") String title,
             @RequestParam("year") String year,
@@ -190,6 +196,9 @@ public class PublicationController {
             }
 
             Publication saved = publicationRepository.save(publication);
+            if (auditLogService != null) {
+                auditLogService.recordAction("CREATE_PUBLICATION", "PUBLICATION", "Created publication: " + saved.getTitle(), "SUCCESS");
+            }
             return ResponseEntity.status(HttpStatus.CREATED).body(saved);
         } catch (IOException e) {
             e.printStackTrace();
@@ -203,6 +212,7 @@ public class PublicationController {
     }
 
     @PutMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("hasAnyRole('ADMIN', 'SUPERADMIN')")
     public ResponseEntity<?> updatePublication(
             @PathVariable Long id,
             @RequestParam("title") String title,
@@ -292,6 +302,9 @@ public class PublicationController {
                         }
 
                         Publication updated = publicationRepository.save(publication);
+                        if (auditLogService != null) {
+                            auditLogService.recordAction("UPDATE_PUBLICATION", "PUBLICATION", "Updated publication ID " + id + ": " + updated.getTitle(), "SUCCESS");
+                        }
                         return ResponseEntity.ok(updated);
                     } catch (IOException e) {
                         e.printStackTrace();
@@ -331,21 +344,29 @@ public class PublicationController {
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'SUPERADMIN')")
     public ResponseEntity<?> deletePublication(@PathVariable Long id) {
         return publicationRepository.findById(id)
                 .map(pub -> {
                     publicationRepository.delete(pub);
+                    if (auditLogService != null) {
+                        auditLogService.recordAction("DELETE_PUBLICATION", "PUBLICATION", "Deleted publication ID " + id + ": " + pub.getTitle(), "SUCCESS");
+                    }
                     return ResponseEntity.ok().build();
                 })
                 .orElse(ResponseEntity.notFound().build());
     }
 
     @PatchMapping("/{id}/toggle-status")
+    @PreAuthorize("hasAnyRole('ADMIN', 'SUPERADMIN')")
     public ResponseEntity<Publication> toggleStatus(@PathVariable Long id) {
         return publicationRepository.findById(id)
                 .map(pub -> {
                     pub.setActive(!pub.isActive());
                     Publication updated = publicationRepository.save(pub);
+                    if (auditLogService != null) {
+                        auditLogService.recordAction("STATUS_UPDATE_PUBLICATION", "PUBLICATION", "Toggled publication ID " + id + " active=" + updated.isActive(), "SUCCESS");
+                    }
                     return ResponseEntity.ok(updated);
                 })
                 .orElse(ResponseEntity.notFound().build());

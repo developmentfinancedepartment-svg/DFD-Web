@@ -1,6 +1,8 @@
 package com.logic.springjwt.controllers.authController;
 
+import com.logic.springjwt.DTO.SecurityDTO.ForgotPasswordRequest;
 import com.logic.springjwt.DTO.SecurityDTO.LoginRequest;
+import com.logic.springjwt.DTO.SecurityDTO.ResetPasswordRequest;
 import com.logic.springjwt.DTO.SecurityDTO.TokenRefreshRequest;
 import com.logic.springjwt.DTO.SecurityDTO.TokenRefreshResponse;
 import com.logic.springjwt.ExceptionHandler.TokenRefreshException;
@@ -10,6 +12,7 @@ import com.logic.springjwt.models.SecurityModel.UserRole;
 import com.logic.springjwt.response.JwtResponse;
 import com.logic.springjwt.security.jwt.JwtUtils;
 import com.logic.springjwt.security.services.AuthService;
+import com.logic.springjwt.security.services.PasswordRecoveryService;
 import com.logic.springjwt.security.services.RefreshTokenService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -25,7 +28,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -39,6 +42,9 @@ class AuthControllerTest {
 
     @Mock
     private JwtUtils jwtUtils;
+
+    @Mock
+    private PasswordRecoveryService passwordRecoveryService;
 
     @InjectMocks
     private AuthController authController;
@@ -125,5 +131,29 @@ class AuthControllerTest {
         assertTrue(setCookieHeader.contains("accessToken="));
         assertTrue(setCookieHeader.contains("Max-Age=0"));
         assertTrue(setCookieHeader.contains("Path=/"));
+    }
+
+    @Test
+    void testForgotPasswordReturnsUniformMessage() {
+        ForgotPasswordRequest request = new ForgotPasswordRequest("admin");
+        when(passwordRecoveryService.requestOtp(eq("admin"), any(), any()))
+                .thenReturn(PasswordRecoveryService.RequestOtpResult.success("If an authorized account matches those details, a 6-digit verification code has been dispatched."));
+
+        ResponseEntity<?> response = authController.forgotPassword(request);
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertNotNull(response.getBody());
+    }
+
+    @Test
+    void testResetPasswordReturnsSuccessMessage() {
+        ResetPasswordRequest request = new ResetPasswordRequest("admin", "123456", "SecureP@ss2026!");
+        when(passwordRecoveryService.resetPassword(eq("admin"), eq("123456"), eq("SecureP@ss2026!"), any(), any()))
+                .thenReturn(PasswordRecoveryService.ResetPasswordResult.success("Password has been successfully reset."));
+
+        ResponseEntity<?> response = authController.resetPassword(request);
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertNotNull(response.getBody());
     }
 }

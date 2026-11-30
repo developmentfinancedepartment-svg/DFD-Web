@@ -4,13 +4,13 @@ import com.logic.springjwt.models.FieldVisit;
 import com.logic.springjwt.repository.FieldVisitRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-@CrossOrigin(originPatterns = "*", allowCredentials = "true", maxAge = 3600)
 @RestController
 @RequestMapping("/api/v1/field-visits")
 public class FieldVisitController {
@@ -52,6 +52,7 @@ public class FieldVisitController {
     }
 
     @PostMapping
+    @PreAuthorize("hasAnyRole('ADMIN', 'SUPERADMIN')")
     public ResponseEntity<FieldVisit> createFieldVisit(@RequestBody FieldVisit fieldVisit) {
         fieldVisit.setId(null);
         if (fieldVisit.getDistrict() != null && (fieldVisit.getRegion() == null || fieldVisit.getRegion().isEmpty())) {
@@ -62,6 +63,7 @@ public class FieldVisitController {
     }
 
     @RequestMapping(value = "/{id}", method = {RequestMethod.PUT, RequestMethod.PATCH})
+    @PreAuthorize("hasAnyRole('ADMIN', 'SUPERADMIN')")
     public ResponseEntity<FieldVisit> updateFieldVisit(@PathVariable Long id, @RequestBody FieldVisit updated) {
         return fieldVisitRepository.findById(id)
                 .map(existing -> {
@@ -80,6 +82,7 @@ public class FieldVisitController {
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'SUPERADMIN')")
     public ResponseEntity<Void> deleteFieldVisit(@PathVariable Long id) {
         if (!fieldVisitRepository.existsById(id)) {
             return ResponseEntity.notFound().build();

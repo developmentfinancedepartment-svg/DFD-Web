@@ -4,50 +4,50 @@
       <div class="flex h-20 items-center justify-between">
         
         <!-- BRANDING -->
-        <router-link to="/home/view" class="flex items-center gap-3.5 group">
-          <div class="w-11 h-11 bg-gradient-to-br from-[#003842] to-[#008795] border border-cyan-400/30 rounded-xl flex items-center justify-center text-white shadow-[0_0_20px_rgba(0,135,149,0.35)] group-hover:scale-105 transition-transform">
-            <img src="../assets/emblem.svg" class="h-6 object-contain brightness-110" alt="Logo" />
+        <router-link to="/home/view" class="flex items-center gap-3.5 group shrink-0">
+          <div class="w-10 h-10 lg:w-11 lg:h-11 bg-gradient-to-br from-[#003842] to-[#008795] border border-cyan-400/30 rounded-xl flex items-center justify-center text-white shadow-[0_0_20px_rgba(0,135,149,0.35)] group-hover:scale-105 transition-transform shrink-0">
+            <img src="../assets/emblem.svg" class="h-5 lg:h-6 object-contain brightness-110" alt="Logo" />
           </div>
           <div class="flex flex-col">
             <div class="flex items-center gap-2">
-              <span class="text-sm font-black text-white uppercase tracking-widest leading-none">DFD CMS</span>
-              <span class="px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wider rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-400/25">DFD Portal</span>
+              <span class="text-sm font-black text-white uppercase tracking-widest leading-none whitespace-nowrap">DFD CMS</span>
+              <span class="px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wider rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-400/25 whitespace-nowrap">DFD Portal</span>
             </div>
-            <span class="text-[11px] font-semibold text-cyan-200/70 uppercase tracking-wider mt-1">Department of Development Finance</span>
+            <span class="text-[10px] font-semibold text-cyan-200/70 uppercase tracking-wider mt-1 whitespace-nowrap">Department of Development Finance</span>
           </div>
         </router-link>
 
         <!-- NAVIGATION LINKS -->
-        <div class="hidden lg:flex items-center gap-1.5">
+        <div class="hidden lg:flex items-center gap-1 xl:gap-1.5 shrink-0">
           <router-link :to="{ name: 'view-home' }" class="nav-link">Overview</router-link>
           <router-link :to="{ name: 'admin-publications' }" class="nav-link">Publications</router-link>
           <router-link to="/admin/gallery" class="nav-link">Gallery</router-link>
           <router-link :to="{ name: 'manage-team' }" class="nav-link">Our Team</router-link>
           <router-link :to="{ name: 'news-home' }" class="nav-link">News</router-link>
           <router-link :to="{ name: 'manage-schemes' }" class="nav-link">Schemes</router-link>
+          <router-link :to="{ name: 'audit-logs' }" class="nav-link">Audit Logs</router-link>
 
           <!-- SUPERADMIN SECTION -->
-          <div v-if="authStore.isSuperAdmin" class="flex items-center gap-1.5 ml-3 pl-3 border-l border-cyan-500/20">
+          <div v-if="authStore.isSuperAdmin" class="flex items-center gap-1 xl:gap-1.5 ml-2 xl:ml-3 pl-2 xl:pl-3 border-l border-cyan-500/20">
             <router-link :to="{ name: 'admin-management' }" class="nav-link-special">Admins</router-link>
-            <router-link :to="{ name: 'audit-logs' }" class="nav-link-special">Logs</router-link>
           </div>
         </div>
 
         <!-- USER SECTION -->
-        <div class="flex items-center gap-3.5">
-          <div class="hidden sm:flex items-center gap-3 px-3.5 py-1.5 rounded-xl bg-[#003842]/90 border border-cyan-500/25">
-            <span class="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
+        <div class="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
+          <div class="hidden sm:flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-[#003842]/90 border border-cyan-500/25 shrink-0">
+            <span class="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399] shrink-0"></span>
             <div class="flex flex-col items-end">
-              <span class="text-[10px] font-extrabold text-cyan-300 uppercase tracking-widest leading-none">
-                {{ authStore.isSuperAdmin ? 'Super Administrator' : 'Super Administrator' }}
+              <span class="text-[9px] sm:text-[10px] font-extrabold text-cyan-300 uppercase tracking-widest leading-none whitespace-nowrap">
+                {{ authStore.isSuperAdmin ? 'Super Administrator' : 'Administrator' }}
               </span>
-              <span class="text-xs font-bold text-white mt-0.5">{{ authStore.username || 'Administrator' }}</span>
+              <span class="text-xs font-bold text-white mt-0.5 whitespace-nowrap">{{ authStore.username || 'Administrator' }}</span>
             </div>
           </div>
           <button
             @click="showLogoutModal = true"
             title="Terminate Session"
-            class="p-2.5 bg-red-500/15 text-red-300 hover:text-white hover:bg-gradient-to-r hover:from-red-600 hover:to-rose-500 rounded-xl transition-all shadow-[0_0_15px_rgba(239,68,68,0.2)] border border-red-500/30"
+            class="p-2 bg-red-500/15 text-red-300 hover:text-white hover:bg-gradient-to-r hover:from-red-600 hover:to-rose-500 rounded-xl transition-all shadow-[0_0_15px_rgba(239,68,68,0.2)] border border-red-500/30 shrink-0"
           >
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" /></svg>
           </button>
@@ -133,7 +133,7 @@ export default {
 
 <style scoped lang="postcss">
 .nav-link {
-  @apply px-4 py-2 text-[13px] font-bold uppercase tracking-wider text-cyan-100/80 hover:text-white hover:bg-[#003842] rounded-xl transition-all;
+  @apply px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-cyan-100/80 hover:text-white hover:bg-[#003842] rounded-xl transition-all whitespace-nowrap;
 }
 
 .nav-link.router-link-active,
@@ -142,6 +142,6 @@ export default {
 }
 
 .nav-link-special {
-  @apply px-4 py-2 text-[13px] font-bold uppercase tracking-wider text-amber-300 hover:text-amber-200 hover:bg-amber-400/10 rounded-xl transition-all;
+  @apply px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-amber-300 hover:text-amber-200 hover:bg-amber-400/10 rounded-xl transition-all whitespace-nowrap;
 }
 </style>

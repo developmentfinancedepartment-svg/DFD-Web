@@ -10,6 +10,7 @@ import java.util.Optional;
 public interface UserRepository extends CrudRepository<User, String> {
     Optional<User> findUserByUsername(String username);
     Optional<User> findByUserId(String userId);
+    Optional<User> findByEmail(String email);
     List<User> findAllByRole(UserRole role);
     boolean existsByUsername(String username);
     boolean existsByEmail(String email);

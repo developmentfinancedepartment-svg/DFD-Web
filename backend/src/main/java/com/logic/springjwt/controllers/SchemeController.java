@@ -2,6 +2,8 @@ package com.logic.springjwt.controllers;
 
 import com.logic.springjwt.models.Scheme;
 import com.logic.springjwt.repository.SchemeRepository;
+import com.logic.springjwt.security.services.AuditLogService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -20,12 +22,14 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-@CrossOrigin(originPatterns = "*", allowCredentials = "true", maxAge = 3600)
 @RestController
 @RequestMapping({"/api/schemes", "/api/v1/services"})
 public class SchemeController {
 
     private final SchemeRepository schemeRepository;
+
+    @Autowired(required = false)
+    private AuditLogService auditLogService;
 
     public SchemeController(SchemeRepository schemeRepository) {
         this.schemeRepository = schemeRepository;
@@ -52,7 +56,7 @@ public class SchemeController {
     }
 
     @GetMapping
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'SUPERADMIN')")
     public ResponseEntity<List<Scheme>> getAllSchemes() {
         return ResponseEntity.ok(schemeRepository.findAll());
     }
@@ -93,7 +97,7 @@ public class SchemeController {
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'SUPERADMIN')")
     public ResponseEntity<Scheme> createScheme(@RequestBody Scheme scheme) {
         scheme.setId(null);
         if (scheme.getSchemeType() == null || scheme.getSchemeType().trim().isEmpty()) {
@@ -113,11 +117,14 @@ public class SchemeController {
         }
         sanitizeScheme(scheme);
         Scheme savedScheme = schemeRepository.save(scheme);
+        if (auditLogService != null) {
+            auditLogService.recordAction("CREATE_SCHEME", "SCHEME", "Created scheme: " + savedScheme.getTitle(), "SUCCESS");
+        }
         return ResponseEntity.status(HttpStatus.CREATED).body(savedScheme);
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'SUPERADMIN')")
     public ResponseEntity<Scheme> updateScheme(@PathVariable Long id, @RequestBody Scheme schemeDetails) {
         return schemeRepository.findById(id)
                 .map(existingScheme -> {
@@ -176,13 +183,16 @@ public class SchemeController {
 
                     sanitizeScheme(existingScheme);
                     Scheme updatedScheme = schemeRepository.save(existingScheme);
+                    if (auditLogService != null) {
+                        auditLogService.recordAction("UPDATE_SCHEME", "SCHEME", "Updated scheme ID " + id + ": " + updatedScheme.getTitle(), "SUCCESS");
+                    }
                     return ResponseEntity.ok(updatedScheme);
                 })
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     @PostMapping(value = "/upload-guideline", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'SUPERADMIN')")
     public ResponseEntity<?> uploadGuideline(@RequestParam("file") MultipartFile file) {
         if (file == null || file.isEmpty()) {
             return ResponseEntity.badRequest().body(Map.of("message", "File cannot be empty"));
@@ -224,12 +234,15 @@ public class SchemeController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'SUPERADMIN')")
     public ResponseEntity<Void> deleteScheme(@PathVariable Long id) {
         if (!schemeRepository.existsById(id)) {
             return ResponseEntity.notFound().build();
         }
         schemeRepository.deleteById(id);
+        if (auditLogService != null) {
+            auditLogService.recordAction("DELETE_SCHEME", "SCHEME", "Deleted scheme ID " + id, "SUCCESS");
+        }
         return ResponseEntity.noContent().build();
     }
 }

@@ -9,6 +9,7 @@
     "prod": "vite --mode production",
     "buildtest": "vite build --mode testing",
     "buildprod": "vite build --mode production",
+    "build": "vite build --mode production",
     "preview": "vite preview"
   },
   "dependencies": {
