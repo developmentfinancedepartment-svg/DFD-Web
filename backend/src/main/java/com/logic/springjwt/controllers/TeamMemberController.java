@@ -49,7 +49,7 @@ public class TeamMemberController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'SUPERADMIN')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'CONTENT_ADMIN')")
     public ResponseEntity<TeamMember> createTeamMember(@RequestBody TeamMember teamMember) {
         teamMember.setId(null);
         if (teamMember.getDisplayOrder() == null) {
@@ -63,7 +63,7 @@ public class TeamMemberController {
     }
 
     @RequestMapping(value = "/{id}", method = {RequestMethod.PUT, RequestMethod.PATCH})
-    @PreAuthorize("hasAnyRole('ADMIN', 'SUPERADMIN')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'CONTENT_ADMIN')")
     public ResponseEntity<TeamMember> updateTeamMember(@PathVariable Long id, @RequestBody TeamMember updated) {
         return teamMemberRepository.findById(id)
                 .map(existing -> {
@@ -90,7 +90,7 @@ public class TeamMemberController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'SUPERADMIN')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'CONTENT_ADMIN')")
     public ResponseEntity<Void> deleteTeamMember(@PathVariable Long id) {
         if (!teamMemberRepository.existsById(id)) {
             return ResponseEntity.notFound().build();

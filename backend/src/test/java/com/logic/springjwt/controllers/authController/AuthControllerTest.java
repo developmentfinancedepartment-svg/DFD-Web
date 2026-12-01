@@ -115,7 +115,7 @@ class AuthControllerTest {
         AuthUserResponse body = (AuthUserResponse) response.getBody();
         assertTrue(body.isAuthenticated());
         assertEquals("testuser", body.getUsername());
-        assertEquals("ROLE_ADMIN", body.getRole());
+        assertEquals("CONTENT_ADMIN", body.getRole());
     }
 
     @Test
@@ -220,7 +220,7 @@ class AuthControllerTest {
         assertTrue(response.getBody() instanceof AuthUserResponse);
         AuthUserResponse profile = (AuthUserResponse) response.getBody();
         assertEquals("admin1", profile.getUsername());
-        assertEquals("ROLE_SUPERADMIN", profile.getRole());
+        assertEquals("SUPER_ADMIN", profile.getRole());
     }
 
     @Test

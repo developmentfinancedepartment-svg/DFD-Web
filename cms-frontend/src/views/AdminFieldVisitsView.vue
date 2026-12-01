@@ -461,6 +461,7 @@
                     </button>
 
                     <button
+                      v-if="authStore.canDelete"
                       type="button"
                       @click.stop="openDeleteModal(visit)"
                       class="w-8 h-8 rounded-lg bg-white/95 hover:bg-rose-600 text-slate-600 hover:text-white transition-colors flex items-center justify-center shadow-sm cursor-pointer"
@@ -911,9 +912,11 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue';
 import axios from '../axiosInstance';
+import { useAuthStore } from '../Stores/authStore';
 import { useToastStore } from '../Stores/toastStore';
 import ConfirmDeleteModal from '../components/ConfirmDeleteModal.vue';
 
+const authStore = useAuthStore();
 const toast = useToastStore();
 
 // District options supporting national districts

@@ -1,5 +1,7 @@
 package com.logic.springjwt.response;
 
+import com.logic.springjwt.models.SecurityModel.UserRole;
+
 import java.util.Collections;
 import java.util.List;
 
@@ -13,17 +15,48 @@ public class AuthUserResponse {
     private boolean authenticated;
     private String userId;
     private String username;
+    private String fullName;
     private String email;
     private String role;
     private List<String> roles;
+    private boolean mustChangePassword;
+    private List<String> permissions;
 
     public AuthUserResponse(boolean authenticated, String userId, String username, String email, List<String> roles) {
+        this(authenticated, userId, username, null, email, roles, false, null);
+    }
+
+    public AuthUserResponse(boolean authenticated, String userId, String username, String fullName, String email,
+                            List<String> roles, boolean mustChangePassword, List<String> permissions) {
         this.authenticated = authenticated;
         this.userId = userId;
         this.username = username;
+        this.fullName = fullName;
         this.email = email;
-        this.roles = roles != null ? roles : Collections.emptyList();
-        this.role = this.roles.isEmpty() ? "" : this.roles.get(0);
+        this.mustChangePassword = mustChangePassword;
+        setRoles(roles);
+        if (permissions != null) {
+            this.permissions = permissions;
+        } else if (this.role != null && !this.role.isBlank()) {
+            try {
+                this.permissions = UserRole.parseCmsRole(this.role).permissions();
+            } catch (IllegalArgumentException e) {
+                this.permissions = Collections.emptyList();
+            }
+        } else {
+            this.permissions = Collections.emptyList();
+        }
+    }
+
+    private String normalizeRoleName(String rawRole) {
+        if (rawRole == null || rawRole.isBlank()) {
+            return "";
+        }
+        try {
+            return UserRole.parseCmsRole(rawRole).name();
+        } catch (IllegalArgumentException e) {
+            return rawRole;
+        }
     }
 
     public boolean isAuthenticated() {
@@ -50,6 +83,14 @@ public class AuthUserResponse {
         this.username = username;
     }
 
+    public String getFullName() {
+        return fullName;
+    }
+
+    public void setFullName(String fullName) {
+        this.fullName = fullName;
+    }
+
     public String getEmail() {
         return email;
     }
@@ -63,7 +104,7 @@ public class AuthUserResponse {
     }
 
     public void setRole(String role) {
-        this.role = role;
+        this.role = normalizeRoleName(role);
     }
 
     public List<String> getRoles() {
@@ -71,7 +112,28 @@ public class AuthUserResponse {
     }
 
     public void setRoles(List<String> roles) {
-        this.roles = roles != null ? roles : Collections.emptyList();
-        this.role = this.roles.isEmpty() ? "" : this.roles.get(0);
+        if (roles == null || roles.isEmpty()) {
+            this.roles = Collections.emptyList();
+            this.role = "";
+        } else {
+            this.roles = roles.stream().map(this::normalizeRoleName).toList();
+            this.role = this.roles.get(0);
+        }
+    }
+
+    public boolean isMustChangePassword() {
+        return mustChangePassword;
+    }
+
+    public void setMustChangePassword(boolean mustChangePassword) {
+        this.mustChangePassword = mustChangePassword;
+    }
+
+    public List<String> getPermissions() {
+        return permissions;
+    }
+
+    public void setPermissions(List<String> permissions) {
+        this.permissions = permissions != null ? permissions : Collections.emptyList();
     }
 }

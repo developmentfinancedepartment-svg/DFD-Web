@@ -112,7 +112,7 @@ public class PublicationController {
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @PreAuthorize("hasAnyRole('ADMIN', 'SUPERADMIN')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'CONTENT_ADMIN', 'CONTENT_EDITOR')")
     public ResponseEntity<?> createPublication(
             @RequestParam("title") String title,
             @RequestParam("year") String year,
@@ -212,7 +212,7 @@ public class PublicationController {
     }
 
     @PutMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @PreAuthorize("hasAnyRole('ADMIN', 'SUPERADMIN')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'CONTENT_ADMIN', 'CONTENT_EDITOR')")
     public ResponseEntity<?> updatePublication(
             @PathVariable Long id,
             @RequestParam("title") String title,
@@ -344,7 +344,7 @@ public class PublicationController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'SUPERADMIN')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'CONTENT_ADMIN')")
     public ResponseEntity<?> deletePublication(@PathVariable Long id) {
         return publicationRepository.findById(id)
                 .map(pub -> {
@@ -358,7 +358,7 @@ public class PublicationController {
     }
 
     @PatchMapping("/{id}/toggle-status")
-    @PreAuthorize("hasAnyRole('ADMIN', 'SUPERADMIN')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'CONTENT_ADMIN', 'CONTENT_EDITOR')")
     public ResponseEntity<Publication> toggleStatus(@PathVariable Long id) {
         return publicationRepository.findById(id)
                 .map(pub -> {

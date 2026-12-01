@@ -1,5 +1,6 @@
 import { createRouter, createWebHashHistory } from "vue-router";
 import { useAuthStore } from "../Stores/authStore";
+import { useToastStore } from "../Stores/toastStore";
 import LoggingPage from "../components/Login.vue";
 import HomePage from "../components/Home.vue";
 import ActionPlan from "../components/ActionPlan.vue";
@@ -13,28 +14,41 @@ import Staff from "@/components/Staff.vue";
 import StaffCategory from "@/components/StaffCategory.vue";
 import StaffMember from "@/components/StaffMember.vue";
 import EditStaff from "@/components/EditStaff.vue";
-import AdminManagement from "@/components/AdminManagement.vue"
-import AuditLogs from "@/components/AuditLogs.vue"
-import AuditLogsView from "@/views/AuditLogsView.vue"
-import ManageSchemes from "@/components/ManageSchemes.vue"
-import ManageNewsView from "@/views/ManageNewsView.vue"
-import AdminPublicationsView from "@/views/AdminPublicationsView.vue"
-import AdminGalleryView from "@/views/AdminGalleryView.vue"
-import AdminFieldVisitsView from "@/views/AdminFieldVisitsView.vue"
-import ManageTeamView from "@/views/ManageTeamView.vue"
+import UsersManagementView from "@/views/UsersManagementView.vue";
+import ChangeInitialPasswordView from "@/views/ChangeInitialPasswordView.vue";
+import AuditLogsView from "@/views/AuditLogsView.vue";
+import ManageSchemes from "@/components/ManageSchemes.vue";
+import ManageNewsView from "@/views/ManageNewsView.vue";
+import AdminPublicationsView from "@/views/AdminPublicationsView.vue";
+import AdminGalleryView from "@/views/AdminGalleryView.vue";
+import AdminFieldVisitsView from "@/views/AdminFieldVisitsView.vue";
+import ManageTeamView from "@/views/ManageTeamView.vue";
 
+const ALL_CMS_ROLES = ["SUPER_ADMIN", "CONTENT_ADMIN", "CONTENT_EDITOR", "MEDIA_OFFICER"];
+const EDITORIAL_ROLES = ["SUPER_ADMIN", "CONTENT_ADMIN", "CONTENT_EDITOR"];
+const ADMIN_ROLES = ["SUPER_ADMIN", "CONTENT_ADMIN"];
+const SUPER_ADMIN_ONLY = ["SUPER_ADMIN"];
 
 const router = createRouter({
   history: createWebHashHistory('/cms-dfd/'),
   routes: [
-    // ... existing routes ...
     {
       path: "/login",
       name: "login",
       component: LoggingPage,
       meta: {
-        title: "Login|CMS",
+        title: "Login | DFD CMS",
         requiresAuth: false,
+      },
+    },
+    {
+      path: "/change-initial-password",
+      name: "change-initial-password",
+      component: ChangeInitialPasswordView,
+      meta: {
+        title: "Change Temporary Password | DFD CMS",
+        requiresAuth: true,
+        isPasswordChangeRoute: true,
       },
     },
     {
@@ -68,6 +82,7 @@ const router = createRouter({
           meta: {
             title: "Staff Details",
             requiresAuth: true,
+            allowedRoles: ADMIN_ROLES,
           },
           children: [
             {
@@ -77,6 +92,7 @@ const router = createRouter({
               meta: {
                 title: "Staff Member",
                 requiresAuth: true,
+                allowedRoles: ADMIN_ROLES,
               },
             },
             {
@@ -86,6 +102,7 @@ const router = createRouter({
               meta: {
                 title: "Manage Category",
                 requiresAuth: true,
+                allowedRoles: ADMIN_ROLES,
               },
             },
             {
@@ -95,6 +112,7 @@ const router = createRouter({
               meta: {
                 title: "View Edit Staff",
                 requiresAuth: true,
+                allowedRoles: ADMIN_ROLES,
               },
             },
           ],
@@ -106,6 +124,7 @@ const router = createRouter({
           meta: {
             title: "Hardware Specification",
             requiresAuth: true,
+            allowedRoles: ADMIN_ROLES,
           },
         },
         {
@@ -115,6 +134,7 @@ const router = createRouter({
           meta: {
             title: "Home",
             requiresAuth: true,
+            allowedRoles: ALL_CMS_ROLES,
           },
         },
         {
@@ -124,6 +144,7 @@ const router = createRouter({
           meta: {
             title: "Action Plan",
             requiresAuth: true,
+            allowedRoles: EDITORIAL_ROLES,
           },
         },
         {
@@ -133,6 +154,7 @@ const router = createRouter({
           meta: {
             title: "Action Plans & Publications",
             requiresAuth: true,
+            allowedRoles: EDITORIAL_ROLES,
           },
         },
         {
@@ -142,6 +164,7 @@ const router = createRouter({
           meta: {
             title: "Performance Report",
             requiresAuth: true,
+            allowedRoles: EDITORIAL_ROLES,
           },
         },
         {
@@ -151,6 +174,7 @@ const router = createRouter({
           meta: {
             title: "Events",
             requiresAuth: true,
+            allowedRoles: ALL_CMS_ROLES,
           },
         },
         {
@@ -160,6 +184,7 @@ const router = createRouter({
           meta: {
             title: "Gallery Management",
             requiresAuth: true,
+            allowedRoles: ALL_CMS_ROLES,
           },
         },
         {
@@ -169,6 +194,7 @@ const router = createRouter({
           meta: {
             title: "Field Visits Management",
             requiresAuth: true,
+            allowedRoles: EDITORIAL_ROLES,
           },
         },
         {
@@ -178,6 +204,7 @@ const router = createRouter({
           meta: {
             title: "Our Team Management",
             requiresAuth: true,
+            allowedRoles: ADMIN_ROLES,
           },
         },
         {
@@ -187,6 +214,7 @@ const router = createRouter({
           meta: {
             title: "Our Team Management",
             requiresAuth: true,
+            allowedRoles: ADMIN_ROLES,
           },
         },
         {
@@ -196,6 +224,7 @@ const router = createRouter({
           meta: {
             title: "News Ticker Headlines",
             requiresAuth: true,
+            allowedRoles: ALL_CMS_ROLES,
           },
         },
         {
@@ -205,6 +234,7 @@ const router = createRouter({
           meta: {
             title: "Manage News",
             requiresAuth: true,
+            allowedRoles: ALL_CMS_ROLES,
           },
         },
         {
@@ -214,6 +244,7 @@ const router = createRouter({
           meta: {
             title: "Manage Schemes",
             requiresAuth: true,
+            allowedRoles: EDITORIAL_ROLES,
           },
         },
         {
@@ -223,17 +254,27 @@ const router = createRouter({
           meta: {
             title: "Manage Schemes",
             requiresAuth: true,
+            allowedRoles: EDITORIAL_ROLES,
+          },
+        },
+        {
+          path: "users",
+          name: "users-management",
+          component: UsersManagementView,
+          meta: {
+            title: "CMS User Management",
+            requiresAuth: true,
+            allowedRoles: SUPER_ADMIN_ONLY,
           },
         },
         {
           path: "admin-management",
           name: "admin-management",
-          component: AdminManagement,
+          redirect: "/home/users",
           meta: {
-            title: "Admin Management",
             requiresAuth: true,
-            requiresSuperAdmin: true,
-          }
+            allowedRoles: SUPER_ADMIN_ONLY,
+          },
         },
         {
           path: "audit-logs",
@@ -242,7 +283,8 @@ const router = createRouter({
           meta: {
             title: "Audit Logs",
             requiresAuth: true,
-          }
+            allowedRoles: SUPER_ADMIN_ONLY,
+          },
         }
       ],
 
@@ -252,6 +294,7 @@ const router = createRouter({
       component: HomePage,
       meta: {
         requiresAuth: true,
+        allowedRoles: ALL_CMS_ROLES,
       },
       children: [
         {
@@ -261,6 +304,7 @@ const router = createRouter({
           meta: {
             title: "Gallery Management",
             requiresAuth: true,
+            allowedRoles: ALL_CMS_ROLES,
           },
         },
       ],
@@ -270,6 +314,7 @@ const router = createRouter({
       component: HomePage,
       meta: {
         requiresAuth: true,
+        allowedRoles: EDITORIAL_ROLES,
       },
       children: [
         {
@@ -279,6 +324,7 @@ const router = createRouter({
           meta: {
             title: "Field Visits Management",
             requiresAuth: true,
+            allowedRoles: EDITORIAL_ROLES,
           },
         },
       ],
@@ -288,6 +334,7 @@ const router = createRouter({
       component: HomePage,
       meta: {
         requiresAuth: true,
+        allowedRoles: ADMIN_ROLES,
       },
       children: [
         {
@@ -297,6 +344,7 @@ const router = createRouter({
           meta: {
             title: "Our Team Management",
             requiresAuth: true,
+            allowedRoles: ADMIN_ROLES,
           },
         },
       ],
@@ -338,9 +386,21 @@ router.beforeEach(async (to, from, next) => {
       return;
     }
 
-    // 2. Check Role requirements
-    if (to.meta.requiresSuperAdmin && !authStore.isSuperAdmin) {
-      alert("Access Denied: Super Admin privileges required.");
+    // 2. Mandatory First-Login Password Change Gate
+    if (authStore.mustChangePassword && !to.meta.isPasswordChangeRoute) {
+      next("/change-initial-password");
+      return;
+    }
+    if (!authStore.mustChangePassword && to.meta.isPasswordChangeRoute) {
+      next("/home/view");
+      return;
+    }
+
+    // 3. Granular Role-Based Access Control (RBAC) guard
+    const allowedRoles = to.meta.allowedRoles;
+    if (Array.isArray(allowedRoles) && allowedRoles.length > 0 && !allowedRoles.includes(authStore.role)) {
+      const toast = useToastStore();
+      toast.warning("Permission denied: You do not have access to that section.");
       next("/home/view");
       return;
     }

@@ -17,6 +17,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -44,16 +45,11 @@ public class AuthService {
             return "Error: Username is already taken!";
         }
 
-        // Convert role string to UserRole enum
-        String roleStr = signUpRequest.getRole() != null ? signUpRequest.getRole().toUpperCase() : "USER";
-        if (!roleStr.startsWith("ROLE_")) {
-            roleStr = "ROLE_" + roleStr;
-        }
         UserRole userRole;
         try {
-            userRole = UserRole.valueOf(roleStr);
+            userRole = UserRole.parseCmsRole(signUpRequest.getRole() != null ? signUpRequest.getRole() : "MEDIA_OFFICER");
         } catch (IllegalArgumentException e) {
-            userRole = UserRole.ROLE_USER; // Default role if invalid
+            userRole = UserRole.MEDIA_OFFICER;
         }
 
         User user = new User();
@@ -63,6 +59,8 @@ public class AuthService {
         user.setPassword(passwordEncoder.encode(signUpRequest.getPassword()));
         user.setRole(userRole);
         user.setActive(signUpRequest.isActive());
+        user.setMustChangePassword(false);
+        user.setCreatedAt(LocalDateTime.now());
 
         userRepository.save(user);
 
@@ -86,15 +84,22 @@ public class AuthService {
                 rememberDevice
         );
 
-        List<String> roles = userPrincipal.getAuthorities().stream()
-                .map(GrantedAuthority::getAuthority)
-                .collect(Collectors.toList());
+        // Update lastLoginAt timestamp
+        userRepository.findByUserId(userPrincipal.getUserid()).ifPresent(u -> {
+            u.setLastLoginAt(LocalDateTime.now());
+            userRepository.save(u);
+        });
+
+        List<String> roles = List.of(userPrincipal.getRoleName());
 
         return new JwtResponse(jwt,
                 refreshJwt,
                 userPrincipal.getUserid(),
                 userPrincipal.getUsername(),
+                userPrincipal.getFullName(),
                 userPrincipal.getEmail(),
-                roles);
+                roles,
+                userPrincipal.isMustChangePassword(),
+                userPrincipal.getPermissions());
     }
 }

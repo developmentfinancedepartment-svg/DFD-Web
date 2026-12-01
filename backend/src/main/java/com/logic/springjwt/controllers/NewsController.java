@@ -27,13 +27,13 @@ public class NewsController {
     }
 
     @GetMapping
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'CONTENT_ADMIN', 'CONTENT_EDITOR', 'MEDIA_OFFICER')")
     public ResponseEntity<List<NewsItem>> getAllNews() {
         return ResponseEntity.ok(newsRepository.findAll());
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'CONTENT_ADMIN', 'CONTENT_EDITOR', 'MEDIA_OFFICER')")
     public ResponseEntity<NewsItem> createNews(@RequestBody NewsItem newsItem) {
         newsItem.setId(null);
         if (newsItem.getCreatedAt() == null) {
@@ -44,7 +44,7 @@ public class NewsController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'CONTENT_ADMIN', 'CONTENT_EDITOR', 'MEDIA_OFFICER')")
     public ResponseEntity<NewsItem> updateNews(@PathVariable Long id, @RequestBody NewsItem newsDetails) {
         return newsRepository.findById(id)
                 .map(existingNews -> {
@@ -58,7 +58,7 @@ public class NewsController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'CONTENT_ADMIN')")
     public ResponseEntity<Void> deleteNews(@PathVariable Long id) {
         if (!newsRepository.existsById(id)) {
             return ResponseEntity.notFound().build();

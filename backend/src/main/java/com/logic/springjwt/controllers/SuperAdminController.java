@@ -35,7 +35,7 @@ import java.util.List;
  */
 @RestController
 @RequestMapping("/api/superadmin")
-@PreAuthorize("hasRole('SUPERADMIN')")
+@PreAuthorize("hasRole('SUPER_ADMIN')")
 public class SuperAdminController {
 
     private final AdminManagementService adminManagementService;

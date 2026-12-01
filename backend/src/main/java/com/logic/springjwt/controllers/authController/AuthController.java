@@ -1,5 +1,6 @@
 package com.logic.springjwt.controllers.authController;
 
+import com.logic.springjwt.DTO.SecurityDTO.ChangeInitialPasswordRequest;
 import com.logic.springjwt.DTO.SecurityDTO.ForgotPasswordRequest;
 import com.logic.springjwt.DTO.SecurityDTO.LoginRequest;
 import com.logic.springjwt.DTO.SecurityDTO.ResetPasswordRequest;
@@ -7,11 +8,13 @@ import com.logic.springjwt.DTO.SecurityDTO.SignupRequest;
 import com.logic.springjwt.ExceptionHandler.TokenRefreshException;
 import com.logic.springjwt.models.SecurityModel.RefreshToken;
 import com.logic.springjwt.models.SecurityModel.User;
+import com.logic.springjwt.models.SecurityModel.UserRole;
 import com.logic.springjwt.response.AuthUserResponse;
 import com.logic.springjwt.response.JwtResponse;
 import com.logic.springjwt.response.LoginSecurityResponse;
 import com.logic.springjwt.response.MessageResponse;
 import com.logic.springjwt.security.jwt.JwtUtils;
+import com.logic.springjwt.security.services.AdminUserService;
 import com.logic.springjwt.security.services.AuditLogService;
 import com.logic.springjwt.security.services.AuthService;
 import com.logic.springjwt.security.services.LoginAttemptService;
@@ -65,6 +68,9 @@ public class AuthController {
     @Autowired
     private PasswordRecoveryService passwordRecoveryService;
 
+    @Autowired
+    private AdminUserService adminUserService;
+
     @PostMapping("/login")
     public ResponseEntity<?> authenticateUser(@Valid @RequestBody LoginRequest loginRequest, HttpServletRequest request) {
         String username = loginRequest.getUsername() != null ? loginRequest.getUsername().trim() : "";
@@ -112,8 +118,11 @@ public class AuthController {
                     true,
                     sessionTokens.getUserId(),
                     sessionTokens.getUsername(),
+                    sessionTokens.getFullName(),
                     sessionTokens.getEmail(),
-                    sessionTokens.getRoles()
+                    sessionTokens.getRoles(),
+                    sessionTokens.isMustChangePassword(),
+                    sessionTokens.getPermissions()
             );
 
             return ResponseEntity.ok()
@@ -208,13 +217,16 @@ public class AuthController {
         ResponseCookie newAccessCookie = buildAccessTokenCookie(newAccessJwt, secure);
         ResponseCookie newRefreshCookie = buildRefreshTokenCookie(newRefreshJwt, rememberDevice, refreshPath, secure);
 
-        String roleName = user.getRole() != null ? user.getRole().name() : "ROLE_USER";
+        UserRole canonicalRole = user.getRole() != null ? user.getRole().canonical() : UserRole.MEDIA_OFFICER;
         AuthUserResponse profileResponse = new AuthUserResponse(
                 true,
                 user.getUserId(),
                 user.getUsername(),
+                user.getFullName(),
                 user.getEmail(),
-                List.of(roleName)
+                List.of(canonicalRole.name()),
+                user.isMustChangePassword(),
+                canonicalRole.permissions()
         );
 
         return ResponseEntity.ok()
@@ -232,19 +244,60 @@ public class AuthController {
                     .body(new MessageResponse("Unauthorized: No active authenticated session."));
         }
 
-        List<String> roles = userDetails.getAuthorities().stream()
-                .map(GrantedAuthority::getAuthority)
-                .toList();
-
         AuthUserResponse profile = new AuthUserResponse(
                 true,
                 userDetails.getUserid(),
                 userDetails.getUsername(),
+                userDetails.getFullName(),
                 userDetails.getEmail(),
-                roles
+                List.of(userDetails.getRoleName()),
+                userDetails.isMustChangePassword(),
+                userDetails.getPermissions()
         );
 
         return ResponseEntity.ok(profile);
+    }
+
+    @PostMapping("/change-initial-password")
+    public ResponseEntity<?> changeInitialPassword(
+            @Valid @RequestBody ChangeInitialPasswordRequest request,
+            HttpServletRequest httpRequest
+    ) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || !authentication.isAuthenticated()
+                || !(authentication.getPrincipal() instanceof UserDetailsImpl userDetails)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(new MessageResponse("Unauthorized: Please sign in first."));
+        }
+
+        String clientIp = loginAttemptService != null ? loginAttemptService.extractClientIp(httpRequest) : "127.0.0.1";
+        String userAgent = httpRequest != null ? httpRequest.getHeader("User-Agent") : "unknown";
+
+        try {
+            User updated = adminUserService.changeInitialPassword(
+                    userDetails.getUserid(),
+                    request.getCurrentPassword(),
+                    request.getNewPassword(),
+                    clientIp,
+                    userAgent
+            );
+
+            UserRole canonicalRole = updated.getRole() != null ? updated.getRole().canonical() : UserRole.MEDIA_OFFICER;
+            AuthUserResponse profile = new AuthUserResponse(
+                    true,
+                    updated.getUserId(),
+                    updated.getUsername(),
+                    updated.getFullName(),
+                    updated.getEmail(),
+                    List.of(canonicalRole.name()),
+                    updated.isMustChangePassword(),
+                    canonicalRole.permissions()
+            );
+
+            return ResponseEntity.ok(profile);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(new MessageResponse(e.getMessage()));
+        }
     }
 
     @PostMapping("/logout")

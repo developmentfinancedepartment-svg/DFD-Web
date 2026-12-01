@@ -9,11 +9,11 @@
           <div class="space-y-1.5">
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-800 text-xs font-semibold tracking-wide">
               <span class="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
-              <span>System Active • {{ authStore.isSuperAdmin ? 'Super Administrator' : 'Administrator' }}</span>
+              <span>System Active • {{ authStore.roleDisplayName }}</span>
             </div>
 
             <h1 class="text-2xl font-bold text-slate-900 tracking-tight">
-              Welcome back, {{ authStore.username || 'Administrator' }}
+              Welcome back, {{ authStore.fullName || authStore.username || 'Administrator' }}
             </h1>
 
             <p class="text-sm text-slate-500">
@@ -24,6 +24,7 @@
           <!-- Right: Sleek Action Buttons -->
           <div class="flex flex-wrap items-center gap-3 shrink-0">
             <router-link
+              v-if="authStore.canManagePublications"
               :to="{ name: 'admin-publications' }"
               class="inline-flex items-center gap-2 bg-teal-600 hover:bg-teal-700 text-white rounded-xl px-4 py-2.5 text-sm font-medium shadow-sm transition-all hover:shadow cursor-pointer"
             >
@@ -32,11 +33,30 @@
             </router-link>
 
             <router-link
+              v-else-if="authStore.canManageNews"
+              :to="{ name: 'news-home' }"
+              class="inline-flex items-center gap-2 bg-teal-600 hover:bg-teal-700 text-white rounded-xl px-4 py-2.5 text-sm font-medium shadow-sm transition-all hover:shadow cursor-pointer"
+            >
+              <i class="fas fa-bullhorn text-xs"></i>
+              <span>Manage News Ticker</span>
+            </router-link>
+
+            <router-link
+              v-if="authStore.canManageTeam"
               :to="{ name: 'manage-team' }"
               class="inline-flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl px-4 py-2.5 text-sm font-medium transition-all cursor-pointer"
             >
               <i class="fas fa-users text-xs text-slate-500"></i>
               <span>Manage Officials</span>
+            </router-link>
+
+            <router-link
+              v-else-if="authStore.canManageGallery"
+              :to="{ name: 'admin-gallery' }"
+              class="inline-flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl px-4 py-2.5 text-sm font-medium transition-all cursor-pointer"
+            >
+              <i class="fas fa-images text-xs text-slate-500"></i>
+              <span>Manage Gallery</span>
             </router-link>
           </div>
         </div>
@@ -45,15 +65,19 @@
       <!-- 2. MODERN 4-COLUMN KPI METRIC CARDS -->
       <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         <!-- Card 1: Total Publications -->
-        <router-link
-          :to="{ name: 'admin-publications' }"
-          class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition-all group block cursor-pointer"
+        <component
+          :is="authStore.canManagePublications ? 'router-link' : 'div'"
+          v-bind="authStore.canManagePublications ? { to: { name: 'admin-publications' } } : {}"
+          :class="[
+            'bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm transition-all group block',
+            authStore.canManagePublications ? 'hover:shadow-md cursor-pointer' : ''
+          ]"
         >
           <div class="flex items-center justify-between">
             <div class="w-11 h-11 rounded-2xl bg-teal-50 border border-teal-100/80 flex items-center justify-center text-teal-600 shrink-0 group-hover:scale-105 transition-transform">
               <i class="fas fa-file-contract text-base"></i>
             </div>
-            <span class="text-xs font-semibold text-teal-600 group-hover:translate-x-0.5 transition-transform">
+            <span v-if="authStore.canManagePublications" class="text-xs font-semibold text-teal-600 group-hover:translate-x-0.5 transition-transform">
               <i class="fas fa-arrow-right text-[11px]"></i>
             </span>
           </div>
@@ -65,18 +89,22 @@
             </div>
             <p class="text-xs text-slate-400 mt-1">Published reports &amp; circulars</p>
           </div>
-        </router-link>
+        </component>
 
         <!-- Card 2: Department Officials -->
-        <router-link
-          :to="{ name: 'manage-team' }"
-          class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition-all group block cursor-pointer"
+        <component
+          :is="authStore.canManageTeam ? 'router-link' : 'div'"
+          v-bind="authStore.canManageTeam ? { to: { name: 'manage-team' } } : {}"
+          :class="[
+            'bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm transition-all group block',
+            authStore.canManageTeam ? 'hover:shadow-md cursor-pointer' : ''
+          ]"
         >
           <div class="flex items-center justify-between">
             <div class="w-11 h-11 rounded-2xl bg-blue-50 border border-blue-100/80 flex items-center justify-center text-blue-600 shrink-0 group-hover:scale-105 transition-transform">
               <i class="fas fa-user-tie text-base"></i>
             </div>
-            <span class="text-xs font-semibold text-blue-600 group-hover:translate-x-0.5 transition-transform">
+            <span v-if="authStore.canManageTeam" class="text-xs font-semibold text-blue-600 group-hover:translate-x-0.5 transition-transform">
               <i class="fas fa-arrow-right text-[11px]"></i>
             </span>
           </div>
@@ -88,18 +116,22 @@
             </div>
             <p class="text-xs text-slate-400 mt-1">Active directory members</p>
           </div>
-        </router-link>
+        </component>
 
         <!-- Card 3: Financing Schemes -->
-        <router-link
-          :to="{ name: 'manage-schemes' }"
-          class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition-all group block cursor-pointer"
+        <component
+          :is="authStore.canManageSchemes ? 'router-link' : 'div'"
+          v-bind="authStore.canManageSchemes ? { to: { name: 'manage-schemes' } } : {}"
+          :class="[
+            'bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm transition-all group block',
+            authStore.canManageSchemes ? 'hover:shadow-md cursor-pointer' : ''
+          ]"
         >
           <div class="flex items-center justify-between">
             <div class="w-11 h-11 rounded-2xl bg-indigo-50 border border-indigo-100/80 flex items-center justify-center text-indigo-600 shrink-0 group-hover:scale-105 transition-transform">
               <i class="fas fa-hand-holding-usd text-base"></i>
             </div>
-            <span class="text-xs font-semibold text-indigo-600 group-hover:translate-x-0.5 transition-transform">
+            <span v-if="authStore.canManageSchemes" class="text-xs font-semibold text-indigo-600 group-hover:translate-x-0.5 transition-transform">
               <i class="fas fa-arrow-right text-[11px]"></i>
             </span>
           </div>
@@ -111,7 +143,7 @@
             </div>
             <p class="text-xs text-slate-400 mt-1">Active credit facilities</p>
           </div>
-        </router-link>
+        </component>
 
         <!-- Card 4: News & Gallery -->
         <router-link
@@ -137,8 +169,8 @@
         </router-link>
       </section>
 
-      <!-- 3. HOMEPAGE KEY METRICS MANAGEMENT CARD -->
-      <section class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm space-y-5">
+      <!-- 3. HOMEPAGE KEY METRICS MANAGEMENT CARD (SUPER_ADMIN & CONTENT_ADMIN ONLY) -->
+      <section v-if="authStore.canManageMetrics" class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm space-y-5">
         <!-- Header: Title, Subtitle, and Action Button -->
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-slate-100">
           <div class="flex items-center gap-3">
@@ -281,6 +313,7 @@
               <p class="text-xs text-slate-400 mt-0.5">Latest published official reports, action plans, and circulars</p>
             </div>
             <router-link
+              v-if="authStore.canManagePublications"
               :to="{ name: 'admin-publications' }"
               class="text-xs font-bold text-teal-600 hover:text-teal-700 flex items-center gap-1.5 transition-colors group self-start sm:self-auto cursor-pointer"
             >
@@ -307,6 +340,7 @@
               </p>
             </div>
             <router-link
+              v-if="authStore.canManagePublications"
               :to="{ name: 'admin-publications' }"
               class="inline-flex items-center gap-2 px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-xl shadow-sm transition-all"
             >
@@ -406,6 +440,7 @@
                         <i class="fas fa-download text-xs"></i>
                       </a>
                       <router-link
+                        v-if="authStore.canManagePublications"
                         :to="{ name: 'admin-publications' }"
                         class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-teal-600 hover:bg-teal-50 transition cursor-pointer"
                         title="Manage in Publications"
@@ -430,6 +465,7 @@
           <div class="space-y-2.5">
             <!-- Shortcut 1: Publish Report / Circular -->
             <router-link
+              v-if="authStore.canManagePublications"
               :to="{ name: 'admin-publications' }"
               class="flex items-center justify-between p-3.5 rounded-xl border border-slate-100 hover:border-slate-200 hover:bg-slate-50/80 transition-all group cursor-pointer"
             >
@@ -449,6 +485,7 @@
 
             <!-- Shortcut 2: Add Department Official -->
             <router-link
+              v-if="authStore.canManageTeam"
               :to="{ name: 'manage-team' }"
               class="flex items-center justify-between p-3.5 rounded-xl border border-slate-100 hover:border-slate-200 hover:bg-slate-50/80 transition-all group cursor-pointer"
             >
@@ -468,6 +505,7 @@
 
             <!-- Shortcut 3: Update Loan Schemes -->
             <router-link
+              v-if="authStore.canManageSchemes"
               :to="{ name: 'manage-schemes' }"
               class="flex items-center justify-between p-3.5 rounded-xl border border-slate-100 hover:border-slate-200 hover:bg-slate-50/80 transition-all group cursor-pointer"
             >
@@ -487,7 +525,8 @@
 
             <!-- Shortcut 4: Upload Gallery Media -->
             <router-link
-              to="/admin/gallery"
+              v-if="authStore.canManageGallery"
+              :to="{ name: 'admin-gallery' }"
               class="flex items-center justify-between p-3.5 rounded-xl border border-slate-100 hover:border-slate-200 hover:bg-slate-50/80 transition-all group cursor-pointer"
             >
               <div class="flex items-center gap-3.5">
@@ -498,10 +537,50 @@
                   <p class="text-xs font-bold text-slate-800 group-hover:text-amber-700 transition-colors">
                     Upload Gallery Media
                   </p>
-                  <p class="text-[11px] text-slate-400">Post field visits &amp; photo albums</p>
+                  <p class="text-[11px] text-slate-400">Post event albums &amp; gallery photos</p>
                 </div>
               </div>
               <i class="fas fa-chevron-right text-xs text-slate-300 group-hover:text-amber-600 group-hover:translate-x-1 transition-all"></i>
+            </router-link>
+
+            <!-- Shortcut 5: Publish News Ticker -->
+            <router-link
+              v-if="authStore.canManageNews"
+              :to="{ name: 'news-home' }"
+              class="flex items-center justify-between p-3.5 rounded-xl border border-slate-100 hover:border-slate-200 hover:bg-slate-50/80 transition-all group cursor-pointer"
+            >
+              <div class="flex items-center gap-3.5">
+                <div class="w-10 h-10 rounded-xl bg-cyan-50 border border-cyan-100 flex items-center justify-center text-cyan-700 shrink-0 group-hover:scale-105 transition-transform">
+                  <i class="fas fa-bullhorn text-sm"></i>
+                </div>
+                <div>
+                  <p class="text-xs font-bold text-slate-800 group-hover:text-cyan-700 transition-colors">
+                    Publish News Headline
+                  </p>
+                  <p class="text-[11px] text-slate-400">Update public marquee announcements</p>
+                </div>
+              </div>
+              <i class="fas fa-chevron-right text-xs text-slate-300 group-hover:text-cyan-700 group-hover:translate-x-1 transition-all"></i>
+            </router-link>
+
+            <!-- Shortcut 6: Manage CMS Users (Super Admin only) -->
+            <router-link
+              v-if="authStore.canManageUsers"
+              :to="{ name: 'users-management' }"
+              class="flex items-center justify-between p-3.5 rounded-xl border border-slate-100 hover:border-slate-200 hover:bg-slate-50/80 transition-all group cursor-pointer"
+            >
+              <div class="flex items-center gap-3.5">
+                <div class="w-10 h-10 rounded-xl bg-purple-50 border border-purple-100 flex items-center justify-center text-purple-600 shrink-0 group-hover:scale-105 transition-transform">
+                  <i class="fas fa-users-cog text-sm"></i>
+                </div>
+                <div>
+                  <p class="text-xs font-bold text-slate-800 group-hover:text-purple-700 transition-colors">
+                    Manage CMS Users
+                  </p>
+                  <p class="text-[11px] text-slate-400">Provision accounts, roles &amp; access</p>
+                </div>
+              </div>
+              <i class="fas fa-chevron-right text-xs text-slate-300 group-hover:text-purple-600 group-hover:translate-x-1 transition-all"></i>
             </router-link>
           </div>
         </div>
@@ -686,6 +765,8 @@ const loadDashboardData = async () => {
 
 onMounted(() => {
   loadDashboardData();
-  fetchHomeMetrics();
+  if (authStore.canManageMetrics) {
+    fetchHomeMetrics();
+  }
 });
 </script>

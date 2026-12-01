@@ -9,47 +9,90 @@ import org.springframework.security.core.userdetails.UserDetails;
 
 import java.util.Collection;
 import java.util.Collections;
+import java.util.List;
 import java.util.Objects;
-
-import static org.springframework.data.jpa.domain.AbstractPersistable_.id;
 
 public class UserDetailsImpl implements UserDetails {
 
     private String userid;
     private String username;
+    private String fullName;
     private String email;
     @JsonIgnore
     private String password;
+    private UserRole canonicalRole;
+    private boolean active;
+    private boolean mustChangePassword;
     private Collection<? extends GrantedAuthority> authorities;
 
-    public UserDetailsImpl(String userid, String username, String email, String password, Collection<? extends GrantedAuthority> authorities) {
+    public UserDetailsImpl(String userid, String username, String email, String password,
+                           Collection<? extends GrantedAuthority> authorities) {
+        this(userid, username, null, email, password, null, true, false, authorities);
+    }
+
+    public UserDetailsImpl(String userid, String username, String fullName, String email, String password,
+                           UserRole canonicalRole, boolean active, boolean mustChangePassword,
+                           Collection<? extends GrantedAuthority> authorities) {
         this.userid = userid;
         this.username = username;
+        this.fullName = fullName;
         this.email = email;
         this.password = password;
+        this.canonicalRole = canonicalRole;
+        this.active = active;
+        this.mustChangePassword = mustChangePassword;
         this.authorities = authorities;
     }
 
     public static UserDetailsImpl build(User user) {
-        // Map user role to Spring Security authorities
-        GrantedAuthority authority;
-        UserRole role = user.getRole();
-
-        // UserRole enum already contains ROLE_ prefix
-        authority = new SimpleGrantedAuthority(role.name());
+        UserRole canonical = user.getRole() != null ? user.getRole().canonical() : UserRole.MEDIA_OFFICER;
+        GrantedAuthority authority = new SimpleGrantedAuthority(canonical.springAuthority());
 
         return new UserDetailsImpl(
                 user.getUserId(),
                 user.getUsername(),
+                user.getFullName(),
                 user.getEmail(),
                 user.getPassword(),
-                Collections.singletonList(authority));
+                canonical,
+                user.isActive(),
+                user.isMustChangePassword(),
+                Collections.singletonList(authority)
+        );
     }
 
-
+    public String getFullName() {
+        return fullName;
+    }
 
     public String getEmail() {
         return email;
+    }
+
+    public UserRole getCanonicalRole() {
+        if (canonicalRole != null) {
+            return canonicalRole;
+        }
+        if (authorities != null && !authorities.isEmpty()) {
+            String first = authorities.iterator().next().getAuthority();
+            try {
+                return UserRole.parseCmsRole(first);
+            } catch (IllegalArgumentException ignored) {
+            }
+        }
+        return UserRole.MEDIA_OFFICER;
+    }
+
+    public String getRoleName() {
+        return getCanonicalRole().name();
+    }
+
+    public List<String> getPermissions() {
+        return getCanonicalRole().permissions();
+    }
+
+    public boolean isMustChangePassword() {
+        return mustChangePassword;
     }
 
     @Override
@@ -88,7 +131,7 @@ public class UserDetailsImpl implements UserDetails {
 
     @Override
     public boolean isEnabled() {
-        return true;
+        return active;
     }
 
     @Override

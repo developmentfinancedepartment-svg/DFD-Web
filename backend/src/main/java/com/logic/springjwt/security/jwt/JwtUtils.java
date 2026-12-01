@@ -85,7 +85,7 @@ public class JwtUtils {
 
   public String generateAccessTokenForUser(User user) {
     Map<String, Object> claims = new HashMap<>();
-    String roleName = user.getRole() != null ? user.getRole().name() : "ROLE_USER";
+    String roleName = user.getRole() != null ? user.getRole().canonical().springAuthority() : "ROLE_MEDIA_OFFICER";
     claims.put("roles", List.of(roleName));
     claims.put("role", roleName);
     return generateTokenFromUsername(user.getUsername(), claims);

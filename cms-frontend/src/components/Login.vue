@@ -782,7 +782,11 @@ export default {
 
         if (authStore.isAuthenticated) {
           sessionStorage.removeItem("dfd_lockout_expiry");
-          router.push("/home/view");
+          if (authStore.mustChangePassword) {
+            router.push("/change-initial-password");
+          } else {
+            router.push("/home/view");
+          }
         }
       } catch (error) {
         console.error("Login failure:", error);

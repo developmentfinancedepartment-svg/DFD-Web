@@ -617,6 +617,7 @@
                   </button>
 
                   <button
+                    v-if="authStore.canDelete"
                     @click="openDeleteModal(pub)"
                     class="w-8 h-8 rounded-full bg-slate-100 hover:bg-rose-50 text-slate-500 hover:text-rose-600 border border-slate-200/80 flex items-center justify-center transition-all shadow-xs cursor-pointer"
                     title="Delete publication"
@@ -968,9 +969,11 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue';
 import instance from '@/axiosInstance';
+import { useAuthStore } from '@/Stores/authStore';
 import { useToastStore } from '@/Stores/toastStore';
 import ConfirmDeleteModal from '@/components/ConfirmDeleteModal.vue';
 
+const authStore = useAuthStore();
 const toast = useToastStore();
 
 const form = ref({

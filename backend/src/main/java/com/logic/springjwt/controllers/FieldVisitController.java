@@ -52,7 +52,7 @@ public class FieldVisitController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'SUPERADMIN')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'CONTENT_ADMIN', 'CONTENT_EDITOR')")
     public ResponseEntity<FieldVisit> createFieldVisit(@RequestBody FieldVisit fieldVisit) {
         fieldVisit.setId(null);
         if (fieldVisit.getDistrict() != null && (fieldVisit.getRegion() == null || fieldVisit.getRegion().isEmpty())) {
@@ -63,7 +63,7 @@ public class FieldVisitController {
     }
 
     @RequestMapping(value = "/{id}", method = {RequestMethod.PUT, RequestMethod.PATCH})
-    @PreAuthorize("hasAnyRole('ADMIN', 'SUPERADMIN')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'CONTENT_ADMIN', 'CONTENT_EDITOR')")
     public ResponseEntity<FieldVisit> updateFieldVisit(@PathVariable Long id, @RequestBody FieldVisit updated) {
         return fieldVisitRepository.findById(id)
                 .map(existing -> {
@@ -82,7 +82,7 @@ public class FieldVisitController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'SUPERADMIN')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'CONTENT_ADMIN')")
     public ResponseEntity<Void> deleteFieldVisit(@PathVariable Long id) {
         if (!fieldVisitRepository.existsById(id)) {
             return ResponseEntity.notFound().build();

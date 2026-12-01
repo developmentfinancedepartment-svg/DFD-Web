@@ -16,7 +16,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping({"/api/admin/audit-logs", "/api/v1/admin/audit-logs"})
-@PreAuthorize("hasAnyRole('ADMIN', 'SUPERADMIN')")
+@PreAuthorize("hasRole('SUPER_ADMIN')")
 public class AuditLogController {
 
     private final AuditLogService auditLogService;

@@ -259,6 +259,7 @@
                       </svg>
                     </button>
                     <button
+                      v-if="authStore.canDelete"
                       @click="openDeleteModal(scheme)"
                       class="p-1.5 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition"
                       title="Delete Scheme / Service"
@@ -1866,9 +1867,11 @@
 <script setup>
 import { ref, computed, watch, onMounted } from 'vue';
 import axios from '../axiosInstance';
+import { useAuthStore } from '../Stores/authStore';
 import { useToastStore } from '../Stores/toastStore';
 import ConfirmDeleteModal from './ConfirmDeleteModal.vue';
 
+const authStore = useAuthStore();
 const toast = useToastStore();
 
 // Main Reactive State

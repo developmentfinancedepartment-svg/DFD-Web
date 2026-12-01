@@ -589,6 +589,7 @@
                     <i class="fas fa-edit text-xs"></i>
                   </button>
                   <button
+                    v-if="authStore.canDelete"
                     type="button"
                     @click="openDeleteModal(member)"
                     class="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
@@ -994,9 +995,11 @@
 <script setup>
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import axios from '../axiosInstance';
+import { useAuthStore } from '../Stores/authStore';
 import { useToastStore } from '../Stores/toastStore';
 import ConfirmDeleteModal from '../components/ConfirmDeleteModal.vue';
 
+const authStore = useAuthStore();
 const toast = useToastStore();
 
 // State

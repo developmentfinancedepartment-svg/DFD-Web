@@ -133,6 +133,7 @@ public class WebSecurityConfig {
 
                     // 2. Authentication endpoints
                     .requestMatchers(HttpMethod.GET, "/api/auth/me", "/api/v1/auth/me").authenticated()
+                    .requestMatchers(HttpMethod.POST, "/api/auth/change-initial-password", "/api/v1/auth/change-initial-password").authenticated()
                     .requestMatchers(HttpMethod.POST,
                             "/api/auth/login", "/api/v1/auth/login",
                             "/api/auth/refresh", "/api/v1/auth/refresh",
@@ -170,19 +171,49 @@ public class WebSecurityConfig {
                             "/api/v1/team-members/**"
                     ).permitAll()
 
-                    // 7. SuperAdmin endpoints
-                    .requestMatchers("/api/superadmin/**").hasRole("SUPERADMIN")
+                    // 7. Super Admin only endpoints: User Management, Audit Logs & SuperAdmin routes
+                    .requestMatchers(
+                            "/api/superadmin/**",
+                            "/api/admin/users/**",
+                            "/api/v1/admin/users/**",
+                            "/api/admin/audit-logs/**",
+                            "/api/v1/admin/audit-logs/**"
+                    ).hasRole("SUPER_ADMIN")
 
-                    // 8. Admin controller endpoints
-                    .requestMatchers("/api/admin/**", "/api/v1/admin/**").hasAnyRole("ADMIN", "SUPERADMIN")
+                    // 8. Homepage Key Metrics & general Admin controller endpoints
+                    .requestMatchers("/api/admin/**", "/api/v1/admin/**").hasAnyRole("SUPER_ADMIN", "CONTENT_ADMIN")
 
-                    // 9. All /api/v1/** and /api/schemes/** POST/PUT/PATCH/DELETE endpoints require authenticated admin
-                    .requestMatchers(HttpMethod.POST, "/api/v1/**", "/api/schemes/**").hasAnyRole("ADMIN", "SUPERADMIN")
-                    .requestMatchers(HttpMethod.PUT, "/api/v1/**", "/api/schemes/**").hasAnyRole("ADMIN", "SUPERADMIN")
-                    .requestMatchers(HttpMethod.PATCH, "/api/v1/**", "/api/schemes/**").hasAnyRole("ADMIN", "SUPERADMIN")
-                    .requestMatchers(HttpMethod.DELETE, "/api/v1/**", "/api/schemes/**").hasAnyRole("ADMIN", "SUPERADMIN")
+                    // 9. Granular DELETE protection: strictly SUPER_ADMIN and CONTENT_ADMIN (never CONTENT_EDITOR or MEDIA_OFFICER)
+                    .requestMatchers(HttpMethod.DELETE, "/api/v1/**", "/api/schemes/**", "/api/news/**")
+                            .hasAnyRole("SUPER_ADMIN", "CONTENT_ADMIN")
 
-                    // 10. Any other request must be authenticated
+                    // 10. Our Team write endpoints: strictly SUPER_ADMIN and CONTENT_ADMIN
+                    .requestMatchers(HttpMethod.POST, "/api/v1/team-members/**").hasAnyRole("SUPER_ADMIN", "CONTENT_ADMIN")
+                    .requestMatchers(HttpMethod.PUT, "/api/v1/team-members/**").hasAnyRole("SUPER_ADMIN", "CONTENT_ADMIN")
+                    .requestMatchers(HttpMethod.PATCH, "/api/v1/team-members/**").hasAnyRole("SUPER_ADMIN", "CONTENT_ADMIN")
+
+                    // 11. Publications, Schemes & Field Visits write endpoints: SUPER_ADMIN, CONTENT_ADMIN, CONTENT_EDITOR
+                    .requestMatchers(HttpMethod.POST, "/api/v1/publications/**", "/api/v1/services/**", "/api/schemes/**", "/api/v1/field-visits/**")
+                            .hasAnyRole("SUPER_ADMIN", "CONTENT_ADMIN", "CONTENT_EDITOR")
+                    .requestMatchers(HttpMethod.PUT, "/api/v1/publications/**", "/api/v1/services/**", "/api/schemes/**", "/api/v1/field-visits/**")
+                            .hasAnyRole("SUPER_ADMIN", "CONTENT_ADMIN", "CONTENT_EDITOR")
+                    .requestMatchers(HttpMethod.PATCH, "/api/v1/publications/**", "/api/v1/services/**", "/api/schemes/**", "/api/v1/field-visits/**")
+                            .hasAnyRole("SUPER_ADMIN", "CONTENT_ADMIN", "CONTENT_EDITOR")
+
+                    // 12. Gallery & News write endpoints: all 4 CMS roles
+                    .requestMatchers(HttpMethod.POST, "/api/v1/gallery/**", "/api/news/**")
+                            .hasAnyRole("SUPER_ADMIN", "CONTENT_ADMIN", "CONTENT_EDITOR", "MEDIA_OFFICER")
+                    .requestMatchers(HttpMethod.PUT, "/api/v1/gallery/**", "/api/news/**")
+                            .hasAnyRole("SUPER_ADMIN", "CONTENT_ADMIN", "CONTENT_EDITOR", "MEDIA_OFFICER")
+                    .requestMatchers(HttpMethod.PATCH, "/api/v1/gallery/**", "/api/news/**")
+                            .hasAnyRole("SUPER_ADMIN", "CONTENT_ADMIN", "CONTENT_EDITOR", "MEDIA_OFFICER")
+
+                    // 13. Any remaining /api/v1/** write endpoints fallback
+                    .requestMatchers(HttpMethod.POST, "/api/v1/**").hasAnyRole("SUPER_ADMIN", "CONTENT_ADMIN", "CONTENT_EDITOR")
+                    .requestMatchers(HttpMethod.PUT, "/api/v1/**").hasAnyRole("SUPER_ADMIN", "CONTENT_ADMIN", "CONTENT_EDITOR")
+                    .requestMatchers(HttpMethod.PATCH, "/api/v1/**").hasAnyRole("SUPER_ADMIN", "CONTENT_ADMIN", "CONTENT_EDITOR")
+
+                    // 14. Any other request must be authenticated
                     .anyRequest().authenticated()
             );
 

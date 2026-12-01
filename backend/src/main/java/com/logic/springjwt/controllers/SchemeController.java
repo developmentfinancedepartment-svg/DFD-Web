@@ -56,7 +56,7 @@ public class SchemeController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'SUPERADMIN')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'CONTENT_ADMIN', 'CONTENT_EDITOR')")
     public ResponseEntity<List<Scheme>> getAllSchemes() {
         return ResponseEntity.ok(schemeRepository.findAll());
     }
@@ -97,7 +97,7 @@ public class SchemeController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'SUPERADMIN')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'CONTENT_ADMIN', 'CONTENT_EDITOR')")
     public ResponseEntity<Scheme> createScheme(@RequestBody Scheme scheme) {
         scheme.setId(null);
         if (scheme.getSchemeType() == null || scheme.getSchemeType().trim().isEmpty()) {
@@ -124,7 +124,7 @@ public class SchemeController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'SUPERADMIN')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'CONTENT_ADMIN', 'CONTENT_EDITOR')")
     public ResponseEntity<Scheme> updateScheme(@PathVariable Long id, @RequestBody Scheme schemeDetails) {
         return schemeRepository.findById(id)
                 .map(existingScheme -> {
@@ -192,7 +192,7 @@ public class SchemeController {
     }
 
     @PostMapping(value = "/upload-guideline", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @PreAuthorize("hasAnyRole('ADMIN', 'SUPERADMIN')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'CONTENT_ADMIN', 'CONTENT_EDITOR')")
     public ResponseEntity<?> uploadGuideline(@RequestParam("file") MultipartFile file) {
         if (file == null || file.isEmpty()) {
             return ResponseEntity.badRequest().body(Map.of("message", "File cannot be empty"));
@@ -234,7 +234,7 @@ public class SchemeController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'SUPERADMIN')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'CONTENT_ADMIN')")
     public ResponseEntity<Void> deleteScheme(@PathVariable Long id) {
         if (!schemeRepository.existsById(id)) {
             return ResponseEntity.notFound().build();

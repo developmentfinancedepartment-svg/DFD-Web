@@ -223,6 +223,7 @@
                       </svg>
                     </button>
                     <button
+                      v-if="authStore.canDelete"
                       @click="openDeleteModal(item)"
                       class="p-2 text-rose-600 hover:text-rose-800 hover:bg-rose-50 rounded-xl transition-all"
                       title="Delete Headline"
@@ -405,9 +406,11 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue';
 import axios from '../axiosInstance';
+import { useAuthStore } from '../Stores/authStore';
 import { useToastStore } from '../Stores/toastStore';
 import ConfirmDeleteModal from '../components/ConfirmDeleteModal.vue';
 
+const authStore = useAuthStore();
 const toast = useToastStore();
 
 // State

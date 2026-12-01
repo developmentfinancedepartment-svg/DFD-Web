@@ -61,7 +61,7 @@ public class GalleryController {
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @PreAuthorize("hasAnyRole('ADMIN', 'SUPERADMIN')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'CONTENT_ADMIN', 'CONTENT_EDITOR', 'MEDIA_OFFICER')")
     public ResponseEntity<?> createGalleryItem(
             @RequestParam("title") String title,
             @RequestParam("category") String category,
@@ -143,7 +143,7 @@ public class GalleryController {
     }
 
     @RequestMapping(value = "/{id}", method = {RequestMethod.PUT, RequestMethod.PATCH}, consumes = MediaType.APPLICATION_JSON_VALUE)
-    @PreAuthorize("hasAnyRole('ADMIN', 'SUPERADMIN')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'CONTENT_ADMIN', 'CONTENT_EDITOR', 'MEDIA_OFFICER')")
     public ResponseEntity<?> updateGalleryItemJson(@PathVariable Long id, @RequestBody GalleryItem updateData) {
         return galleryRepository.findById(id)
                 .map(existingItem -> {
@@ -163,7 +163,7 @@ public class GalleryController {
     }
 
     @RequestMapping(value = "/{id}", method = {RequestMethod.PUT, RequestMethod.PATCH}, consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @PreAuthorize("hasAnyRole('ADMIN', 'SUPERADMIN')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'CONTENT_ADMIN', 'CONTENT_EDITOR', 'MEDIA_OFFICER')")
     public ResponseEntity<?> updateGalleryItemMultipart(
             @PathVariable Long id,
             @RequestParam(value = "title", required = false) String title,
@@ -261,7 +261,7 @@ public class GalleryController {
     }
 
     @RequestMapping(value = "/{id}", method = {RequestMethod.PUT, RequestMethod.PATCH})
-    @PreAuthorize("hasAnyRole('ADMIN', 'SUPERADMIN')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'CONTENT_ADMIN', 'CONTENT_EDITOR', 'MEDIA_OFFICER')")
     public ResponseEntity<?> updateGalleryItem(
             @PathVariable Long id,
             @RequestParam(value = "title", required = false) String title,
@@ -272,7 +272,7 @@ public class GalleryController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'SUPERADMIN')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'CONTENT_ADMIN')")
     public ResponseEntity<?> deleteGalleryItem(@PathVariable Long id) {
         return galleryRepository.findById(id)
                 .map(item -> {

@@ -76,41 +76,96 @@ export function isWallClockIdleExceeded(fallbackTimestamp = 0) {
   return Date.now() - reference > IDLE_TIMEOUT_MS;
 }
 
+export function normalizeCmsRole(raw) {
+  if (!raw) return "";
+  let s = String(raw).trim().toUpperCase().replace(/-/g, "_").replace(/ /g, "_");
+  if (s.startsWith("ROLE_")) {
+    s = s.slice(5);
+  }
+  if (s === "SUPERADMIN" || s === "SUPER_ADMIN") return "SUPER_ADMIN";
+  if (s === "ADMIN" || s === "CONTENT_ADMIN") return "CONTENT_ADMIN";
+  if (s === "EDITOR" || s === "CONTENT_EDITOR") return "CONTENT_EDITOR";
+  if (s === "USER" || s === "MEDIA_OFFICER") return "MEDIA_OFFICER";
+  return s;
+}
+
+export const ROLE_LABELS = {
+  SUPER_ADMIN: "Super Administrator",
+  CONTENT_ADMIN: "Content Administrator",
+  CONTENT_EDITOR: "Content Editor",
+  MEDIA_OFFICER: "Media Officer",
+};
+
 export const useAuthStore = defineStore("auth", {
   state: () => ({
     isAuthenticated: false,
     userId: "",
     username: "",
+    fullName: "",
     email: "",
     role: "",
     roles: [],
+    mustChangePassword: false,
+    permissions: [],
+    user: null,
     status: "",
     sessionChecked: false,
     lastActivityTime: getLastActivityTimestamp() || 0,
   }),
 
   getters: {
-    isSuperAdmin: (state) =>
-      state.role === "ROLE_SUPERADMIN" ||
-      (Array.isArray(state.roles) && state.roles.includes("ROLE_SUPERADMIN")),
+    isSuperAdmin: (state) => state.role === "SUPER_ADMIN",
+    isContentAdmin: (state) => state.role === "CONTENT_ADMIN",
+    isContentEditor: (state) => state.role === "CONTENT_EDITOR",
+    isMediaOfficer: (state) => state.role === "MEDIA_OFFICER",
+    roleDisplayName: (state) => ROLE_LABELS[state.role] || "Administrator",
+
+    // Granular UI Permissions
+    canManageUsers: (state) => state.role === "SUPER_ADMIN",
+    canViewAuditLogs: (state) => state.role === "SUPER_ADMIN",
+    canDelete: (state) => ["SUPER_ADMIN", "CONTENT_ADMIN"].includes(state.role),
+    canManageTeam: (state) => ["SUPER_ADMIN", "CONTENT_ADMIN"].includes(state.role),
+    canManageMetrics: (state) => ["SUPER_ADMIN", "CONTENT_ADMIN"].includes(state.role),
+    canManagePublications: (state) => ["SUPER_ADMIN", "CONTENT_ADMIN", "CONTENT_EDITOR"].includes(state.role),
+    canManageSchemes: (state) => ["SUPER_ADMIN", "CONTENT_ADMIN", "CONTENT_EDITOR"].includes(state.role),
+    canManageFieldVisits: (state) => ["SUPER_ADMIN", "CONTENT_ADMIN", "CONTENT_EDITOR"].includes(state.role),
+    canManageGallery: (state) => ["SUPER_ADMIN", "CONTENT_ADMIN", "CONTENT_EDITOR", "MEDIA_OFFICER"].includes(state.role),
+    canManageNews: (state) => ["SUPER_ADMIN", "CONTENT_ADMIN", "CONTENT_EDITOR", "MEDIA_OFFICER"].includes(state.role),
+    hasPermission: (state) => (perm) =>
+      state.role === "SUPER_ADMIN" || (Array.isArray(state.permissions) && state.permissions.includes(perm)),
   },
 
   actions: {
     setUserProfile(data) {
       if (!data) return;
-      const roles = Array.isArray(data.roles)
+      const rawRoles = Array.isArray(data.roles)
         ? data.roles
         : data.role
         ? [data.role]
         : [];
-      const primaryRole = data.role || (roles.length > 0 ? roles[0] : "");
+      const normalizedRoles = rawRoles.map(normalizeCmsRole).filter(Boolean);
+      const primaryRole = normalizeCmsRole(data.role) || (normalizedRoles.length > 0 ? normalizedRoles[0] : "");
+      const permissions = Array.isArray(data.permissions) ? data.permissions : [];
+      const mustChange = Boolean(data.mustChangePassword);
 
       this.isAuthenticated = true;
       this.userId = data.userId || "";
       this.username = data.username || "";
+      this.fullName = data.fullName || "";
       this.email = data.email || "";
       this.role = primaryRole;
-      this.roles = roles;
+      this.roles = normalizedRoles.length ? normalizedRoles : (primaryRole ? [primaryRole] : []);
+      this.mustChangePassword = mustChange;
+      this.permissions = permissions;
+      this.user = {
+        userId: this.userId,
+        username: this.username,
+        fullName: this.fullName,
+        email: this.email,
+        role: this.role,
+        mustChangePassword: this.mustChangePassword,
+        permissions: this.permissions,
+      };
       this.sessionChecked = true;
     },
 
@@ -120,9 +175,13 @@ export const useAuthStore = defineStore("auth", {
       this.isAuthenticated = false;
       this.userId = "";
       this.username = "";
+      this.fullName = "";
       this.email = "";
       this.role = "";
       this.roles = [];
+      this.mustChangePassword = false;
+      this.permissions = [];
+      this.user = null;
       this.status = "";
       this.lastActivityTime = 0;
       this.sessionChecked = false;
@@ -149,6 +208,27 @@ export const useAuthStore = defineStore("auth", {
         this.status = "error";
         throw error;
       }
+    },
+
+    /**
+     * Replaces temporary password on mandatory first login.
+     */
+    async changeInitialPassword({ currentPassword, newPassword }) {
+      const response = await axiosInstance.post(
+        "/api/auth/change-initial-password",
+        { currentPassword, newPassword },
+        { withCredentials: true }
+      );
+      if (response.data && response.data.username) {
+        this.setUserProfile({ ...response.data, mustChangePassword: false });
+      } else {
+        this.mustChangePassword = false;
+        if (this.user) {
+          this.user.mustChangePassword = false;
+        }
+      }
+      this.touchActivity();
+      return response.data;
     },
 
     /**
