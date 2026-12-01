@@ -34,11 +34,13 @@ class RefreshTokenServiceTest {
     private RefreshTokenService refreshTokenService;
 
     private User sampleUser;
-    private final Long refreshExpirationMs = 604800000L; // 7 days
+    private final Long refreshExpirationMs = 1_800_000L; // 30 minutes
+    private final Long rememberRefreshExpirationMs = 14_400_000L; // 4 hours
 
     @BeforeEach
     void setUp() {
         ReflectionTestUtils.setField(refreshTokenService, "refreshTokenDurationMs", refreshExpirationMs);
+        ReflectionTestUtils.setField(refreshTokenService, "rememberRefreshTokenDurationMs", rememberRefreshExpirationMs);
 
         sampleUser = new User();
         sampleUser.setUserId("user-123");
@@ -49,13 +51,13 @@ class RefreshTokenServiceTest {
     }
 
     @Test
-    void testCreateRefreshTokenSets7DayExpiration() {
+    void testCreateRefreshTokenSets30MinuteDefaultExpiration() {
         when(userRepository.findByUserId("user-123")).thenReturn(Optional.of(sampleUser));
         when(refreshTokenRepository.findByUser(sampleUser)).thenReturn(Optional.empty());
         when(refreshTokenRepository.save(any(RefreshToken.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         Instant before = Instant.now();
-        RefreshToken token = refreshTokenService.createRefreshToken("user-123");
+        RefreshToken token = refreshTokenService.createRefreshToken("user-123", false);
         Instant after = Instant.now();
 
         assertNotNull(token);
@@ -69,6 +71,37 @@ class RefreshTokenServiceTest {
         assertTrue(!token.getExpiryDate().isAfter(expectedMax));
 
         verify(refreshTokenRepository).save(any(RefreshToken.class));
+    }
+
+    @Test
+    void testCreateRefreshTokenSets4HourExpirationWhenRememberDeviceIsTrue() {
+        when(userRepository.findByUserId("user-123")).thenReturn(Optional.of(sampleUser));
+        when(refreshTokenRepository.findByUser(sampleUser)).thenReturn(Optional.empty());
+        when(refreshTokenRepository.save(any(RefreshToken.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        Instant before = Instant.now();
+        RefreshToken token = refreshTokenService.createRefreshToken("user-123", true);
+        Instant after = Instant.now();
+
+        assertNotNull(token);
+        Instant expectedMin = before.plusMillis(rememberRefreshExpirationMs);
+        Instant expectedMax = after.plusMillis(rememberRefreshExpirationMs);
+
+        assertTrue(!token.getExpiryDate().isBefore(expectedMin));
+        assertTrue(!token.getExpiryDate().isAfter(expectedMax));
+    }
+
+    @Test
+    void testRotateRefreshTokenGeneratesNewTokenValue() {
+        RefreshToken existing = new RefreshToken(1L, sampleUser, "old-token-id", Instant.now().plusSeconds(60));
+        when(refreshTokenRepository.save(any(RefreshToken.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        RefreshToken rotated = refreshTokenService.rotateRefreshToken(existing, false);
+
+        assertNotNull(rotated.getToken());
+        assertNotEquals("old-token-id", rotated.getToken());
+        assertTrue(rotated.getExpiryDate().isAfter(Instant.now().plusSeconds(1700)));
+        verify(refreshTokenRepository).save(existing);
     }
 
     @Test

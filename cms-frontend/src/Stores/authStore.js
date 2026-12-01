@@ -1,131 +1,148 @@
 import { defineStore } from "pinia";
 import axios from "axios";
 import baseURL from "../Services/baseURL";
+import axiosInstance from "../axiosInstance";
 
 axios.defaults.withCredentials = true;
+delete axios.defaults.headers.common["Authorization"];
 
-function getCookie(name) {
-  const match = document.cookie.match(new RegExp("(^| )" + name + "=([^;]+)"));
-  return match ? decodeURIComponent(match[2]) : "";
-}
+export const IDLE_TIMEOUT_MS = 15 * 60 * 1000; // 15 minutes wall-clock idle limit
+const LAST_ACTIVITY_KEY = "dfd_last_activity";
 
-function parseJwtPayload(token) {
-  if (!token) return null;
+const LEGACY_AUTH_KEYS = [
+  "token",
+  "jwt",
+  "accessToken",
+  "refreshToken",
+  "authToken",
+  "role",
+  "username",
+  "rememberDevice",
+  "user",
+];
+
+/**
+ * Purges any legacy browser-stored JWTs or auth metadata on startup and logout.
+ * Authentication is managed strictly via backend-issued HttpOnly cookies.
+ */
+export function purgeLegacyAuthStorage() {
   try {
-    const base64Url = token.split(".")[1];
-    if (!base64Url) return null;
-    const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
-    const jsonPayload = decodeURIComponent(
-      atob(base64)
-        .split("")
-        .map((c) => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2))
-        .join("")
-    );
-    return JSON.parse(jsonPayload);
+    LEGACY_AUTH_KEYS.forEach((key) => {
+      localStorage.removeItem(key);
+      sessionStorage.removeItem(key);
+    });
   } catch {
-    return null;
+    // Ignore storage access errors in restricted environments
+  }
+  try {
+    document.cookie = "accessToken=; Path=/; Max-Age=0; SameSite=Lax";
+  } catch {
+    // Ignore cookie errors
+  }
+  delete axios.defaults.headers.common["Authorization"];
+}
+
+export function getLastActivityTimestamp() {
+  try {
+    const raw = localStorage.getItem(LAST_ACTIVITY_KEY);
+    if (!raw) return 0;
+    const parsed = Number(raw);
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+  } catch {
+    return 0;
   }
 }
 
-export function getStoredToken() {
-  return (
-    sessionStorage.getItem("accessToken") ||
-    localStorage.getItem("accessToken") ||
-    getCookie("accessToken") ||
-    ""
-  );
-}
-
-export function setStoredSession(token, role, username, rememberDevice = false) {
-  if (rememberDevice) {
-    localStorage.setItem("accessToken", token);
-    localStorage.setItem("role", role || "");
-    localStorage.setItem("username", username || "");
-    localStorage.setItem("rememberDevice", "true");
-    sessionStorage.removeItem("accessToken");
-    sessionStorage.removeItem("role");
-    sessionStorage.removeItem("username");
-  } else {
-    sessionStorage.setItem("accessToken", token);
-    sessionStorage.setItem("role", role || "");
-    sessionStorage.setItem("username", username || "");
-    localStorage.removeItem("accessToken");
-    localStorage.removeItem("role");
-    localStorage.removeItem("username");
-    localStorage.removeItem("rememberDevice");
+export function setLastActivityTimestamp(ts = Date.now()) {
+  try {
+    localStorage.setItem(LAST_ACTIVITY_KEY, String(ts));
+  } catch {
+    // Ignore storage access errors
   }
 }
 
-export function clearStoredSession() {
-  sessionStorage.removeItem("accessToken");
-  sessionStorage.removeItem("role");
-  sessionStorage.removeItem("username");
-  localStorage.removeItem("token");
-  localStorage.removeItem("accessToken");
-  localStorage.removeItem("role");
-  localStorage.removeItem("username");
-  localStorage.removeItem("rememberDevice");
-  document.cookie = "accessToken=; Path=/; Max-Age=0; SameSite=Lax";
+export function clearLastActivityTimestamp() {
+  try {
+    localStorage.removeItem(LAST_ACTIVITY_KEY);
+  } catch {
+    // Ignore storage access errors
+  }
+}
+
+export function isWallClockIdleExceeded(fallbackTimestamp = 0) {
+  const persisted = getLastActivityTimestamp();
+  const reference = persisted || fallbackTimestamp;
+  if (!reference) return false;
+  return Date.now() - reference > IDLE_TIMEOUT_MS;
 }
 
 export const useAuthStore = defineStore("auth", {
-  state: () => {
-    const token = getStoredToken();
-    const payload = parseJwtPayload(token);
-
-    const savedRole =
-      sessionStorage.getItem("role") ||
-      localStorage.getItem("role") ||
-      payload?.role ||
-      (Array.isArray(payload?.roles) && payload.roles.length > 0 ? payload.roles[0] : "");
-
-    const savedUsername =
-      sessionStorage.getItem("username") ||
-      localStorage.getItem("username") ||
-      payload?.sub ||
-      "";
-
-    if (token) {
-      axios.defaults.headers.common["Authorization"] = `Bearer ${token}`;
-    }
-
-    return {
-      accessToken: token || "",
-      role: savedRole || "",
-      username: savedUsername || "",
-      status: "",
-      lastActivityTime: Date.now(),
-    };
-  },
+  state: () => ({
+    isAuthenticated: false,
+    userId: "",
+    username: "",
+    email: "",
+    role: "",
+    roles: [],
+    status: "",
+    sessionChecked: false,
+    lastActivityTime: getLastActivityTimestamp() || 0,
+  }),
 
   getters: {
-    isAuthenticated: (state) => !!(state.accessToken || getStoredToken()),
-    isSuperAdmin: (state) => state.role === "ROLE_SUPERADMIN",
+    isSuperAdmin: (state) =>
+      state.role === "ROLE_SUPERADMIN" ||
+      (Array.isArray(state.roles) && state.roles.includes("ROLE_SUPERADMIN")),
   },
 
   actions: {
+    setUserProfile(data) {
+      if (!data) return;
+      const roles = Array.isArray(data.roles)
+        ? data.roles
+        : data.role
+        ? [data.role]
+        : [];
+      const primaryRole = data.role || (roles.length > 0 ? roles[0] : "");
+
+      this.isAuthenticated = true;
+      this.userId = data.userId || "";
+      this.username = data.username || "";
+      this.email = data.email || "";
+      this.role = primaryRole;
+      this.roles = roles;
+      this.sessionChecked = true;
+    },
+
+    clearLocalState() {
+      purgeLegacyAuthStorage();
+      clearLastActivityTimestamp();
+      this.isAuthenticated = false;
+      this.userId = "";
+      this.username = "";
+      this.email = "";
+      this.role = "";
+      this.roles = [];
+      this.status = "";
+      this.lastActivityTime = 0;
+      this.sessionChecked = false;
+    },
+
     async login(credentials, rememberDevice = false) {
       try {
-        const response = await baseURL.post("/api/auth/login", credentials, {
-          withCredentials: true,
-        });
+        purgeLegacyAuthStorage();
+        const response = await baseURL.post(
+          "/api/auth/login",
+          {
+            username: credentials.username,
+            password: credentials.password,
+            rememberDevice: Boolean(rememberDevice),
+          },
+          { withCredentials: true }
+        );
 
-        const { accessToken, roles, username } = response.data;
-        const finalToken = accessToken || getCookie("accessToken") || "";
-        const role = roles && roles.length > 0 ? roles[0] : "";
-        const user = username || "";
-
-        // Secure token storage: sessionStorage by default, localStorage only if rememberDevice checked
-        setStoredSession(finalToken, role, user, rememberDevice);
-
-        this.accessToken = finalToken;
-        this.role = role;
-        this.username = user;
-        this.lastActivityTime = Date.now();
-
-        if (this.accessToken) {
-          axios.defaults.headers.common["Authorization"] = `Bearer ${this.accessToken}`;
-        }
+        this.setUserProfile(response.data);
+        this.touchActivity();
         this.status = "success";
         return response.data;
       } catch (error) {
@@ -134,24 +151,68 @@ export const useAuthStore = defineStore("auth", {
       }
     },
 
+    /**
+     * Verifies active session with backend GET /api/auth/me using HttpOnly cookies.
+     * Goes through axiosInstance so an expired access cookie triggers a single silent refresh.
+     */
+    async fetchCurrentUser() {
+      try {
+        const response = await axiosInstance.get("/api/auth/me", {
+          _skipAuthRedirect: true,
+        });
+        if (response.data && response.data.username) {
+          this.setUserProfile(response.data);
+          if (!this.lastActivityTime) {
+            this.touchActivity();
+          }
+          return true;
+        }
+        this.clearLocalState();
+        this.sessionChecked = true;
+        return false;
+      } catch {
+        this.clearLocalState();
+        this.sessionChecked = true;
+        return false;
+      }
+    },
+
+    async refreshSession() {
+      const response = await baseURL.post(
+        "/api/auth/refresh",
+        {},
+        { withCredentials: true }
+      );
+      if (response.data && response.data.username) {
+        this.setUserProfile(response.data);
+      }
+      this.touchActivity();
+      return response.data;
+    },
+
     async logout() {
       try {
         await baseURL.post("/api/auth/logout", {}, { withCredentials: true });
       } catch {
         // Ignore network errors during logout
       }
-
-      clearStoredSession();
-      this.accessToken = "";
-      this.role = "";
-      this.username = "";
-      delete axios.defaults.headers.common["Authorization"];
-      this.status = "";
-      this.lastActivityTime = 0;
+      this.clearLocalState();
     },
 
     touchActivity() {
-      this.lastActivityTime = Date.now();
+      const now = Date.now();
+      this.lastActivityTime = now;
+      if (this.isAuthenticated) {
+        setLastActivityTimestamp(now);
+      }
+    },
+
+    getLastActivity() {
+      return getLastActivityTimestamp() || this.lastActivityTime || Date.now();
+    },
+
+    isIdleExpired() {
+      return isWallClockIdleExceeded(this.lastActivityTime);
     },
   },
 });

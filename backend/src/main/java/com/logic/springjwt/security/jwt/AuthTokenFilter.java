@@ -36,7 +36,7 @@ public class AuthTokenFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
         try {
             String jwt = parseJwt(request);
-            if (jwt != null && jwtUtils.validateJwtToken(jwt)) {
+            if (jwt != null && jwtUtils.validateAccessToken(jwt)) {
                 String username = jwtUtils.getUserNameFromJwtToken(jwt);
 
                 UserDetails userDetails = userDetailsService.loadUserByUsername(username);
@@ -55,18 +55,14 @@ public class AuthTokenFilter extends OncePerRequestFilter {
         filterChain.doFilter(request, response);
     }
 
+    /**
+     * Authenticates exclusively via the incoming HttpOnly dfd_access_token cookie.
+     */
     private String parseJwt(HttpServletRequest request) {
-        String headerAuth = request.getHeader("Authorization");
-
-        if (StringUtils.hasText(headerAuth) && headerAuth.startsWith("Bearer ")) {
-            return headerAuth.substring(7);
-        }
-
-        Cookie cookie = WebUtils.getCookie(request, "accessToken");
+        Cookie cookie = WebUtils.getCookie(request, JwtUtils.ACCESS_TOKEN_COOKIE);
         if (cookie != null && StringUtils.hasText(cookie.getValue())) {
             return cookie.getValue();
         }
-
         return null;
     }
 }

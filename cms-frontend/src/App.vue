@@ -86,7 +86,6 @@ const WARNING_TRIGGER_SECONDS = TOTAL_IDLE_TIMEOUT_SECONDS - 60;
 const showWarningModal = ref(false);
 const remainingWarningSeconds = ref(60);
 
-let lastActivityTimestamp = Date.now();
 let idleCheckInterval = null;
 let countdownInterval = null;
 let throttleTimer = null;
@@ -96,8 +95,7 @@ const onUserActivity = () => {
   // user must explicitly click "Stay Logged In" or interact meaningfully.
   if (showWarningModal.value) return;
 
-  if (!throttleTimer) {
-    lastActivityTimestamp = Date.now();
+  if (!throttleTimer && authStore.isAuthenticated) {
     authStore.touchActivity();
     throttleTimer = setTimeout(() => {
       throttleTimer = null;
@@ -105,12 +103,17 @@ const onUserActivity = () => {
   }
 };
 
-const extendSession = () => {
+const extendSession = async () => {
   showWarningModal.value = false;
   clearInterval(countdownInterval);
   countdownInterval = null;
-  lastActivityTimestamp = Date.now();
   authStore.touchActivity();
+  try {
+    await authStore.refreshSession();
+  } catch {
+    await authStore.logout();
+    router.push({ path: "/login", query: { reason: "expired" } });
+  }
 };
 
 const handleLogoutNow = async () => {
@@ -140,20 +143,23 @@ const checkIdleState = () => {
     return;
   }
 
-  const idleSeconds = Math.floor((Date.now() - lastActivityTimestamp) / 1000);
+  // Wall-clock elapsed seconds (survives laptop sleep, background tabs, and reloads)
+  const lastActivity = authStore.getLastActivity();
+  const idleSeconds = Math.floor((Date.now() - lastActivity) / 1000);
 
   if (idleSeconds >= TOTAL_IDLE_TIMEOUT_SECONDS) {
     // Session reached 15 minutes of inactivity
     triggerTimeout();
   } else if (idleSeconds >= WARNING_TRIGGER_SECONDS) {
     // Session in 60-second warning zone
+    remainingWarningSeconds.value = Math.max(1, TOTAL_IDLE_TIMEOUT_SECONDS - idleSeconds);
     if (!showWarningModal.value) {
       showWarningModal.value = true;
-      remainingWarningSeconds.value = Math.max(1, TOTAL_IDLE_TIMEOUT_SECONDS - idleSeconds);
 
       if (!countdownInterval) {
         countdownInterval = setInterval(() => {
-          remainingWarningSeconds.value--;
+          const elapsed = Math.floor((Date.now() - authStore.getLastActivity()) / 1000);
+          remainingWarningSeconds.value = Math.max(0, TOTAL_IDLE_TIMEOUT_SECONDS - elapsed);
           if (remainingWarningSeconds.value <= 0) {
             triggerTimeout();
           }
@@ -170,11 +176,18 @@ const checkIdleState = () => {
   }
 };
 
+const handleVisibilityChange = () => {
+  if (document.visibilityState === "visible") {
+    checkIdleState();
+  }
+};
+
 onMounted(() => {
   const events = ["mousemove", "mousedown", "keydown", "touchstart", "scroll", "click"];
   events.forEach((evt) => {
     window.addEventListener(evt, onUserActivity, { passive: true });
   });
+  document.addEventListener("visibilitychange", handleVisibilityChange);
 
   // Check idle state every 2 seconds
   idleCheckInterval = setInterval(checkIdleState, 2000);
@@ -185,6 +198,7 @@ onUnmounted(() => {
   events.forEach((evt) => {
     window.removeEventListener(evt, onUserActivity);
   });
+  document.removeEventListener("visibilitychange", handleVisibilityChange);
   if (idleCheckInterval) clearInterval(idleCheckInterval);
   if (countdownInterval) clearInterval(countdownInterval);
   if (throttleTimer) clearTimeout(throttleTimer);

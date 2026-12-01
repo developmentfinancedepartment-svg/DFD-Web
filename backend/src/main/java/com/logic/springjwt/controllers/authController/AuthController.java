@@ -4,20 +4,23 @@ import com.logic.springjwt.DTO.SecurityDTO.ForgotPasswordRequest;
 import com.logic.springjwt.DTO.SecurityDTO.LoginRequest;
 import com.logic.springjwt.DTO.SecurityDTO.ResetPasswordRequest;
 import com.logic.springjwt.DTO.SecurityDTO.SignupRequest;
-import com.logic.springjwt.DTO.SecurityDTO.TokenRefreshRequest;
-import com.logic.springjwt.DTO.SecurityDTO.TokenRefreshResponse;
 import com.logic.springjwt.ExceptionHandler.TokenRefreshException;
 import com.logic.springjwt.models.SecurityModel.RefreshToken;
+import com.logic.springjwt.models.SecurityModel.User;
+import com.logic.springjwt.response.AuthUserResponse;
 import com.logic.springjwt.response.JwtResponse;
 import com.logic.springjwt.response.LoginSecurityResponse;
 import com.logic.springjwt.response.MessageResponse;
 import com.logic.springjwt.security.jwt.JwtUtils;
+import com.logic.springjwt.security.services.AuditLogService;
 import com.logic.springjwt.security.services.AuthService;
 import com.logic.springjwt.security.services.LoginAttemptService;
 import com.logic.springjwt.security.services.LoginAuditService;
 import com.logic.springjwt.security.services.PasswordRecoveryService;
 import com.logic.springjwt.security.services.RefreshTokenService;
 import com.logic.springjwt.security.services.UserDetailsImpl;
+import io.jsonwebtoken.Claims;
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,14 +29,20 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.util.WebUtils;
+
+import java.util.List;
+import java.util.Optional;
 
 @RestController
 @RequestMapping({"/api/auth", "/api/v1/auth"})
 public class AuthController {
 
     private static final String GENERIC_LOGIN_ERROR = "Invalid credentials. Please check your username and password.";
+    private static final String LEGACY_ACCESS_TOKEN_COOKIE = "accessToken";
 
     @Autowired
     private AuthService authService;
@@ -49,6 +58,9 @@ public class AuthController {
 
     @Autowired
     private LoginAuditService loginAuditService;
+
+    @Autowired
+    private AuditLogService auditLogService;
 
     @Autowired
     private PasswordRecoveryService passwordRecoveryService;
@@ -78,7 +90,7 @@ public class AuthController {
 
         // 2. Attempt authentication
         try {
-            JwtResponse jwtResponse = authService.authenticateUser(loginRequest);
+            JwtResponse sessionTokens = authService.authenticateUser(loginRequest);
 
             // Reset failed login attempt counter upon success
             if (loginAttemptService != null) {
@@ -88,17 +100,26 @@ public class AuthController {
                 loginAuditService.logAttempt(username, clientIp, userAgent, "SUCCESS", "User authenticated successfully");
             }
 
-            ResponseCookie jwtCookie = ResponseCookie.from("accessToken", jwtResponse.getAccessToken())
-                    .path("/")
-                    .maxAge(86400)
-                    .httpOnly(false)
-                    .secure(false)
-                    .sameSite("Lax")
-                    .build();
+            boolean secure = isSecureRequest(request);
+            boolean rememberDevice = loginRequest.isRememberDevice();
+            String refreshPath = resolveRefreshCookiePath(request);
+
+            ResponseCookie accessCookie = buildAccessTokenCookie(sessionTokens.getAccessToken(), secure);
+            ResponseCookie refreshCookie = buildRefreshTokenCookie(sessionTokens.getRefreshToken(), rememberDevice, refreshPath, secure);
+
+            // Never expose raw JWT strings in JSON response body
+            AuthUserResponse profileResponse = new AuthUserResponse(
+                    true,
+                    sessionTokens.getUserId(),
+                    sessionTokens.getUsername(),
+                    sessionTokens.getEmail(),
+                    sessionTokens.getRoles()
+            );
 
             return ResponseEntity.ok()
-                    .header(HttpHeaders.SET_COOKIE, jwtCookie.toString())
-                    .body(jwtResponse);
+                    .header(HttpHeaders.SET_COOKIE, accessCookie.toString())
+                    .header(HttpHeaders.SET_COOKIE, refreshCookie.toString())
+                    .body(profileResponse);
 
         } catch (Exception e) {
             // Record failed attempt
@@ -140,29 +161,154 @@ public class AuthController {
         return authenticateUser(loginRequest, null);
     }
 
-    @PostMapping("/refreshtoken")
-    public ResponseEntity<?> refreshtoken(@Valid @RequestBody TokenRefreshRequest request) {
-        String requestRefreshToken = request.getRefreshToken();
+    @PostMapping({"/refresh", "/refreshtoken"})
+    public ResponseEntity<?> refreshToken(HttpServletRequest request) {
+        boolean secure = isSecureRequest(request);
+        String refreshPath = resolveRefreshCookiePath(request);
 
-        return refreshTokenService.findByToken(requestRefreshToken)
-                .map(refreshTokenService::verifyExpiration)
-                .map(RefreshToken::getUser)
-                .map(user -> {
-                    String token = jwtUtils.generateTokenFromUsername(user.getUsername());
-                    ResponseCookie jwtCookie = ResponseCookie.from("accessToken", token)
-                            .path("/")
-                            .maxAge(86400)
-                            .httpOnly(false)
-                            .secure(false)
-                            .sameSite("Lax")
-                            .build();
+        Cookie refreshCookie = request != null ? WebUtils.getCookie(request, JwtUtils.REFRESH_TOKEN_COOKIE) : null;
+        if (refreshCookie == null || refreshCookie.getValue() == null || refreshCookie.getValue().isBlank()) {
+            return buildUnauthorizedAndClearCookies(refreshPath, secure, "Refresh token cookie is missing.");
+        }
 
-                    return ResponseEntity.ok()
-                            .header(HttpHeaders.SET_COOKIE, jwtCookie.toString())
-                            .body(new TokenRefreshResponse(token, requestRefreshToken));
-                })
-                .orElseThrow(() -> new TokenRefreshException(requestRefreshToken,
-                        "Refresh token is not in database!"));
+        String rawRefreshJwt = refreshCookie.getValue();
+        if (!jwtUtils.validateRefreshToken(rawRefreshJwt)) {
+            return buildUnauthorizedAndClearCookies(refreshPath, secure, "Refresh token is invalid, expired, or invalidated by server restart.");
+        }
+
+        String tokenId = jwtUtils.getTokenIdFromJwtToken(rawRefreshJwt);
+        boolean rememberDevice = jwtUtils.isRememberDeviceFromRefreshToken(rawRefreshJwt);
+        if (tokenId == null || tokenId.isBlank()) {
+            return buildUnauthorizedAndClearCookies(refreshPath, secure, "Refresh token identifier is missing.");
+        }
+
+        Optional<RefreshToken> storedTokenOpt = refreshTokenService.findByToken(tokenId);
+        if (storedTokenOpt.isEmpty()) {
+            return buildUnauthorizedAndClearCookies(refreshPath, secure, "Refresh token has been revoked or already rotated.");
+        }
+
+        RefreshToken storedToken;
+        try {
+            storedToken = refreshTokenService.verifyExpiration(storedTokenOpt.get());
+        } catch (TokenRefreshException ex) {
+            return buildUnauthorizedAndClearCookies(refreshPath, secure, ex.getMessage());
+        }
+
+        User user = storedToken.getUser();
+        if (user == null || !user.isActive()) {
+            refreshTokenService.deleteByToken(tokenId);
+            return buildUnauthorizedAndClearCookies(refreshPath, secure, "User account is inactive or unavailable.");
+        }
+
+        // Rotate both Refresh Token (single-use server-side rotation) and Access Token
+        RefreshToken rotatedToken = refreshTokenService.rotateRefreshToken(storedToken, rememberDevice);
+        String newAccessJwt = jwtUtils.generateAccessTokenForUser(user);
+        String newRefreshJwt = jwtUtils.generateRefreshJwtToken(user.getUsername(), rotatedToken.getToken(), rememberDevice);
+
+        ResponseCookie newAccessCookie = buildAccessTokenCookie(newAccessJwt, secure);
+        ResponseCookie newRefreshCookie = buildRefreshTokenCookie(newRefreshJwt, rememberDevice, refreshPath, secure);
+
+        String roleName = user.getRole() != null ? user.getRole().name() : "ROLE_USER";
+        AuthUserResponse profileResponse = new AuthUserResponse(
+                true,
+                user.getUserId(),
+                user.getUsername(),
+                user.getEmail(),
+                List.of(roleName)
+        );
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.SET_COOKIE, newAccessCookie.toString())
+                .header(HttpHeaders.SET_COOKIE, newRefreshCookie.toString())
+                .body(profileResponse);
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<?> getCurrentUser() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || !authentication.isAuthenticated()
+                || !(authentication.getPrincipal() instanceof UserDetailsImpl userDetails)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(new MessageResponse("Unauthorized: No active authenticated session."));
+        }
+
+        List<String> roles = userDetails.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .toList();
+
+        AuthUserResponse profile = new AuthUserResponse(
+                true,
+                userDetails.getUserid(),
+                userDetails.getUsername(),
+                userDetails.getEmail(),
+                roles
+        );
+
+        return ResponseEntity.ok(profile);
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<?> logoutUser(HttpServletRequest request) {
+        boolean secure = isSecureRequest(request);
+        String refreshPath = resolveRefreshCookiePath(request);
+        String clientIp = loginAttemptService != null ? loginAttemptService.extractClientIp(request) : "127.0.0.1";
+        String userAgent = request != null ? request.getHeader("User-Agent") : "unknown";
+
+        String loggedOutUsername = null;
+
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication != null && authentication.getPrincipal() instanceof UserDetailsImpl userDetails) {
+            loggedOutUsername = userDetails.getUsername();
+            if (refreshTokenService != null) {
+                refreshTokenService.deleteByUserId(userDetails.getUserid());
+            }
+        }
+
+        // Also revoke refresh token directly via dfd_refresh_token cookie (covers expired access token logout)
+        if (request != null) {
+            Cookie refreshCookie = WebUtils.getCookie(request, JwtUtils.REFRESH_TOKEN_COOKIE);
+            if (refreshCookie != null && refreshCookie.getValue() != null && !refreshCookie.getValue().isBlank() && jwtUtils != null) {
+                Claims claims = jwtUtils.parseClaimsAllowExpired(refreshCookie.getValue());
+                if (claims != null) {
+                    if (loggedOutUsername == null) {
+                        loggedOutUsername = claims.getSubject();
+                    }
+                    String tokenId = claims.getId();
+                    if (tokenId != null && !tokenId.isBlank() && refreshTokenService != null) {
+                        refreshTokenService.deleteByToken(tokenId);
+                    }
+                }
+            }
+        }
+
+        if (auditLogService != null) {
+            auditLogService.record(
+                    loggedOutUsername != null ? loggedOutUsername : "anonymous",
+                    "LOGOUT",
+                    "AUTH",
+                    "Admin session terminated and refresh tokens revoked",
+                    clientIp,
+                    userAgent,
+                    "SUCCESS"
+            );
+        }
+
+        SecurityContextHolder.clearContext();
+
+        ResponseCookie clearAccessCookie = clearCookie(JwtUtils.ACCESS_TOKEN_COOKIE, "/", secure);
+        ResponseCookie clearRefreshCookie = clearCookie(JwtUtils.REFRESH_TOKEN_COOKIE, refreshPath, secure);
+        ResponseCookie clearLegacyCookie = clearCookie(LEGACY_ACCESS_TOKEN_COOKIE, "/", secure);
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.SET_COOKIE, clearAccessCookie.toString())
+                .header(HttpHeaders.SET_COOKIE, clearRefreshCookie.toString())
+                .header(HttpHeaders.SET_COOKIE, clearLegacyCookie.toString())
+                .body(new MessageResponse("Log out successful!"));
+    }
+
+    // Overload for direct callers / unit testing
+    public ResponseEntity<?> logoutUser() {
+        return logoutUser(null);
     }
 
     @PostMapping("/register")
@@ -174,30 +320,6 @@ public class AuthController {
         }
 
         return ResponseEntity.ok(new MessageResponse(result));
-    }
-
-    @PostMapping("/logout")
-    public ResponseEntity<?> logoutUser() {
-        ResponseCookie cleanCookie = ResponseCookie.from("accessToken", "")
-                .path("/")
-                .maxAge(0)
-                .httpOnly(false)
-                .secure(false)
-                .sameSite("Lax")
-                .build();
-
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication != null && authentication.getPrincipal() instanceof UserDetailsImpl) {
-            UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
-            refreshTokenService.deleteByUserId(userDetails.getUserid());
-            return ResponseEntity.ok()
-                    .header(HttpHeaders.SET_COOKIE, cleanCookie.toString())
-                    .body(new MessageResponse("Log out successful!"));
-        }
-
-        return ResponseEntity.ok()
-                .header(HttpHeaders.SET_COOKIE, cleanCookie.toString())
-                .body(new MessageResponse("Log out completed."));
     }
 
     @PostMapping("/forgot-password")
@@ -245,5 +367,104 @@ public class AuthController {
 
     public ResponseEntity<?> resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
         return resetPassword(request, null);
+    }
+
+    private ResponseCookie buildAccessTokenCookie(String accessToken, boolean secure) {
+        long maxAge = (jwtUtils != null && jwtUtils.getAccessTokenMaxAgeSeconds() > 0)
+                ? jwtUtils.getAccessTokenMaxAgeSeconds()
+                : JwtUtils.ACCESS_TOKEN_EXPIRATION_MS / 1000L;
+
+        return ResponseCookie.from(JwtUtils.ACCESS_TOKEN_COOKIE, accessToken)
+                .httpOnly(true)
+                .secure(secure)
+                .sameSite("Lax")
+                .path("/")
+                .maxAge(maxAge)
+                .build();
+    }
+
+    private ResponseCookie buildRefreshTokenCookie(String refreshToken, boolean rememberDevice, String path, boolean secure) {
+        long defaultMaxAge = (rememberDevice
+                ? JwtUtils.REMEMBER_REFRESH_TOKEN_EXPIRATION_MS
+                : JwtUtils.REFRESH_TOKEN_EXPIRATION_MS) / 1000L;
+        long maxAge = (jwtUtils != null && jwtUtils.getRefreshTokenMaxAgeSeconds(rememberDevice) > 0)
+                ? jwtUtils.getRefreshTokenMaxAgeSeconds(rememberDevice)
+                : defaultMaxAge;
+
+        return ResponseCookie.from(JwtUtils.REFRESH_TOKEN_COOKIE, refreshToken)
+                .httpOnly(true)
+                .secure(secure)
+                .sameSite("Lax")
+                .path(path)
+                .maxAge(maxAge)
+                .build();
+    }
+
+    private ResponseCookie clearCookie(String name, String path, boolean secure) {
+        return ResponseCookie.from(name, "")
+                .httpOnly(true)
+                .secure(secure)
+                .sameSite("Lax")
+                .path(path)
+                .maxAge(0)
+                .build();
+    }
+
+    private ResponseEntity<?> buildUnauthorizedAndClearCookies(String refreshPath, boolean secure, String message) {
+        ResponseCookie clearAccess = clearCookie(JwtUtils.ACCESS_TOKEN_COOKIE, "/", secure);
+        ResponseCookie clearRefresh = clearCookie(JwtUtils.REFRESH_TOKEN_COOKIE, refreshPath, secure);
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .header(HttpHeaders.SET_COOKIE, clearAccess.toString())
+                .header(HttpHeaders.SET_COOKIE, clearRefresh.toString())
+                .body(new MessageResponse(message));
+    }
+
+    private String resolveRefreshCookiePath(HttpServletRequest request) {
+        if (request == null) {
+            return "/api/auth";
+        }
+        String contextPath = request.getContextPath();
+        if (contextPath != null && !contextPath.isBlank() && !"/".equals(contextPath)) {
+            return contextPath + "/api/auth";
+        }
+        return "/api/auth";
+    }
+
+    /**
+     * Automatically sets Secure=true over HTTPS / dfd.treasury.gov.lk,
+     * and Secure=false on http://localhost for seamless local development.
+     */
+    private boolean isSecureRequest(HttpServletRequest request) {
+        if (request == null) {
+            return false;
+        }
+        if (request.isSecure() || "https".equalsIgnoreCase(request.getScheme())) {
+            return true;
+        }
+        String forwardedProto = request.getHeader("X-Forwarded-Proto");
+        if (forwardedProto != null && forwardedProto.toLowerCase().contains("https")) {
+            return true;
+        }
+        String origin = request.getHeader("Origin");
+        if (origin != null && origin.toLowerCase().startsWith("https://")) {
+            return true;
+        }
+        String host = request.getHeader("X-Forwarded-Host");
+        if (host == null || host.isBlank()) {
+            host = request.getHeader("Host");
+        }
+        if (host == null || host.isBlank()) {
+            host = request.getServerName();
+        }
+        if (host != null) {
+            String lowerHost = host.toLowerCase();
+            if (lowerHost.contains("localhost") || lowerHost.startsWith("127.0.0.1")) {
+                return false;
+            }
+            if (lowerHost.contains("dfd.treasury.gov.lk")) {
+                return true;
+            }
+        }
+        return false;
     }
 }

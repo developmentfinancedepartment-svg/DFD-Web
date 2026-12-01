@@ -33,8 +33,7 @@ public class AuthEntryPointJwt implements AuthenticationEntryPoint {
         final Map<String, Object> body = new HashMap<>();
         body.put("status", HttpServletResponse.SC_UNAUTHORIZED);
         body.put("error", "Unauthorized");
-//        body.put("message", authException.getMessage());
-        body.put("message", "Username or Password Incorrect.");
+        body.put("message", "Unauthorized: Session expired or invalid.");
         body.put("path", request.getServletPath());
 
         final ObjectMapper mapper = new ObjectMapper();

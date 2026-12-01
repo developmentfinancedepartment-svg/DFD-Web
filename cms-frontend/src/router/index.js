@@ -313,22 +313,39 @@ const router = createRouter({
 });
 
 router.beforeEach(async (to, from, next) => {
-  const authStore = useAuthStore();  
-  
-  // 1. Check authentication for protected routes
+  const authStore = useAuthStore();
+
+  // 1. Check authentication & wall-clock idle timeout for protected routes
   if (to.meta.requiresAuth) {
-    if (!authStore.isAuthenticated) {
-      next('/login');
+    // Enforce wall-clock 15-minute idle timeout (catches laptop sleep / tab suspension / reloads)
+    if (authStore.isIdleExpired()) {
+      await authStore.logout();
+      next({ path: "/login", query: { reason: "timeout" } });
       return;
     }
-    
+
+    const wasPreviouslyAuthenticated = authStore.isAuthenticated;
+
+    // Verify active session via GET /api/auth/me (silent refresh runs automatically on 401)
+    const isValidSession = await authStore.fetchCurrentUser();
+    if (!isValidSession) {
+      await authStore.logout();
+      if (wasPreviouslyAuthenticated) {
+        next({ path: "/login", query: { reason: "expired" } });
+      } else {
+        next("/login");
+      }
+      return;
+    }
+
     // 2. Check Role requirements
     if (to.meta.requiresSuperAdmin && !authStore.isSuperAdmin) {
       alert("Access Denied: Super Admin privileges required.");
-      next('/home/view'); // Redirect to home if not super admin
+      next("/home/view");
       return;
     }
-    
+
+    authStore.touchActivity();
     next();
   } else {
     next();

@@ -57,14 +57,15 @@
             <p class="text-gray-500 text-sm mt-2 font-medium text-center">Sign in to DFD Admin Panel</p>
           </div>
 
-          <!-- Session Timeout Alert (Redirected from idle timeout) -->
-          <div v-if="timeoutNotice" class="mb-6 px-4 py-3 rounded-2xl bg-amber-50 text-amber-800 text-xs sm:text-sm font-semibold border border-amber-200 flex items-center gap-3 shadow-sm">
+          <!-- Session Timeout / Expired Alert -->
+          <div v-if="timeoutNotice || expiredNotice" class="mb-6 px-4 py-3 rounded-2xl bg-amber-50 text-amber-800 text-xs sm:text-sm font-semibold border border-amber-200 flex items-center gap-3 shadow-sm">
             <div class="w-8 h-8 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
             </div>
-            <span>Your session expired due to 15 minutes of inactivity. Please sign in again.</span>
+            <span v-if="timeoutNotice">Your session expired due to 15 minutes of inactivity. Please sign in again.</span>
+            <span v-else>Your session has expired or was invalidated. Please sign in again.</span>
           </div>
 
           <!-- Credential Recovery Success Alert -->
@@ -629,8 +630,9 @@ export default {
       );
     });
 
-    // Session timeout notice
+    // Session timeout / expired notices
     const timeoutNotice = computed(() => route.query.reason === "timeout");
+    const expiredNotice = computed(() => route.query.reason === "expired");
 
     // Formatted countdown: MM:SS
     const formattedLockoutTime = computed(() => {
@@ -943,6 +945,7 @@ export default {
       isLockedOut,
       formattedLockoutTime,
       timeoutNotice,
+      expiredNotice,
       showRecoveryModal,
       openRecoveryModal,
       closeRecoveryModal,

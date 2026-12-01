@@ -6,6 +6,7 @@ package com.logic.springjwt.DTO.SecurityDTO;
 public class LoginRequest {
     private String username;
     private String password;
+    private boolean rememberDevice;
 
     public String getUsername() {
         return username;
@@ -21,5 +22,13 @@ public class LoginRequest {
 
     public void setPassword(String password) {
         this.password = password;
+    }
+
+    public boolean isRememberDevice() {
+        return rememberDevice;
+    }
+
+    public void setRememberDevice(boolean rememberDevice) {
+        this.rememberDevice = rememberDevice;
     }
 }

@@ -17,8 +17,14 @@ import java.util.UUID;
 @Service
 public class RefreshTokenService {
 
-    @Value("${jwt.refreshExpirationMs:604800000}")
-    private Long refreshTokenDurationMs;
+    public static final long DEFAULT_REFRESH_DURATION_MS = 30L * 60L * 1000L; // 30 minutes
+    public static final long REMEMBER_REFRESH_DURATION_MS = 4L * 60L * 60L * 1000L; // 4 hours
+
+    @Value("${jwt.refreshExpirationMs:1800000}")
+    private Long refreshTokenDurationMs = DEFAULT_REFRESH_DURATION_MS;
+
+    @Value("${jwt.rememberRefreshExpirationMs:14400000}")
+    private Long rememberRefreshTokenDurationMs = REMEMBER_REFRESH_DURATION_MS;
 
     @Autowired
     private RefreshTokenRepository refreshTokenRepository;
@@ -32,6 +38,11 @@ public class RefreshTokenService {
 
     @Transactional
     public RefreshToken createRefreshToken(String userId) {
+        return createRefreshToken(userId, false);
+    }
+
+    @Transactional
+    public RefreshToken createRefreshToken(String userId, boolean rememberDevice) {
         User user = userRepository.findByUserId(userId)
                 .or(() -> userRepository.findById(userId))
                 .orElseThrow(() -> new RuntimeException("User not found with id: " + userId));
@@ -40,11 +51,20 @@ public class RefreshTokenService {
         RefreshToken refreshToken = refreshTokenRepository.findByUser(user)
                 .orElse(new RefreshToken());
 
+        long durationMs = resolveDurationMs(rememberDevice);
         refreshToken.setUser(user);
-        refreshToken.setExpiryDate(Instant.now().plusMillis(refreshTokenDurationMs));
+        refreshToken.setExpiryDate(Instant.now().plusMillis(durationMs));
         refreshToken.setToken(UUID.randomUUID().toString());
 
         return refreshTokenRepository.save(refreshToken);
+    }
+
+    @Transactional
+    public RefreshToken rotateRefreshToken(RefreshToken existingToken, boolean rememberDevice) {
+        long durationMs = resolveDurationMs(rememberDevice);
+        existingToken.setToken(UUID.randomUUID().toString());
+        existingToken.setExpiryDate(Instant.now().plusMillis(durationMs));
+        return refreshTokenRepository.save(existingToken);
     }
 
     public RefreshToken verifyExpiration(RefreshToken token) {
@@ -54,6 +74,14 @@ public class RefreshTokenService {
         }
 
         return token;
+    }
+
+    @Transactional
+    public int deleteByToken(String token) {
+        if (token == null || token.isBlank()) {
+            return 0;
+        }
+        return refreshTokenRepository.deleteByToken(token);
     }
 
     @Transactional
@@ -67,5 +95,12 @@ public class RefreshTokenService {
     @Transactional
     public int deleteByUser(User user) {
         return refreshTokenRepository.deleteByUser(user);
+    }
+
+    private long resolveDurationMs(boolean rememberDevice) {
+        if (rememberDevice) {
+            return rememberRefreshTokenDurationMs != null ? rememberRefreshTokenDurationMs : REMEMBER_REFRESH_DURATION_MS;
+        }
+        return refreshTokenDurationMs != null ? refreshTokenDurationMs : DEFAULT_REFRESH_DURATION_MS;
     }
 }

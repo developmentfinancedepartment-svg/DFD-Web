@@ -77,15 +77,21 @@ public class AuthService {
         SecurityContextHolder.getContext().setAuthentication(authentication);
 
         UserDetailsImpl userPrincipal = (UserDetailsImpl) authentication.getPrincipal();
+        boolean rememberDevice = loginRequest.isRememberDevice();
         String jwt = jwtUtils.generateJwtToken(authentication);
-        RefreshToken refreshToken = refreshTokenService.createRefreshToken(userPrincipal.getUserid());
+        RefreshToken refreshToken = refreshTokenService.createRefreshToken(userPrincipal.getUserid(), rememberDevice);
+        String refreshJwt = jwtUtils.generateRefreshJwtToken(
+                userPrincipal.getUsername(),
+                refreshToken.getToken(),
+                rememberDevice
+        );
 
         List<String> roles = userPrincipal.getAuthorities().stream()
                 .map(GrantedAuthority::getAuthority)
                 .collect(Collectors.toList());
 
         return new JwtResponse(jwt,
-                refreshToken.getToken(),
+                refreshJwt,
                 userPrincipal.getUserid(),
                 userPrincipal.getUsername(),
                 userPrincipal.getEmail(),

@@ -131,14 +131,17 @@ public class WebSecurityConfig {
                     // 1. Explicitly permit all preflight OPTIONS requests across all routes
                     .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
-                    // 2. Public authentication endpoints (POST)
+                    // 2. Authentication endpoints
+                    .requestMatchers(HttpMethod.GET, "/api/auth/me", "/api/v1/auth/me").authenticated()
                     .requestMatchers(HttpMethod.POST,
                             "/api/auth/login", "/api/v1/auth/login",
+                            "/api/auth/refresh", "/api/v1/auth/refresh",
                             "/api/auth/refreshtoken", "/api/v1/auth/refreshtoken",
+                            "/api/auth/logout", "/api/v1/auth/logout",
+                            "/api/auth/register", "/api/v1/auth/register",
                             "/api/auth/forgot-password", "/api/v1/auth/forgot-password",
                             "/api/auth/reset-password", "/api/v1/auth/reset-password"
                     ).permitAll()
-                    .requestMatchers("/api/auth/**", "/api/v1/auth/**").permitAll()
 
                     // 3. Swagger / OpenAPI documentation
                     .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()

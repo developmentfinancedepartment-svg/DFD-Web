@@ -3,15 +3,20 @@ package com.logic.springjwt.security.services;
 import com.logic.springjwt.models.SecurityModel.User;
 import com.logic.springjwt.models.SecurityModel.UserRole;
 import com.logic.springjwt.repository.Securityrepo.UserRepository;
+import jakarta.mail.Session;
+import jakarta.mail.internet.MimeMessage;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.mail.MailSendException;
+import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.Optional;
+import java.util.Properties;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
@@ -130,5 +135,69 @@ class PasswordRecoveryServiceTest {
         assertFalse(result.isSuccess());
         assertTrue(result.getMessage().contains("Invalid verification code"));
         verify(userRepository, never()).save(any());
+    }
+
+    @Test
+    void testRequestOtpDispatchesSmtpEmailWhenConfigured() throws Exception {
+        JavaMailSender mailSender = mock(JavaMailSender.class);
+        MimeMessage mimeMessage = new MimeMessage(Session.getInstance(new Properties()));
+        when(mailSender.createMimeMessage()).thenReturn(mimeMessage);
+        when(userRepository.findUserByUsername("admin")).thenReturn(Optional.of(sampleUser));
+
+        PasswordRecoveryService smtpService = new PasswordRecoveryService(
+                userRepository, passwordEncoder, loginAttemptService, auditLogService, mailSender
+        );
+        ReflectionTestUtils.setField(smtpService, "mailUsername", "dfd.noreply@gmail.com");
+        ReflectionTestUtils.setField(smtpService, "mailPassword", "abcd efgh ijkl mnop");
+        ReflectionTestUtils.setField(smtpService, "mailFrom", "dfd.noreply@gmail.com");
+        ReflectionTestUtils.setField(smtpService, "mailFromName", "DFD CMS Portal");
+
+        PasswordRecoveryService.RequestOtpResult result = smtpService.requestOtp("admin", "127.0.0.1", "JUnit");
+
+        assertTrue(result.isSuccess());
+        verify(mailSender, times(1)).send(mimeMessage);
+        assertEquals("DFD Portal - Password Recovery Verification Code", mimeMessage.getSubject());
+        assertEquals("admin@dfd.gov.lk", mimeMessage.getAllRecipients()[0].toString());
+        assertTrue(mimeMessage.getFrom()[0].toString().contains("dfd.noreply@gmail.com"));
+    }
+
+    @Test
+    void testRequestOtpSkipsSmtpWhenPlaceholderCredentialsUsed() {
+        JavaMailSender mailSender = mock(JavaMailSender.class);
+        when(userRepository.findUserByUsername("admin")).thenReturn(Optional.of(sampleUser));
+
+        PasswordRecoveryService smtpService = new PasswordRecoveryService(
+                userRepository, passwordEncoder, loginAttemptService, auditLogService, mailSender
+        );
+        ReflectionTestUtils.setField(smtpService, "mailUsername", "your-email@gmail.com");
+        ReflectionTestUtils.setField(smtpService, "mailPassword", "your-16-char-app-password");
+
+        PasswordRecoveryService.RequestOtpResult result = smtpService.requestOtp("admin", "127.0.0.1", "JUnit");
+
+        assertTrue(result.isSuccess());
+        verify(mailSender, never()).send(any(MimeMessage.class));
+    }
+
+    @Test
+    void testRequestOtpHandlesSmtpFailureGracefully() {
+        JavaMailSender mailSender = mock(JavaMailSender.class);
+        MimeMessage mimeMessage = new MimeMessage(Session.getInstance(new Properties()));
+        when(mailSender.createMimeMessage()).thenReturn(mimeMessage);
+        doThrow(new MailSendException("SMTP connection refused")).when(mailSender).send(any(MimeMessage.class));
+        when(userRepository.findUserByUsername("admin")).thenReturn(Optional.of(sampleUser));
+
+        PasswordRecoveryService smtpService = new PasswordRecoveryService(
+                userRepository, passwordEncoder, loginAttemptService, auditLogService, mailSender
+        );
+        ReflectionTestUtils.setField(smtpService, "mailUsername", "dfd.noreply@gmail.com");
+        ReflectionTestUtils.setField(smtpService, "mailPassword", "real-app-password");
+        ReflectionTestUtils.setField(smtpService, "mailFrom", "dfd.noreply@gmail.com");
+        ReflectionTestUtils.setField(smtpService, "mailFromName", "DFD CMS Portal");
+
+        PasswordRecoveryService.RequestOtpResult result = smtpService.requestOtp("admin", "127.0.0.1", "JUnit");
+
+        assertTrue(result.isSuccess());
+        assertEquals(PasswordRecoveryService.UNIFORM_OTP_DISPATCH_MESSAGE, result.getMessage());
+        verify(mailSender, times(1)).send(mimeMessage);
     }
 }

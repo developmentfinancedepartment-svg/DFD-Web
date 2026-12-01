@@ -11,6 +11,7 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.util.HtmlUtils;
 
 import java.security.SecureRandom;
 import java.time.Duration;
@@ -46,6 +47,18 @@ public class PasswordRecoveryService {
 
     @Value("${dfd.security.master-recovery-key:DFD-EMERGENCY-RECOVERY-2026}")
     private String masterRecoveryKey;
+
+    @Value("${spring.mail.username:}")
+    private String mailUsername;
+
+    @Value("${spring.mail.password:}")
+    private String mailPassword;
+
+    @Value("${dfd.mail.from:${spring.mail.username:}}")
+    private String mailFrom;
+
+    @Value("${dfd.mail.from-name:DFD CMS Portal}")
+    private String mailFromName;
 
     private final SecureRandom secureRandom = new SecureRandom();
 
@@ -423,11 +436,33 @@ public class PasswordRecoveryService {
         return 0;
     }
 
+    private boolean isSmtpConfigured() {
+        if (mailSender == null) {
+            return false;
+        }
+        String user = mailUsername != null ? mailUsername.trim() : "";
+        String pass = mailPassword != null ? mailPassword.trim() : "";
+        if (user.isEmpty() || pass.isEmpty()) {
+            return false;
+        }
+        if ("your-email@gmail.com".equalsIgnoreCase(user)
+                || "your-16-char-app-password".equalsIgnoreCase(pass)) {
+            return false;
+        }
+        return true;
+    }
+
     private void sendOtpEmail(User user, String otp) {
         if (mailSender == null) {
+            LOGGER.warn("JavaMailSender bean is unavailable; skipping SMTP email delivery for user '{}'.", user.getUsername());
             return;
         }
         if (user.getEmail() == null || user.getEmail().trim().isEmpty()) {
+            LOGGER.warn("User '{}' has no registered email address; skipping SMTP OTP email delivery.", user.getUsername());
+            return;
+        }
+        if (!isSmtpConfigured()) {
+            LOGGER.warn("SMTP credentials are not configured (set MAIL_USERNAME and MAIL_PASSWORD environment variables); skipping SMTP email delivery for '{}'.", user.getEmail());
             return;
         }
 
@@ -435,13 +470,18 @@ public class PasswordRecoveryService {
             MimeMessage message = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
 
-            helper.setTo(user.getEmail());
+            String fromAddress = (mailFrom != null && !mailFrom.trim().isEmpty()) ? mailFrom.trim() : mailUsername.trim();
+            String fromDisplayName = (mailFromName != null && !mailFromName.trim().isEmpty()) ? mailFromName.trim() : "DFD CMS Portal";
+            helper.setFrom(fromAddress, fromDisplayName);
+            helper.setTo(user.getEmail().trim());
             helper.setSubject("DFD Portal - Password Recovery Verification Code");
+
+            String safeUsername = HtmlUtils.htmlEscape(user.getUsername() != null ? user.getUsername() : "Administrator");
             String htmlContent = "<div style=\"font-family:sans-serif;max-width:600px;margin:auto;padding:24px;border:1px solid #e2e8f0;border-radius:16px;\">" +
                     "<h2 style=\"color:#008795;margin-bottom:8px;\">Department of Development Finance</h2>" +
                     "<p style=\"color:#64748b;font-size:14px;margin-top:0;\">Ministry of Finance, Planning and Economic Development</p>" +
                     "<hr style=\"border:none;border-top:1px solid #e2e8f0;margin:16px 0;\"/>" +
-                    "<p>Hello <strong>" + user.getUsername() + "</strong>,</p>" +
+                    "<p>Hello <strong>" + safeUsername + "</strong>,</p>" +
                     "<p>You recently requested to reset your credentials for the DFD CMS Admin Portal. Please use the verification code below:</p>" +
                     "<div style=\"text-align:center;margin:24px 0;\">" +
                     "<span style=\"display:inline-block;letter-spacing:6px;font-size:28px;font-weight:900;color:#003842;background:#f0fdfa;border:1px solid #99f6e4;padding:12px 28px;border-radius:12px;\">" +
@@ -453,9 +493,9 @@ public class PasswordRecoveryService {
 
             helper.setText(htmlContent, true);
             mailSender.send(message);
-            LOGGER.info("Password reset OTP email sent successfully to '{}'", user.getEmail());
+            LOGGER.info("Password reset OTP email sent successfully via SMTP to '{}'", user.getEmail());
         } catch (Exception e) {
-            LOGGER.warn("Failed to dispatch password recovery email to '{}': {}", user.getEmail(), e.getMessage());
+            LOGGER.error("Failed to dispatch password recovery email via SMTP to '{}': {}", user.getEmail(), e.getMessage());
         }
     }
 }

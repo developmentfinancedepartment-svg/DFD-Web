@@ -9,6 +9,10 @@ import Login from "./components/Login.vue";
 import NavigationBar from "./components/NavigationBar.vue";
 import Footer from "./components/Footer.vue";
 import axios from "./axiosInstance";
+import { purgeLegacyAuthStorage } from "./Stores/authStore";
+
+// Explicitly purge any legacy JWT keys from browser storage on startup
+purgeLegacyAuthStorage();
 
 const app = createApp(App);
 
