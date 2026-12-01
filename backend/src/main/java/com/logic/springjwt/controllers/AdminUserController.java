@@ -46,15 +46,18 @@ public class AdminUserController {
         String actor = authentication != null ? authentication.getName() : "superadmin";
         String clientIp = loginAttemptService != null ? loginAttemptService.extractClientIp(httpRequest) : "127.0.0.1";
         String userAgent = httpRequest != null ? httpRequest.getHeader("User-Agent") : "unknown";
+        String requestOrigin = httpRequest != null ? httpRequest.getHeader("Origin") : null;
 
         try {
-            AdminUserService.UserOperationResult result = adminUserService.createUser(request, actor, clientIp, userAgent);
+            AdminUserService.UserOperationResult result = adminUserService.createUser(
+                    request, actor, clientIp, userAgent, requestOrigin
+            );
             Map<String, Object> body = new HashMap<>();
             body.put("user", result.getUser());
             body.put("emailDispatched", result.isEmailDispatched());
             body.put("message", result.isEmailDispatched()
-                    ? "CMS user created and welcome credentials emailed successfully."
-                    : "CMS user created. SMTP is not configured—credentials logged to server console.");
+                    ? "CMS user created and welcome credentials with verification link emailed successfully."
+                    : "CMS user created. SMTP is not configured—credentials and verification link logged to server console.");
             return ResponseEntity.status(HttpStatus.CREATED).body(body);
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(new MessageResponse(e.getMessage()));
@@ -71,10 +74,65 @@ public class AdminUserController {
         String actor = authentication != null ? authentication.getName() : "superadmin";
         String clientIp = loginAttemptService != null ? loginAttemptService.extractClientIp(httpRequest) : "127.0.0.1";
         String userAgent = httpRequest != null ? httpRequest.getHeader("User-Agent") : "unknown";
+        String requestOrigin = httpRequest != null ? httpRequest.getHeader("Origin") : null;
 
         try {
-            UserSummaryDTO updated = adminUserService.updateUser(userId, request, actor, clientIp, userAgent);
+            UserSummaryDTO updated = adminUserService.updateUser(
+                    userId, request, actor, clientIp, userAgent, requestOrigin
+            );
             return ResponseEntity.ok(updated);
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(new MessageResponse(e.getMessage()));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(new MessageResponse(e.getMessage()));
+        }
+    }
+
+    @PostMapping("/{id}/resend-verification")
+    public ResponseEntity<?> resendVerification(
+            @PathVariable("id") String userId,
+            Authentication authentication,
+            HttpServletRequest httpRequest
+    ) {
+        String actor = authentication != null ? authentication.getName() : "superadmin";
+        String clientIp = loginAttemptService != null ? loginAttemptService.extractClientIp(httpRequest) : "127.0.0.1";
+        String userAgent = httpRequest != null ? httpRequest.getHeader("User-Agent") : "unknown";
+        String requestOrigin = httpRequest != null ? httpRequest.getHeader("Origin") : null;
+
+        try {
+            AdminUserService.UserOperationResult result = adminUserService.resendVerificationEmail(
+                    userId, actor, clientIp, userAgent, requestOrigin
+            );
+            Map<String, Object> body = new HashMap<>();
+            body.put("user", result.getUser());
+            body.put("emailDispatched", result.isEmailDispatched());
+            body.put("message", result.isEmailDispatched()
+                    ? "Verification link resent to " + result.getUser().getEmail() + "."
+                    : "Verification link regenerated and logged to server console (SMTP not configured).");
+            return ResponseEntity.ok(body);
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(new MessageResponse(e.getMessage()));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(new MessageResponse(e.getMessage()));
+        }
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<?> deleteUnverifiedUser(
+            @PathVariable("id") String userId,
+            Authentication authentication,
+            HttpServletRequest httpRequest
+    ) {
+        String actor = authentication != null ? authentication.getName() : "superadmin";
+        String clientIp = loginAttemptService != null ? loginAttemptService.extractClientIp(httpRequest) : "127.0.0.1";
+        String userAgent = httpRequest != null ? httpRequest.getHeader("User-Agent") : "unknown";
+
+        try {
+            UserSummaryDTO deleted = adminUserService.deleteUnverifiedUser(userId, actor, clientIp, userAgent);
+            Map<String, Object> body = new HashMap<>();
+            body.put("user", deleted);
+            body.put("message", "Unverified invitation for '" + deleted.getUsername() + "' revoked and removed.");
+            return ResponseEntity.ok(body);
         } catch (IllegalStateException e) {
             return ResponseEntity.status(HttpStatus.CONFLICT).body(new MessageResponse(e.getMessage()));
         } catch (IllegalArgumentException e) {
@@ -92,10 +150,11 @@ public class AdminUserController {
         String actor = authentication != null ? authentication.getName() : "superadmin";
         String clientIp = loginAttemptService != null ? loginAttemptService.extractClientIp(httpRequest) : "127.0.0.1";
         String userAgent = httpRequest != null ? httpRequest.getHeader("User-Agent") : "unknown";
+        String requestOrigin = httpRequest != null ? httpRequest.getHeader("Origin") : null;
 
         try {
             AdminUserService.UserOperationResult result = adminUserService.resetUserPassword(
-                    userId, request.getTemporaryPassword(), actor, clientIp, userAgent
+                    userId, request.getTemporaryPassword(), actor, clientIp, userAgent, requestOrigin
             );
             Map<String, Object> body = new HashMap<>();
             body.put("user", result.getUser());

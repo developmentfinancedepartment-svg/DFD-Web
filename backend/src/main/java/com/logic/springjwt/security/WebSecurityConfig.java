@@ -132,6 +132,7 @@ public class WebSecurityConfig {
                     .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
                     // 2. Authentication endpoints
+                    .requestMatchers(HttpMethod.GET, "/api/auth/verify-email", "/api/v1/auth/verify-email").permitAll()
                     .requestMatchers(HttpMethod.GET, "/api/auth/me", "/api/v1/auth/me").authenticated()
                     .requestMatchers(HttpMethod.POST, "/api/auth/change-initial-password", "/api/v1/auth/change-initial-password").authenticated()
                     .requestMatchers(HttpMethod.POST,

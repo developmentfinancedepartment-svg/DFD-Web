@@ -2,6 +2,7 @@ package com.logic.springjwt.security.services;
 
 import com.logic.springjwt.DTO.SecurityDTO.LoginRequest;
 import com.logic.springjwt.DTO.SecurityDTO.SignupRequest;
+import com.logic.springjwt.ExceptionHandler.EmailNotVerifiedException;
 import com.logic.springjwt.models.SecurityModel.RefreshToken;
 import com.logic.springjwt.models.SecurityModel.User;
 import com.logic.springjwt.models.SecurityModel.UserRole;
@@ -72,9 +73,15 @@ public class AuthService {
                 new UsernamePasswordAuthenticationToken(
                         loginRequest.getUsername(), loginRequest.getPassword()));
 
-        SecurityContextHolder.getContext().setAuthentication(authentication);
-
         UserDetailsImpl userPrincipal = (UserDetailsImpl) authentication.getPrincipal();
+
+        // Block sign-in if the user has not yet verified their official email address
+        if (!userPrincipal.isEmailVerified()) {
+            SecurityContextHolder.clearContext();
+            throw new EmailNotVerifiedException();
+        }
+
+        SecurityContextHolder.getContext().setAuthentication(authentication);
         boolean rememberDevice = loginRequest.isRememberDevice();
         String jwt = jwtUtils.generateJwtToken(authentication);
         RefreshToken refreshToken = refreshTokenService.createRefreshToken(userPrincipal.getUserid(), rememberDevice);

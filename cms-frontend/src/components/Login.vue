@@ -925,6 +925,10 @@ export default {
     };
 
     onMounted(() => {
+      if (route.query.verified === "1") {
+        recoverySuccessBanner.value =
+          "Your official email has been verified. Please sign in with your username and temporary password.";
+      }
       checkPersistedLockout();
       setTimeout(generateCaptcha, 100);
     });

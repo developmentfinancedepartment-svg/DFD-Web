@@ -29,6 +29,16 @@ public class User {
     @Column(name = "must_change_password")
     private Boolean mustChangePassword = false;
 
+    @Column(name = "email_verified")
+    private Boolean emailVerified = true;
+
+    @JsonIgnore
+    @Column(name = "verification_token", length = 128)
+    private String verificationToken;
+
+    @Column(name = "verification_token_expiry")
+    private LocalDateTime verificationTokenExpiry;
+
     @Column(name = "last_login_at")
     private LocalDateTime lastLoginAt;
 
@@ -46,6 +56,7 @@ public class User {
         this.role = role;
         this.active = active;
         this.mustChangePassword = false;
+        this.emailVerified = true;
         this.createdAt = LocalDateTime.now();
     }
 
@@ -56,6 +67,9 @@ public class User {
         }
         if (this.mustChangePassword == null) {
             this.mustChangePassword = false;
+        }
+        if (this.emailVerified == null) {
+            this.emailVerified = true;
         }
     }
 
@@ -121,6 +135,34 @@ public class User {
 
     public void setMustChangePassword(boolean mustChangePassword) {
         this.mustChangePassword = mustChangePassword;
+    }
+
+    public boolean isEmailVerified() {
+        return !Boolean.FALSE.equals(emailVerified);
+    }
+
+    public Boolean getEmailVerifiedFlag() {
+        return emailVerified;
+    }
+
+    public void setEmailVerified(boolean emailVerified) {
+        this.emailVerified = emailVerified;
+    }
+
+    public String getVerificationToken() {
+        return verificationToken;
+    }
+
+    public void setVerificationToken(String verificationToken) {
+        this.verificationToken = verificationToken;
+    }
+
+    public LocalDateTime getVerificationTokenExpiry() {
+        return verificationTokenExpiry;
+    }
+
+    public void setVerificationTokenExpiry(LocalDateTime verificationTokenExpiry) {
+        this.verificationTokenExpiry = verificationTokenExpiry;
     }
 
     public LocalDateTime getLastLoginAt() {

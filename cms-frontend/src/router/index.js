@@ -16,6 +16,7 @@ import StaffMember from "@/components/StaffMember.vue";
 import EditStaff from "@/components/EditStaff.vue";
 import UsersManagementView from "@/views/UsersManagementView.vue";
 import ChangeInitialPasswordView from "@/views/ChangeInitialPasswordView.vue";
+import VerifyEmailView from "@/views/VerifyEmailView.vue";
 import AuditLogsView from "@/views/AuditLogsView.vue";
 import ManageSchemes from "@/components/ManageSchemes.vue";
 import ManageNewsView from "@/views/ManageNewsView.vue";
@@ -38,6 +39,15 @@ const router = createRouter({
       component: LoggingPage,
       meta: {
         title: "Login | DFD CMS",
+        requiresAuth: false,
+      },
+    },
+    {
+      path: "/verify-email",
+      name: "verify-email",
+      component: VerifyEmailView,
+      meta: {
+        title: "Verify Email | DFD CMS",
         requiresAuth: false,
       },
     },

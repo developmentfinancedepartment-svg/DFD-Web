@@ -5,6 +5,8 @@ import com.logic.springjwt.DTO.SecurityDTO.ForgotPasswordRequest;
 import com.logic.springjwt.DTO.SecurityDTO.LoginRequest;
 import com.logic.springjwt.DTO.SecurityDTO.ResetPasswordRequest;
 import com.logic.springjwt.DTO.SecurityDTO.SignupRequest;
+import com.logic.springjwt.DTO.SecurityDTO.UserSummaryDTO;
+import com.logic.springjwt.ExceptionHandler.EmailNotVerifiedException;
 import com.logic.springjwt.ExceptionHandler.TokenRefreshException;
 import com.logic.springjwt.models.SecurityModel.RefreshToken;
 import com.logic.springjwt.models.SecurityModel.User;
@@ -130,6 +132,13 @@ public class AuthController {
                     .header(HttpHeaders.SET_COOKIE, refreshCookie.toString())
                     .body(profileResponse);
 
+        } catch (EmailNotVerifiedException e) {
+            if (loginAuditService != null) {
+                loginAuditService.logAttempt(username, clientIp, userAgent, "BLOCKED_UNVERIFIED",
+                        "Sign-in blocked because official email address has not been verified.");
+            }
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(new MessageResponse(e.getMessage()));
         } catch (Exception e) {
             // Record failed attempt
             int failedCount = loginAttemptService != null ? loginAttemptService.recordFailedAttempt(username, clientIp) : 1;
@@ -204,9 +213,9 @@ public class AuthController {
         }
 
         User user = storedToken.getUser();
-        if (user == null || !user.isActive()) {
+        if (user == null || !user.isActive() || !user.isEmailVerified()) {
             refreshTokenService.deleteByToken(tokenId);
-            return buildUnauthorizedAndClearCookies(refreshPath, secure, "User account is inactive or unavailable.");
+            return buildUnauthorizedAndClearCookies(refreshPath, secure, "User account is inactive, unverified, or unavailable.");
         }
 
         // Rotate both Refresh Token (single-use server-side rotation) and Access Token
@@ -295,6 +304,29 @@ public class AuthController {
             );
 
             return ResponseEntity.ok(profile);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(new MessageResponse(e.getMessage()));
+        }
+    }
+
+    @GetMapping("/verify-email")
+    public ResponseEntity<?> verifyEmail(
+            @RequestParam(value = "token", required = false) String token,
+            HttpServletRequest httpRequest
+    ) {
+        String clientIp = loginAttemptService != null ? loginAttemptService.extractClientIp(httpRequest) : "127.0.0.1";
+        String userAgent = httpRequest != null ? httpRequest.getHeader("User-Agent") : "unknown";
+
+        try {
+            UserSummaryDTO verifiedUser = adminUserService.verifyEmailToken(token, clientIp, userAgent);
+            java.util.Map<String, Object> body = new java.util.HashMap<>();
+            body.put("verified", true);
+            body.put("username", verifiedUser.getUsername());
+            body.put("fullName", verifiedUser.getFullName());
+            body.put("email", verifiedUser.getEmail());
+            body.put("mustChangePassword", verifiedUser.isMustChangePassword());
+            body.put("message", "Your official email has been verified. You may now sign in to the DFD CMS Portal.");
+            return ResponseEntity.ok(body);
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(new MessageResponse(e.getMessage()));
         }

@@ -98,6 +98,52 @@
         </div>
       </div>
 
+      <!-- ONE-TIME TEMPORARY CREDENTIALS CONFIRMATION BANNER -->
+      <div
+        v-if="recentCredentials"
+        class="p-4 lg:p-5 rounded-3xl bg-emerald-50/90 border border-emerald-200 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+      >
+        <div class="flex items-start gap-3.5 min-w-0">
+          <div class="w-10 h-10 rounded-2xl bg-emerald-100 border border-emerald-200 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5">
+            <i class="fas fa-key text-sm"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="text-sm font-extrabold text-emerald-950">
+                {{ recentCredentials.isReset ? 'Temporary Password Reset Ready' : 'New CMS Account Provisioned' }}
+              </h3>
+              <span class="px-2 py-0.5 rounded-full bg-white border border-emerald-200 text-[10px] font-mono font-bold text-emerald-800">
+                @{{ recentCredentials.username }}
+              </span>
+            </div>
+            <p class="text-xs text-emerald-800 mt-1">
+              {{ recentCredentials.emailNote }}
+            </p>
+            <div class="mt-2.5 flex flex-wrap items-center gap-2">
+              <span class="text-[11px] font-bold text-emerald-900 uppercase tracking-wider">Temporary Password:</span>
+              <code class="px-3 py-1 rounded-xl bg-white border border-emerald-300 text-slate-900 font-mono text-xs font-extrabold tracking-wide select-all">
+                {{ recentCredentials.password }}
+              </code>
+              <button
+                type="button"
+                @click="copyTextToClipboard(recentCredentials.password, 'Temporary password')"
+                class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition shadow-xs cursor-pointer"
+              >
+                <i class="fas fa-copy text-[10px]"></i>
+                <span>Copy Temporary Password</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <button
+          type="button"
+          @click="recentCredentials = null"
+          class="self-start lg:self-center px-3 py-1.5 rounded-xl text-emerald-700 hover:bg-emerald-100 text-xs font-bold transition cursor-pointer shrink-0"
+        >
+          Dismiss
+        </button>
+      </div>
+
       <!-- 3. SEARCH & FILTER TOOLBAR -->
       <div class="bg-white rounded-3xl border border-slate-200/80 p-4 lg:p-5 shadow-sm">
         <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
@@ -153,6 +199,7 @@
               <tr class="bg-slate-50/80 border-b border-slate-200/80 text-[11px] font-black uppercase tracking-wider text-slate-500">
                 <th class="px-5 py-4">User Details</th>
                 <th class="px-4 py-4">Assigned Role</th>
+                <th class="px-4 py-4 text-center">Email Verification</th>
                 <th class="px-4 py-4 text-center">Password Status</th>
                 <th class="px-4 py-4 text-center">Account Status</th>
                 <th class="px-4 py-4">Last Login</th>
@@ -164,6 +211,7 @@
               <tr v-if="loading" v-for="n in 4" :key="'sk-' + n" class="animate-pulse">
                 <td class="px-5 py-4"><div class="h-4 bg-slate-200 rounded w-44"></div></td>
                 <td class="px-4 py-4"><div class="h-5 bg-slate-200 rounded-full w-28"></div></td>
+                <td class="px-4 py-4 text-center"><div class="h-5 bg-slate-200 rounded-full w-28 mx-auto"></div></td>
                 <td class="px-4 py-4 text-center"><div class="h-5 bg-slate-200 rounded-full w-24 mx-auto"></div></td>
                 <td class="px-4 py-4 text-center"><div class="h-5 bg-slate-200 rounded-full w-20 mx-auto"></div></td>
                 <td class="px-4 py-4"><div class="h-4 bg-slate-200 rounded w-28"></div></td>
@@ -172,7 +220,7 @@
 
               <!-- Empty State -->
               <tr v-else-if="filteredUsers.length === 0">
-                <td colspan="6" class="px-6 py-16 text-center text-slate-400">
+                <td colspan="7" class="px-6 py-16 text-center text-slate-400">
                   <div class="flex flex-col items-center justify-center gap-2 max-w-sm mx-auto">
                     <div class="w-14 h-14 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-300">
                       <i class="fas fa-users text-2xl"></i>
@@ -223,6 +271,32 @@
                   >
                     <span :class="['h-1.5 w-1.5 rounded-full', roleDotClass(u.role)]"></span>
                     {{ formatRoleLabel(u.role) }}
+                  </span>
+                </td>
+
+                <!-- Email Verification Status -->
+                <td class="px-4 py-4 text-center whitespace-nowrap">
+                  <div v-if="u.emailVerified === false" class="inline-flex flex-col items-center gap-1.5">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-amber-50 text-amber-800 border border-amber-200">
+                      <i class="fas fa-envelope-open text-[9px] text-amber-600"></i>
+                      Awaiting Email Verification
+                    </span>
+                    <button
+                      type="button"
+                      :disabled="resendingUserId === u.userId"
+                      @click="handleResendVerification(u)"
+                      class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-cyan-50 hover:bg-cyan-100 text-[#008795] border border-cyan-200 text-[10px] font-bold transition disabled:opacity-50 cursor-pointer"
+                    >
+                      <i :class="resendingUserId === u.userId ? 'fas fa-spinner fa-spin text-[9px]' : 'fas fa-paper-plane text-[9px]'"></i>
+                      <span>{{ resendingUserId === u.userId ? 'Sending...' : 'Resend Verification' }}</span>
+                    </button>
+                  </div>
+                  <span
+                    v-else
+                    class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200"
+                  >
+                    <i class="fas fa-envelope-circle-check text-[10px] text-emerald-500"></i>
+                    Email Verified
                   </span>
                 </td>
 
@@ -298,6 +372,16 @@
                     >
                       <i :class="u.active ? 'fas fa-user-slash text-xs' : 'fas fa-user-check text-xs'"></i>
                     </button>
+
+                    <button
+                      v-if="u.emailVerified === false"
+                      type="button"
+                      @click="openRevokeModal(u)"
+                      class="p-2 rounded-xl text-rose-500 hover:text-rose-700 hover:bg-rose-50 border border-transparent hover:border-rose-200/80 transition cursor-pointer"
+                      title="Delete / Revoke Unverified Account"
+                    >
+                      <i class="fas fa-trash-alt text-xs"></i>
+                    </button>
                   </div>
                 </td>
               </tr>
@@ -343,6 +427,15 @@
 
           <!-- Scrollable Body -->
           <form id="createCmsUserForm" @submit.prevent="submitCreateUser" class="p-6 sm:p-7 overflow-y-auto flex-1 space-y-4 custom-scrollbar">
+            <!-- Inline Server / Email Validation Error Banner -->
+            <div
+              v-if="createModalError"
+              class="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-start gap-2.5"
+            >
+              <i class="fas fa-exclamation-circle text-rose-600 mt-0.5 shrink-0"></i>
+              <div class="flex-1 leading-relaxed font-semibold">{{ createModalError }}</div>
+            </div>
+
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
@@ -416,20 +509,30 @@
               </div>
             </div>
 
-            <!-- Temporary Password + Generator -->
+            <!-- Temporary Password + Generator + Copy -->
             <div>
-              <div class="flex items-center justify-between mb-1.5">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
                 <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">
                   Temporary Password <span class="text-rose-500">*</span>
                 </label>
-                <button
-                  type="button"
-                  @click="generateTempPasswordForCreate"
-                  class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-teal-50 hover:bg-teal-100 text-[#008795] border border-teal-200 text-[11px] font-bold transition cursor-pointer"
-                >
-                  <i class="fas fa-magic text-[10px]"></i>
-                  <span>Generate Strong Password</span>
-                </button>
+                <div class="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    @click="copyTextToClipboard(createForm.temporaryPassword, 'Temporary password')"
+                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-[11px] font-bold transition cursor-pointer"
+                  >
+                    <i class="fas fa-copy text-[10px]"></i>
+                    <span>Copy</span>
+                  </button>
+                  <button
+                    type="button"
+                    @click="generateTempPasswordForCreate"
+                    class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-teal-50 hover:bg-teal-100 text-[#008795] border border-teal-200 text-[11px] font-bold transition cursor-pointer"
+                  >
+                    <i class="fas fa-magic text-[10px]"></i>
+                    <span>Generate Strong Password</span>
+                  </button>
+                </div>
               </div>
 
               <div class="relative">
@@ -460,9 +563,9 @@
                 <i class="fas fa-envelope-open-text text-xs"></i>
               </div>
               <div class="text-xs text-cyan-900 leading-relaxed">
-                <p class="font-bold">Automated Welcome &amp; Credentials Email</p>
+                <p class="font-bold">Automated Email Verification &amp; Credentials Dispatch</p>
                 <p class="text-[11px] text-cyan-800/90 mt-0.5">
-                  Upon creation, credentials and portal login instructions will be emailed automatically to the user, and they will be required to change their temporary password on first login.
+                  The email domain is verified via live DNS MX lookup. An activation link and temporary credentials will be emailed automatically—the user must verify their inbox before signing in and changing their password.
                 </p>
               </div>
             </div>
@@ -522,6 +625,15 @@
           </div>
 
           <form id="editCmsUserForm" @submit.prevent="submitEditUser" class="p-6 sm:p-7 overflow-y-auto flex-1 space-y-4 custom-scrollbar">
+            <!-- Inline Server / Email Validation Error Banner -->
+            <div
+              v-if="editModalError"
+              class="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-start gap-2.5"
+            >
+              <i class="fas fa-exclamation-circle text-rose-600 mt-0.5 shrink-0"></i>
+              <div class="flex-1 leading-relaxed font-semibold">{{ editModalError }}</div>
+            </div>
+
             <div>
               <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
                 Full Name <span class="text-rose-500">*</span>
@@ -647,18 +759,28 @@
             </div>
 
             <div>
-              <div class="flex items-center justify-between mb-1.5">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
                 <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">
                   New Temporary Password <span class="text-rose-500">*</span>
                 </label>
-                <button
-                  type="button"
-                  @click="generateTempPasswordForReset"
-                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-bold transition cursor-pointer"
-                >
-                  <i class="fas fa-magic text-[10px]"></i>
-                  <span>Generate</span>
-                </button>
+                <div class="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    @click="copyTextToClipboard(resetPasswordValue, 'Temporary password')"
+                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-[11px] font-bold transition cursor-pointer"
+                  >
+                    <i class="fas fa-copy text-[10px]"></i>
+                    <span>Copy</span>
+                  </button>
+                  <button
+                    type="button"
+                    @click="generateTempPasswordForReset"
+                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-bold transition cursor-pointer"
+                  >
+                    <i class="fas fa-magic text-[10px]"></i>
+                    <span>Generate</span>
+                  </button>
+                </div>
               </div>
               <div class="relative">
                 <input
@@ -763,6 +885,19 @@
       </div>
     </Teleport>
 
+    <!-- MODAL 5: REVOKE & DELETE UNVERIFIED USER -->
+    <ConfirmDeleteModal
+      :show="showRevokeModal"
+      title="Revoke & Delete Unverified User?"
+      message="This account is still awaiting email verification. Revoking this invitation will permanently remove the user record and invalidate its activation link."
+      :item-name="revokeTarget ? `${revokeTarget.fullName || revokeTarget.username}` : ''"
+      :item-meta="revokeTarget ? `@${revokeTarget.username} • ${revokeTarget.email || 'No email'}` : ''"
+      confirm-text="Revoke & Delete"
+      :is-deleting="submittingRevoke"
+      @cancel="closeRevokeModal"
+      @confirm="confirmRevokeUnverifiedUser"
+    />
+
   </div>
 </template>
 
@@ -771,6 +906,7 @@ import { ref, reactive, computed, onMounted } from "vue";
 import axios from "../axiosInstance";
 import { useAuthStore } from "../Stores/authStore";
 import { useToastStore } from "../Stores/toastStore";
+import ConfirmDeleteModal from "../components/ConfirmDeleteModal.vue";
 
 const authStore = useAuthStore();
 const toast = useToastStore();
@@ -808,6 +944,7 @@ const roleCatalog = [
 const showCreateModal = ref(false);
 const submittingCreate = ref(false);
 const showCreatePassword = ref(true);
+const createModalError = ref("");
 const createForm = reactive({
   fullName: "",
   username: "",
@@ -819,6 +956,7 @@ const createForm = reactive({
 // Edit Modal
 const showEditModal = ref(false);
 const submittingEdit = ref(false);
+const editModalError = ref("");
 const editForm = reactive({
   userId: "",
   username: "",
@@ -835,10 +973,110 @@ const resetTarget = ref(null);
 const resetPasswordValue = ref("");
 const showResetPassword = ref(true);
 
+// One-time Copy Temporary Password Confirmation Banner
+const recentCredentials = ref(null);
+
+// Resend Verification State
+const resendingUserId = ref(null);
+
 // Status Confirmation Modal
 const showStatusModal = ref(false);
 const submittingStatus = ref(false);
 const statusTarget = ref(null);
+
+// Revoke / Delete Unverified User Modal
+const showRevokeModal = ref(false);
+const submittingRevoke = ref(false);
+const revokeTarget = ref(null);
+
+const BLOCKED_EMAIL_DOMAINS = new Set([
+  "tempmail.com",
+  "temp-mail.org",
+  "temp-mail.io",
+  "tempmailo.com",
+  "tempinbox.com",
+  "mailinator.com",
+  "10minutemail.com",
+  "10minutemail.net",
+  "guerrillamail.com",
+  "guerrillamail.org",
+  "guerrillamail.net",
+  "guerrillamailblock.com",
+  "yopmail.com",
+  "yopmail.fr",
+  "yopmail.net",
+  "trashmail.com",
+  "trashmail.net",
+  "trashmail.me",
+  "fakeinbox.com",
+  "fakemail.net",
+  "fakeemail.com",
+  "dispostable.com",
+  "maildrop.cc",
+  "getnada.com",
+  "throwawaymail.com",
+  "sharklasers.com",
+  "grr.la",
+  "spam4.me",
+  "example.com",
+  "example.org",
+  "example.net",
+  "test.com",
+  "fake.com",
+  "dummy.com",
+  "invalid.com",
+  "nomail.com",
+]);
+
+const RESERVED_TLDS = new Set(["test", "example", "invalid", "localhost", "local", "internal", "fake"]);
+
+const validateOfficialEmailClient = (rawEmail) => {
+  const email = (rawEmail || "").trim().toLowerCase();
+  const rfcRegex =
+    /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/;
+  if (!email || email.length > 254 || !rfcRegex.test(email)) {
+    return "Invalid email address format. Please provide an active official email address.";
+  }
+  const [localPart, domain] = email.split("@");
+  if (!localPart || localPart.startsWith(".") || localPart.endsWith(".") || localPart.includes("..")) {
+    return "Invalid email address format. Please provide an active official email address.";
+  }
+  const parts = domain.split(".");
+  const tld = parts[parts.length - 1] || "";
+  if (tld.length < 2 || !/^[a-z]+$/.test(tld)) {
+    return "Invalid email domain extension. Please provide an active official email address.";
+  }
+  if (RESERVED_TLDS.has(tld) || BLOCKED_EMAIL_DOMAINS.has(domain)) {
+    return "Disposable, temporary, or fake email domains are not allowed. Please provide an active official email address.";
+  }
+  for (const blocked of BLOCKED_EMAIL_DOMAINS) {
+    if (domain.endsWith(`.${blocked}`)) {
+      return "Disposable, temporary, or fake email domains are not allowed. Please provide an active official email address.";
+    }
+  }
+  return "";
+};
+
+const copyTextToClipboard = async (text, label = "Text") => {
+  if (!text) return;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+    } else {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+    }
+    toast.success(`${label} copied to clipboard!`);
+  } catch {
+    toast.error("Could not access clipboard. Please copy manually.");
+  }
+};
 
 // Computed KPI stats
 const activeUsersCount = computed(() => users.value.filter((u) => u.active).length);
@@ -930,29 +1168,53 @@ const openCreateModal = () => {
   createForm.email = "";
   createForm.role = "CONTENT_EDITOR";
   createForm.temporaryPassword = generateStrongPassword();
+  createModalError.value = "";
   showCreatePassword.value = true;
   showCreateModal.value = true;
 };
 
 const closeCreateModal = () => {
   showCreateModal.value = false;
+  createModalError.value = "";
 };
 
 const submitCreateUser = async () => {
+  createModalError.value = "";
+  const clientEmailErr = validateOfficialEmailClient(createForm.email);
+  if (clientEmailErr) {
+    createModalError.value = clientEmailErr;
+    return;
+  }
+
   submittingCreate.value = true;
   try {
+    const submittedUsername = createForm.username.trim();
+    const submittedEmail = createForm.email.trim();
+    const submittedPassword = createForm.temporaryPassword;
+
     const res = await axios.post("/api/admin/users", {
       fullName: createForm.fullName.trim(),
-      username: createForm.username.trim(),
-      email: createForm.email.trim(),
+      username: submittedUsername,
+      email: submittedEmail,
       role: createForm.role,
-      temporaryPassword: createForm.temporaryPassword,
+      temporaryPassword: submittedPassword,
     });
     showCreateModal.value = false;
+    createModalError.value = "";
+    recentCredentials.value = {
+      isReset: false,
+      username: submittedUsername,
+      password: submittedPassword,
+      emailNote: res.data?.emailDispatched
+        ? `Verification link & welcome credentials emailed to ${submittedEmail}. The user must verify their email before signing in.`
+        : `Verification link & credentials logged to server console for ${submittedEmail}.`,
+    };
     await fetchUsers();
     toast.success(res.data?.message || "CMS user created successfully!");
   } catch (err) {
-    toast.error(err.response?.data?.message || "Failed to create CMS user.");
+    const msg = err.response?.data?.message || "Failed to create CMS user.";
+    createModalError.value = msg;
+    toast.error(msg);
   } finally {
     submittingCreate.value = false;
   }
@@ -965,14 +1227,23 @@ const openEditModal = (u) => {
   editForm.email = u.email || "";
   editForm.role = u.role || "CONTENT_EDITOR";
   editForm.active = Boolean(u.active);
+  editModalError.value = "";
   showEditModal.value = true;
 };
 
 const closeEditModal = () => {
   showEditModal.value = false;
+  editModalError.value = "";
 };
 
 const submitEditUser = async () => {
+  editModalError.value = "";
+  const clientEmailErr = validateOfficialEmailClient(editForm.email);
+  if (clientEmailErr) {
+    editModalError.value = clientEmailErr;
+    return;
+  }
+
   submittingEdit.value = true;
   try {
     await axios.put(`/api/admin/users/${editForm.userId}`, {
@@ -982,12 +1253,29 @@ const submitEditUser = async () => {
       active: editForm.active,
     });
     showEditModal.value = false;
+    editModalError.value = "";
     await fetchUsers();
     toast.success(`Updated account "${editForm.username}" successfully!`);
   } catch (err) {
-    toast.error(err.response?.data?.message || "Failed to update CMS user.");
+    const msg = err.response?.data?.message || "Failed to update CMS user.";
+    editModalError.value = msg;
+    toast.error(msg);
   } finally {
     submittingEdit.value = false;
+  }
+};
+
+const handleResendVerification = async (u) => {
+  if (!u || !u.userId) return;
+  resendingUserId.value = u.userId;
+  try {
+    const res = await axios.post(`/api/admin/users/${u.userId}/resend-verification`);
+    toast.success(res.data?.message || `Verification link resent to ${u.email}.`);
+    await fetchUsers();
+  } catch (err) {
+    toast.error(err.response?.data?.message || "Failed to resend verification email.");
+  } finally {
+    resendingUserId.value = null;
   }
 };
 
@@ -1008,11 +1296,23 @@ const submitResetPassword = async () => {
   if (!resetTarget.value) return;
   submittingReset.value = true;
   try {
+    const targetUsername = resetTarget.value.username;
+    const targetEmail = resetTarget.value.email;
+    const submittedPassword = resetPasswordValue.value;
+
     const res = await axios.post(`/api/admin/users/${resetTarget.value.userId}/reset-password`, {
-      temporaryPassword: resetPasswordValue.value,
+      temporaryPassword: submittedPassword,
     });
     showResetModal.value = false;
     resetTarget.value = null;
+    recentCredentials.value = {
+      isReset: true,
+      username: targetUsername,
+      password: submittedPassword,
+      emailNote: res.data?.emailDispatched
+        ? `Temporary password reset email sent to ${targetEmail}.`
+        : `Temporary password reset logged to server console for ${targetEmail}.`,
+    };
     await fetchUsers();
     toast.success(res.data?.message || "Temporary password reset and emailed!");
   } catch (err) {
@@ -1030,6 +1330,38 @@ const openStatusConfirmModal = (u) => {
 const closeStatusModal = () => {
   showStatusModal.value = false;
   statusTarget.value = null;
+};
+
+const openRevokeModal = (u) => {
+  revokeTarget.value = u;
+  showRevokeModal.value = true;
+};
+
+const closeRevokeModal = () => {
+  showRevokeModal.value = false;
+  revokeTarget.value = null;
+};
+
+const confirmRevokeUnverifiedUser = async () => {
+  if (!revokeTarget.value) return;
+  submittingRevoke.value = true;
+  try {
+    const targetUsername = revokeTarget.value.username;
+    const res = await axios.delete(`/api/admin/users/${revokeTarget.value.userId}`);
+    showRevokeModal.value = false;
+    revokeTarget.value = null;
+    if (recentCredentials.value?.username === targetUsername) {
+      recentCredentials.value = null;
+    }
+    await fetchUsers();
+    toast.success(
+      res.data?.message || `Unverified invitation for "${targetUsername}" revoked and removed.`
+    );
+  } catch (err) {
+    toast.error(err.response?.data?.message || "Failed to revoke unverified user account.");
+  } finally {
+    submittingRevoke.value = false;
+  }
 };
 
 const confirmToggleStatus = async () => {

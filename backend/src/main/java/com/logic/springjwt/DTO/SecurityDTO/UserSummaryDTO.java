@@ -18,6 +18,7 @@ public class UserSummaryDTO {
     private String role;
     private boolean active;
     private boolean mustChangePassword;
+    private boolean emailVerified;
     private LocalDateTime lastLoginAt;
     private LocalDateTime createdAt;
 
@@ -34,6 +35,7 @@ public class UserSummaryDTO {
         dto.setRole(canonical.name());
         dto.setActive(user.isActive());
         dto.setMustChangePassword(user.isMustChangePassword());
+        dto.setEmailVerified(user.isEmailVerified());
         dto.setLastLoginAt(user.getLastLoginAt());
         dto.setCreatedAt(user.getCreatedAt());
         return dto;
@@ -93,6 +95,14 @@ public class UserSummaryDTO {
 
     public void setMustChangePassword(boolean mustChangePassword) {
         this.mustChangePassword = mustChangePassword;
+    }
+
+    public boolean isEmailVerified() {
+        return emailVerified;
+    }
+
+    public void setEmailVerified(boolean emailVerified) {
+        this.emailVerified = emailVerified;
     }
 
     public LocalDateTime getLastLoginAt() {

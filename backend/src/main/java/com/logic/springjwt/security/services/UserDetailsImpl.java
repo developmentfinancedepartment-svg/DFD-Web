@@ -23,15 +23,22 @@ public class UserDetailsImpl implements UserDetails {
     private UserRole canonicalRole;
     private boolean active;
     private boolean mustChangePassword;
+    private boolean emailVerified = true;
     private Collection<? extends GrantedAuthority> authorities;
 
     public UserDetailsImpl(String userid, String username, String email, String password,
                            Collection<? extends GrantedAuthority> authorities) {
-        this(userid, username, null, email, password, null, true, false, authorities);
+        this(userid, username, null, email, password, null, true, false, true, authorities);
     }
 
     public UserDetailsImpl(String userid, String username, String fullName, String email, String password,
                            UserRole canonicalRole, boolean active, boolean mustChangePassword,
+                           Collection<? extends GrantedAuthority> authorities) {
+        this(userid, username, fullName, email, password, canonicalRole, active, mustChangePassword, true, authorities);
+    }
+
+    public UserDetailsImpl(String userid, String username, String fullName, String email, String password,
+                           UserRole canonicalRole, boolean active, boolean mustChangePassword, boolean emailVerified,
                            Collection<? extends GrantedAuthority> authorities) {
         this.userid = userid;
         this.username = username;
@@ -41,6 +48,7 @@ public class UserDetailsImpl implements UserDetails {
         this.canonicalRole = canonicalRole;
         this.active = active;
         this.mustChangePassword = mustChangePassword;
+        this.emailVerified = emailVerified;
         this.authorities = authorities;
     }
 
@@ -57,6 +65,7 @@ public class UserDetailsImpl implements UserDetails {
                 canonical,
                 user.isActive(),
                 user.isMustChangePassword(),
+                user.isEmailVerified(),
                 Collections.singletonList(authority)
         );
     }
@@ -93,6 +102,10 @@ public class UserDetailsImpl implements UserDetails {
 
     public boolean isMustChangePassword() {
         return mustChangePassword;
+    }
+
+    public boolean isEmailVerified() {
+        return emailVerified;
     }
 
     @Override
