@@ -170,21 +170,6 @@
           </div>
         </div>
 
-        <!-- Notification Banner (Success / Error) -->
-        <div
-          v-if="metricsAlert.show"
-          class="p-3.5 rounded-xl text-xs font-medium flex items-center justify-between transition-all"
-          :class="metricsAlert.type === 'success' ? 'bg-emerald-50 text-emerald-800 border border-emerald-200/80' : 'bg-rose-50 text-rose-800 border border-rose-200/80'"
-        >
-          <div class="flex items-center gap-2">
-            <i :class="metricsAlert.type === 'success' ? 'fas fa-check-circle text-emerald-600' : 'fas fa-exclamation-circle text-rose-600'"></i>
-            <span>{{ metricsAlert.message }}</span>
-          </div>
-          <button @click="metricsAlert.show = false" class="text-slate-400 hover:text-slate-600 cursor-pointer">
-            <i class="fas fa-times text-xs"></i>
-          </button>
-        </div>
-
         <!-- 5-Column Metrics Inputs Grid -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
           <!-- Metric 1: Number of Refinance Beneficiaries -->
@@ -332,14 +317,14 @@
 
           <!-- Publications Table -->
           <div v-else class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
+            <table class="w-full table-fixed text-left border-collapse">
               <thead class="bg-slate-50/75 border-b border-slate-100 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
                 <tr>
-                  <th class="py-3 px-6 text-left">Document Title</th>
-                  <th class="py-3 px-4 text-left">Category / Year</th>
-                  <th class="py-3 px-4 text-left">Release Date</th>
-                  <th class="py-3 px-4 text-left">Status</th>
-                  <th class="py-3 px-6 text-right">Actions</th>
+                  <th class="w-[37%] py-3 px-4 text-left">Document Title</th>
+                  <th class="w-[22%] py-3 px-3 text-left">Category / Year</th>
+                  <th class="w-[14%] py-3 px-3 text-left">Release Date</th>
+                  <th class="w-[13%] py-3 px-3 text-left">Status</th>
+                  <th class="w-[14%] py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-slate-100 text-xs">
@@ -349,67 +334,80 @@
                   class="hover:bg-slate-50/70 transition-colors group"
                 >
                   <!-- Document Title -->
-                  <td class="py-3.5 px-6">
-                    <div class="flex items-center gap-3">
+                  <td class="py-3 px-4">
+                    <div class="flex items-center gap-2.5 min-w-0">
                       <div class="w-8 h-8 rounded-lg bg-teal-50 border border-teal-100/80 flex items-center justify-center text-teal-600 shrink-0">
                         <i class="fas fa-file-pdf text-xs"></i>
                       </div>
-                      <div class="min-w-0">
-                        <p class="font-bold text-slate-800 group-hover:text-teal-700 transition-colors truncate max-w-xs sm:max-w-md">
+                      <div class="min-w-0 flex-1">
+                        <p class="font-bold text-slate-800 group-hover:text-teal-700 transition-colors truncate" :title="doc.title">
                           {{ doc.title }}
                         </p>
                         <p class="text-[11px] text-slate-400 truncate">
-                          {{ doc.fileName || doc.fileSize || 'PDF Document' }}
+                          {{ doc.fileName || doc.pdfEnglishSize || doc.fileSize || 'PDF Document' }}
                         </p>
                       </div>
                     </div>
                   </td>
 
                   <!-- Category / Year Badge -->
-                  <td class="py-3.5 px-4 whitespace-nowrap">
-                    <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200">
-                      {{ formatDocType(doc.documentType || doc.category) }} • FY {{ doc.year }}
+                  <td class="py-3 px-3">
+                    <span
+                      class="inline-flex items-center max-w-full truncate px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200"
+                      :title="`${formatDocType(doc.documentType || doc.category)} • FY ${doc.year}`"
+                    >
+                      {{ formatDocType(doc.documentType || doc.category) }} • {{ doc.year }}
                     </span>
                   </td>
 
                   <!-- Release Date -->
-                  <td class="py-3.5 px-4 text-slate-500 whitespace-nowrap font-medium">
+                  <td class="py-3 px-3 text-slate-500 whitespace-nowrap font-medium truncate">
                     {{ formatDate(doc.releaseDate) }}
                   </td>
 
                   <!-- Status -->
-                  <td class="py-3.5 px-4 whitespace-nowrap">
+                  <td class="py-3 px-3 whitespace-nowrap">
                     <span
                       v-if="doc.active !== false"
-                      class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200"
+                      class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200"
                     >
-                      <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                      <span class="h-1.5 w-1.5 rounded-full bg-emerald-500 shrink-0"></span>
                       Published
                     </span>
                     <span
                       v-else
-                      class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200"
+                      class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200"
                     >
-                      <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
+                      <span class="h-1.5 w-1.5 rounded-full bg-amber-500 shrink-0"></span>
                       Inactive
                     </span>
                   </td>
 
                   <!-- Actions -->
-                  <td class="py-3.5 px-6 text-right whitespace-nowrap">
-                    <div class="flex items-center justify-end gap-1.5">
+                  <td class="py-3 px-4 text-right whitespace-nowrap">
+                    <div class="inline-flex items-center justify-end gap-1">
                       <a
                         v-if="getPdfUrl(doc) && getPdfUrl(doc) !== '#'"
                         :href="getPdfUrl(doc)"
                         target="_blank"
-                        class="p-1.5 rounded-lg text-slate-400 hover:text-teal-600 hover:bg-teal-50 transition cursor-pointer"
+                        rel="noopener noreferrer"
+                        class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-teal-600 hover:bg-teal-50 transition cursor-pointer"
                         title="View Document"
                       >
-                        <i class="fas fa-external-link-alt text-xs"></i>
+                        <i class="fas fa-eye text-xs"></i>
+                      </a>
+                      <a
+                        v-if="getPdfUrl(doc) && getPdfUrl(doc) !== '#'"
+                        :href="getPdfUrl(doc)"
+                        download
+                        class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition cursor-pointer"
+                        title="Download PDF"
+                      >
+                        <i class="fas fa-download text-xs"></i>
                       </a>
                       <router-link
                         :to="{ name: 'admin-publications' }"
-                        class="p-1.5 rounded-lg text-slate-400 hover:text-teal-600 hover:bg-teal-50 transition cursor-pointer"
+                        class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-teal-600 hover:bg-teal-50 transition cursor-pointer"
                         title="Manage in Publications"
                       >
                         <i class="fas fa-edit text-xs"></i>
@@ -517,9 +515,11 @@
 <script setup>
 import { ref, reactive, onMounted } from 'vue';
 import { useAuthStore } from '../Stores/authStore';
+import { useToastStore } from '../Stores/toastStore';
 import axios from '../axiosInstance';
 
 const authStore = useAuthStore();
+const toast = useToastStore();
 
 // Dynamic KPI Statistics
 const stats = reactive({
@@ -544,11 +544,6 @@ const homeMetrics = reactive({
 
 const isLoadingMetrics = ref(false);
 const isSavingMetrics = ref(false);
-const metricsAlert = reactive({
-  show: false,
-  type: 'success',
-  message: ''
-});
 
 const formatDocType = (type) => {
   const t = (type || 'ACTION_PLAN').toUpperCase();
@@ -578,7 +573,6 @@ const fetchHomeMetrics = async () => {
 
 const saveHomeMetrics = async () => {
   isSavingMetrics.value = true;
-  metricsAlert.show = false;
   try {
     const payload = {
       refinanceBeneficiaries: homeMetrics.refinanceBeneficiaries,
@@ -596,17 +590,10 @@ const saveHomeMetrics = async () => {
       homeMetrics.activeLoanSchemes = res.data.activeLoanSchemes;
       homeMetrics.totalFundsDisbursed = res.data.totalFundsDisbursed || res.data.totalFundDisbursed;
     }
-    metricsAlert.show = true;
-    metricsAlert.type = 'success';
-    metricsAlert.message = 'Homepage Key Metrics successfully updated and saved!';
-    setTimeout(() => {
-      metricsAlert.show = false;
-    }, 4500);
+    toast.success('Homepage Key Metrics successfully updated and saved!');
   } catch (error) {
     console.error('Failed to update home stats:', error);
-    metricsAlert.show = true;
-    metricsAlert.type = 'error';
-    metricsAlert.message = 'Failed to update metrics. Please ensure you are logged in and backend is running.';
+    toast.error('Failed to update metrics. Please verify your session and try again.');
   } finally {
     isSavingMetrics.value = false;
   }
@@ -631,7 +618,7 @@ const formatDate = (dateStr) => {
 // Generate full URL for PDF preview or download
 const getPdfUrl = (pub) => {
   if (!pub) return '#';
-  const url = pub.url || pub.fileUrl;
+  const url = pub.pdfEnglishUrl || pub.pdfSinhalaUrl || pub.pdfTamilUrl || pub.url || pub.fileUrl;
   if (!url || url === '#') return '#';
   if (url.startsWith('http://') || url.startsWith('https://')) return url;
   const baseUrl = axios.defaults.baseURL || 'http://localhost:8096';

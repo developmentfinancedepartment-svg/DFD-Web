@@ -68,27 +68,6 @@
         </div>
       </div>
 
-      <!-- Alerts -->
-      <div v-if="showSuccessAlert && successMessage" class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-semibold flex items-center justify-between shadow-sm animate-in fade-in duration-200">
-        <div class="flex items-center gap-2.5">
-          <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-          <span>{{ successMessage }}</span>
-        </div>
-        <button @click="dismissSuccessAlert" class="text-emerald-500 hover:text-emerald-700" title="Dismiss">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
-        </button>
-      </div>
-
-      <div v-if="errorMessage" class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-sm font-semibold flex items-center justify-between shadow-sm animate-in fade-in duration-200">
-        <div class="flex items-center gap-2.5">
-          <svg class="w-5 h-5 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
-          <span>{{ errorMessage }}</span>
-        </div>
-        <button @click="errorMessage = ''" class="text-rose-500 hover:text-rose-700">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
-        </button>
-      </div>
-
       <!-- MAIN SPLIT GRID -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         
@@ -516,51 +495,39 @@
       </div>
 
       <!-- EDIT ALBUM MODAL -->
-      <div
-        v-if="isEditModalOpen"
-        @click.self="!isUpdating && closeEditModal()"
-        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm overflow-y-auto"
-      >
-        <div class="relative w-full max-w-xl rounded-3xl bg-white p-6 sm:p-7 shadow-2xl border border-slate-100 my-8 transform transition-all animate-in fade-in zoom-in-95 duration-150">
-          <!-- Header -->
-          <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-xl bg-cyan-50 border border-cyan-100 flex items-center justify-center text-[#008795]">
-                <i class="fas fa-edit text-base"></i>
+      <Teleport to="body">
+        <div
+          v-if="isEditModalOpen"
+          @click.self="!isUpdating && closeEditModal(false)"
+          class="fixed inset-0 z-[1000] flex items-center justify-center p-4 overflow-y-auto bg-slate-900/60 backdrop-blur-sm"
+        >
+          <div class="relative w-full max-w-xl max-h-[88vh] flex flex-col rounded-3xl bg-white shadow-2xl border border-slate-100 overflow-hidden transform transition-all animate-in fade-in zoom-in-95 duration-150">
+            <!-- Sticky Header -->
+            <div class="flex items-center justify-between px-6 py-4 sm:px-7 sm:py-5 border-b border-slate-100 bg-white shrink-0">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-cyan-50 border border-cyan-100 flex items-center justify-center text-[#008795]">
+                  <i class="fas fa-edit text-base"></i>
+                </div>
+                <div>
+                  <h3 class="text-lg font-bold text-slate-800">Edit Event Album</h3>
+                  <p class="text-xs text-slate-400">Update event title, category, date, and manage album photos</p>
+                </div>
               </div>
-              <div>
-                <h3 class="text-lg font-bold text-slate-800">Edit Event Album</h3>
-                <p class="text-xs text-slate-400">Update event title, category, date, and manage album photos</p>
-              </div>
+              <button
+                type="button"
+                :disabled="isUpdating"
+                @click="closeEditModal(false)"
+                class="p-2 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-100 transition-colors disabled:opacity-50 cursor-pointer"
+                title="Close"
+              >
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
             </div>
-            <button
-              type="button"
-              :disabled="isUpdating"
-              @click="closeEditModal"
-              class="p-2 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-100 transition-colors disabled:opacity-50"
-              title="Close"
-            >
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </button>
-          </div>
 
-          <!-- Error Alert inside modal -->
-          <div v-if="editErrorMessage" class="p-3 mb-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold flex items-center justify-between shadow-xs">
-            <div class="flex items-center gap-2">
-              <svg class="w-4 h-4 text-rose-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-              </svg>
-              <span>{{ editErrorMessage }}</span>
-            </div>
-            <button type="button" @click="editErrorMessage = ''" class="text-rose-500 hover:text-rose-700">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
-            </button>
-          </div>
-
-          <!-- Form -->
-          <form @submit.prevent="handleUpdate" class="space-y-4">
+            <!-- Scrollable Form Body -->
+            <form id="editGalleryAlbumForm" @submit.prevent="handleUpdate" class="p-6 sm:p-7 overflow-y-auto flex-1 space-y-4 custom-scrollbar">
             <!-- Title -->
             <div>
               <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
@@ -777,20 +744,23 @@
               </div>
             </div>
 
-            <!-- Footer Actions -->
-            <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
+            </form>
+
+            <!-- Sticky Footer Actions -->
+            <div class="px-6 py-4 sm:px-7 border-t border-slate-100 bg-slate-50/60 flex items-center justify-end gap-3 shrink-0">
               <button
                 type="button"
                 :disabled="isUpdating"
-                @click="closeEditModal"
-                class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold text-slate-600 hover:bg-slate-50 transition disabled:opacity-50"
+                @click="closeEditModal(false)"
+                class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-bold text-slate-600 hover:bg-slate-100 transition disabled:opacity-50 cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
+                form="editGalleryAlbumForm"
                 :disabled="isUpdating || editPhotos.length === 0"
-                class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#008795] to-[#006071] hover:from-[#009fb0] hover:to-[#007c91] text-white text-sm font-bold shadow-md shadow-cyan-900/15 transition-all hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0"
+                class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#008795] to-[#006071] hover:from-[#009fb0] hover:to-[#007c91] text-white text-sm font-bold shadow-md shadow-cyan-900/15 transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
               >
                 <svg v-if="isUpdating" class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
                   <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
@@ -800,73 +770,21 @@
                 <span>{{ isUpdating ? 'Saving Album...' : 'Save Album' }}</span>
               </button>
             </div>
-          </form>
-        </div>
-      </div>
-
-      <!-- DELETE CONFIRMATION MODAL -->
-      <div
-        v-if="showDeleteModal"
-        @click.self="!isDeleting && closeDeleteModal()"
-        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm"
-      >
-        <div class="relative w-full max-w-md rounded-3xl bg-[#002b33] border border-cyan-500/20 p-7 sm:p-8 shadow-[0_20px_60px_rgba(0,0,0,0.6),0_0_30px_rgba(6,182,212,0.15)] overflow-hidden text-center animate-in fade-in zoom-in duration-200">
-          <div class="pointer-events-none absolute -top-16 -right-16 w-36 h-36 rounded-full bg-cyan-400/10 blur-3xl"></div>
-          <div class="pointer-events-none absolute -bottom-16 -left-16 w-36 h-36 rounded-full bg-red-500/15 blur-3xl"></div>
-
-          <div class="relative z-10 flex flex-col items-center">
-            <div class="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-red-500/15 border border-red-500/30 text-red-400 shadow-[0_0_20px_rgba(239,68,68,0.25)]">
-              <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-              </svg>
-            </div>
-
-            <h3 class="text-xl font-extrabold tracking-tight text-white">
-              Delete Gallery Album?
-            </h3>
-            <p class="mt-2 text-sm text-cyan-100/70 leading-relaxed">
-              Are you sure you want to permanently delete this event album? This will remove all image files and database records.
-            </p>
-
-            <div v-if="itemToDelete" class="mt-4 w-full p-3.5 rounded-2xl bg-[#001f24] border border-cyan-500/20 flex items-center gap-3 text-left">
-              <img
-                v-if="itemToDelete.imageUrl"
-                :src="resolveImageUrl(itemToDelete.imageUrl)"
-                class="w-12 h-12 rounded-xl object-cover border border-cyan-500/30 shrink-0"
-              />
-              <div class="min-w-0 flex-1">
-                <p class="text-sm font-bold text-white truncate">{{ itemToDelete.title }}</p>
-                <p class="text-xs text-cyan-300">
-                  {{ itemToDelete.category }} • {{ getItemPhotos(itemToDelete).length }} photos
-                </p>
-              </div>
-            </div>
-
-            <div class="mt-7 flex w-full items-center gap-3">
-              <button
-                type="button"
-                :disabled="isDeleting"
-                @click="closeDeleteModal"
-                class="flex-1 rounded-xl border border-cyan-400/25 bg-white/5 hover:bg-white/10 px-4 py-2.5 text-sm font-bold text-cyan-100 hover:text-white transition-all disabled:opacity-50"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                :disabled="isDeleting"
-                @click="confirmDelete"
-                class="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-red-600 to-rose-500 hover:from-red-500 hover:to-rose-600 px-4 py-2.5 text-sm font-bold text-white shadow-[0_8px_20px_rgba(225,29,72,0.35)] hover:shadow-[0_10px_25px_rgba(225,29,72,0.5)] transition-all disabled:opacity-60"
-              >
-                <svg v-if="isDeleting" class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
-                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
-                </svg>
-                <span>{{ isDeleting ? 'Deleting...' : 'Yes, Delete' }}</span>
-              </button>
-            </div>
           </div>
         </div>
-      </div>
+      </Teleport>
+
+      <!-- UNIFIED DELETE CONFIRMATION MODAL -->
+      <ConfirmDeleteModal
+        :show="showDeleteModal"
+        title="Delete Gallery Album?"
+        message="Are you sure you want to permanently delete this event album and all of its photos?"
+        :item-name="itemToDelete?.title || ''"
+        :item-meta="itemToDelete ? `${itemToDelete.category} • ${getItemPhotos(itemToDelete).length} photos` : ''"
+        :is-deleting="isDeleting"
+        @cancel="closeDeleteModal"
+        @confirm="confirmDelete"
+      />
 
     </div>
   </div>
@@ -877,6 +795,10 @@ import { ref, computed, onMounted, onUnmounted } from 'vue';
 import axios from '../axiosInstance';
 import { VueDatePicker } from '@vuepic/vue-datepicker';
 import '@vuepic/vue-datepicker/dist/main.css';
+import { useToastStore } from '../Stores/toastStore';
+import ConfirmDeleteModal from '../components/ConfirmDeleteModal.vue';
+
+const toast = useToastStore();
 
 // State
 const galleryItems = ref([]);
@@ -888,38 +810,15 @@ const isDragging = ref(false);
 const selectedCategory = ref('All');
 const searchQuery = ref('');
 
-const successMessage = ref('');
-const showSuccessAlert = ref(false);
-let successTimeout = null;
-
 const showSuccess = (message) => {
-  if (successTimeout) {
-    clearTimeout(successTimeout);
-    successTimeout = null;
-  }
-  successMessage.value = message;
-  showSuccessAlert.value = true;
-  successTimeout = setTimeout(() => {
-    showSuccessAlert.value = false;
-    successMessage.value = '';
-    successTimeout = null;
-  }, 3500);
+  toast.success(message);
 };
 
-const dismissSuccessAlert = () => {
-  if (successTimeout) {
-    clearTimeout(successTimeout);
-    successTimeout = null;
-  }
-  showSuccessAlert.value = false;
-  successMessage.value = '';
+const showError = (message) => {
+  toast.error(message);
 };
 
 onUnmounted(() => {
-  if (successTimeout) {
-    clearTimeout(successTimeout);
-    successTimeout = null;
-  }
   document.removeEventListener('click', handleClickOutside);
   // Revoke object URLs on component unmount
   clearAllSelectedFiles();
@@ -927,8 +826,6 @@ onUnmounted(() => {
     if (p.isNew && p.previewUrl) URL.revokeObjectURL(p.previewUrl);
   });
 });
-
-const errorMessage = ref('');
 
 // Category metadata & custom dropdown state
 const categories = [
@@ -1068,27 +965,26 @@ const handleFileDrop = (e) => {
   if (files.length > 0) {
     addFilesToSelection(files);
   } else {
-    errorMessage.value = 'Please drop valid image files (PNG, JPG, WEBP).';
+    toast.warning('Please drop valid image files (PNG, JPG, WEBP).');
   }
 };
 
 const addFilesToSelection = (files) => {
-  errorMessage.value = '';
   const remainingSlots = 10 - selectedFiles.value.length;
   if (remainingSlots <= 0) {
-    errorMessage.value = 'A maximum of 10 photos is allowed per event album.';
+    toast.warning('A maximum of 10 photos is allowed per event album.');
     return;
   }
 
   const filesToAdd = files.slice(0, remainingSlots);
   if (files.length > remainingSlots) {
-    errorMessage.value = `Only ${remainingSlots} more photo(s) could be added (max 10 photos per album).`;
+    toast.warning(`Only ${remainingSlots} more photo(s) could be added (max 10 photos per album).`);
   }
 
   for (const file of filesToAdd) {
     if (!file.type.startsWith('image/')) continue;
     if (file.size > 10 * 1024 * 1024) {
-      errorMessage.value = `File "${file.name}" exceeds the 10MB limit.`;
+      toast.warning(`File "${file.name}" exceeds the 10MB limit.`);
       continue;
     }
     const previewUrl = URL.createObjectURL(file);
@@ -1133,10 +1029,9 @@ const makeCoverFile = (index) => {
 const handleEditAddFiles = (e) => {
   const files = Array.from(e.target.files || []);
   if (files.length > 0) {
-    editErrorMessage.value = '';
     const remainingSlots = 10 - editPhotos.value.length;
     if (remainingSlots <= 0) {
-      editErrorMessage.value = 'A maximum of 10 photos is allowed per event album.';
+      toast.warning('A maximum of 10 photos is allowed per event album.');
       return;
     }
 
@@ -1144,7 +1039,7 @@ const handleEditAddFiles = (e) => {
     for (const file of filesToAdd) {
       if (!file.type.startsWith('image/')) continue;
       if (file.size > 10 * 1024 * 1024) {
-        editErrorMessage.value = `File "${file.name}" exceeds the 10MB limit.`;
+        toast.warning(`File "${file.name}" exceeds the 10MB limit.`);
         continue;
       }
       const previewUrl = URL.createObjectURL(file);
@@ -1209,7 +1104,7 @@ const fetchGallery = async () => {
     galleryItems.value = response.data || [];
   } catch (error) {
     console.error('Failed to load gallery items:', error);
-    errorMessage.value = 'Failed to load gallery items.';
+    showError('Failed to load gallery items.');
   } finally {
     loading.value = false;
   }
@@ -1218,13 +1113,11 @@ const fetchGallery = async () => {
 // Upload Event Album
 const handleUpload = async () => {
   if (selectedFiles.value.length === 0) {
-    errorMessage.value = 'Please select at least 1 image file for this event album.';
+    toast.warning('Please select at least 1 image file for this event album.');
     return;
   }
 
   uploading.value = true;
-  errorMessage.value = '';
-  dismissSuccessAlert();
 
   try {
     const formData = new FormData();
@@ -1243,13 +1136,13 @@ const handleUpload = async () => {
     });
 
     const count = selectedFiles.value.length;
-    showSuccess(`Event album with ${count} photo${count > 1 ? 's' : ''} uploaded to gallery successfully!`);
     form.value.title = '';
     clearAllSelectedFiles();
     await fetchGallery();
+    showSuccess(`Event album with ${count} photo${count > 1 ? 's' : ''} uploaded to gallery successfully!`);
   } catch (error) {
     console.error('Failed to upload gallery album:', error);
-    errorMessage.value = 'Failed to upload album photos. Please check file format and server connection.';
+    showError('Failed to upload album photos. Please check file format and server connection.');
   } finally {
     uploading.value = false;
   }
@@ -1293,8 +1186,8 @@ const openEditModal = (item) => {
   isEditModalOpen.value = true;
 };
 
-const closeEditModal = () => {
-  if (isUpdating.value) return;
+const closeEditModal = (force = false) => {
+  if (isUpdating.value && !force) return;
   isEditModalOpen.value = false;
   isEditCategoryOpen.value = false;
   editErrorMessage.value = '';
@@ -1314,29 +1207,28 @@ const closeEditModal = () => {
 
 const handleUpdate = async () => {
   if (!editForm.value.title?.trim()) {
-    editErrorMessage.value = 'Please provide an album title.';
+    toast.warning('Please provide an album title.');
     return;
   }
   if (!editForm.value.category) {
-    editErrorMessage.value = 'Please select a category.';
+    toast.warning('Please select a category.');
     return;
   }
   if (!editForm.value.eventDate) {
-    editErrorMessage.value = 'Please select an event date.';
+    toast.warning('Please select an event date.');
     return;
   }
   if (editPhotos.value.length === 0) {
-    editErrorMessage.value = 'Please include at least 1 photograph in this album.';
+    toast.warning('Please include at least 1 photograph in this album.');
     return;
   }
 
   isUpdating.value = true;
-  editErrorMessage.value = '';
-  errorMessage.value = '';
 
   try {
+    const updatedTitle = editForm.value.title.trim();
     const formData = new FormData();
-    formData.append('title', editForm.value.title.trim());
+    formData.append('title', updatedTitle);
     formData.append('category', editForm.value.category);
     formData.append('eventDate', editForm.value.eventDate);
 
@@ -1361,15 +1253,17 @@ const handleUpdate = async () => {
       }
     });
 
-    showSuccess('Gallery event album updated successfully!');
-    closeEditModal();
+    // Immediately auto-close modal, refresh album list, and show success toast
+    closeEditModal(true);
     await fetchGallery();
+    showSuccess(`Event album "${updatedTitle}" updated successfully!`);
   } catch (error) {
     console.error('Failed to update gallery album:', error);
-    editErrorMessage.value =
+    showError(
       error.response?.data?.message ||
       (typeof error.response?.data === 'string' ? error.response.data : null) ||
-      'Failed to update album. Please check your connection and try again.';
+      'Failed to update album. Please check your connection and try again.'
+    );
   } finally {
     isUpdating.value = false;
   }
@@ -1390,18 +1284,18 @@ const closeDeleteModal = () => {
 const confirmDelete = async () => {
   if (!itemToDelete.value) return;
   isDeleting.value = true;
-  errorMessage.value = '';
 
   try {
+    const deletedTitle = itemToDelete.value.title;
     await axios.delete(`/api/v1/gallery/${itemToDelete.value.id}`);
     galleryItems.value = galleryItems.value.filter(i => i.id !== itemToDelete.value.id);
-    showSuccess('Event album deleted from gallery successfully.');
     showDeleteModal.value = false;
     itemToDelete.value = null;
     await fetchGallery();
+    showSuccess(`Event album "${deletedTitle}" deleted from gallery successfully.`);
   } catch (error) {
     console.error('Failed to delete gallery item:', error);
-    errorMessage.value = 'Failed to delete gallery item.';
+    showError('Failed to delete gallery album.');
   } finally {
     isDeleting.value = false;
   }

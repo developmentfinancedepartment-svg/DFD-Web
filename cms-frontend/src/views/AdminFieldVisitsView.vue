@@ -65,27 +65,6 @@
         </div>
       </div>
 
-      <!-- Alerts -->
-      <div v-if="showSuccessAlert && successMessage" class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-semibold flex items-center justify-between shadow-sm animate-in fade-in duration-200">
-        <div class="flex items-center gap-2.5">
-          <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-          <span>{{ successMessage }}</span>
-        </div>
-        <button @click="dismissSuccessAlert" class="text-emerald-500 hover:text-emerald-700" title="Dismiss">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
-        </button>
-      </div>
-
-      <div v-if="errorMessage" class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-sm font-semibold flex items-center justify-between shadow-sm animate-in fade-in duration-200">
-        <div class="flex items-center gap-2.5">
-          <svg class="w-5 h-5 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
-          <span>{{ errorMessage }}</span>
-        </div>
-        <button @click="errorMessage = ''" class="text-rose-500 hover:text-rose-700">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
-        </button>
-      </div>
-
       <!-- MAIN SPLIT GRID -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         
@@ -531,47 +510,40 @@
       </div>
 
       <!-- 4. EDIT FIELD VISIT MODAL -->
-      <div
-        v-if="isEditModalOpen"
-        @click.self="!isUpdating && closeEditModal()"
-        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm overflow-y-auto"
-      >
-        <div class="relative w-full max-w-lg rounded-3xl bg-white p-6 sm:p-7 shadow-2xl border border-slate-100 my-8 transform transition-all animate-in fade-in zoom-in-95 duration-150">
-          <!-- Header -->
-          <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-xl bg-cyan-50 border border-cyan-100 flex items-center justify-center text-[#008795]">
+      <Teleport to="body">
+        <div
+          v-if="isEditModalOpen"
+          @click.self="!isUpdating && closeEditModal(false)"
+          class="fixed inset-0 z-[1000] flex items-center justify-center p-4 overflow-y-auto bg-slate-900/60 backdrop-blur-sm"
+        >
+          <div class="relative w-full max-w-lg max-h-[88vh] flex flex-col rounded-3xl bg-white shadow-2xl border border-slate-100 overflow-hidden transform transition-all animate-in fade-in zoom-in-95 duration-150">
+            <!-- Sticky Header -->
+            <div class="flex items-center justify-between px-6 py-4 sm:px-7 sm:py-5 border-b border-slate-100 bg-white shrink-0">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-cyan-50 border border-cyan-100 flex items-center justify-center text-[#008795]">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                  </svg>
+                </div>
+                <div>
+                  <h3 class="text-lg font-bold text-slate-800">Edit Field Visit</h3>
+                  <p class="text-xs text-slate-400">Update district, scheme, description and photo album</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                :disabled="isUpdating"
+                @click="closeEditModal(false)"
+                class="p-2 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-100 transition-colors disabled:opacity-50 cursor-pointer"
+                title="Close"
+              >
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                 </svg>
-              </div>
-              <div>
-                <h3 class="text-lg font-bold text-slate-800">Edit Field Visit</h3>
-                <p class="text-xs text-slate-400">Update district, scheme, description and photo album</p>
-              </div>
+              </button>
             </div>
-            <button
-              type="button"
-              :disabled="isUpdating"
-              @click="closeEditModal"
-              class="p-2 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-100 transition-colors disabled:opacity-50"
-              title="Close"
-            >
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </button>
-          </div>
 
-          <!-- Error Alert -->
-          <div v-if="editErrorMessage" class="p-3 mb-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold flex items-center justify-between shadow-xs">
-            <span>{{ editErrorMessage }}</span>
-            <button type="button" @click="editErrorMessage = ''" class="text-rose-500 hover:text-rose-700">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
-            </button>
-          </div>
-
-          <form @submit.prevent="handleUpdate" class="space-y-4">
+            <form id="editFieldVisitForm" @submit.prevent="handleUpdate" class="p-6 sm:p-7 overflow-y-auto flex-1 space-y-4 custom-scrollbar">
             <!-- Title -->
             <div>
               <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
@@ -794,20 +766,23 @@
               <p v-else class="text-xs text-slate-400 italic">No photos attached yet.</p>
             </div>
 
-            <!-- Footer Buttons -->
-            <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
+            </form>
+
+            <!-- Sticky Footer Buttons -->
+            <div class="px-6 py-4 sm:px-7 border-t border-slate-100 bg-slate-50/60 flex items-center justify-end gap-3 shrink-0">
               <button
                 type="button"
                 :disabled="isUpdating"
-                @click="closeEditModal"
-                class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold text-slate-600 hover:bg-slate-50 transition disabled:opacity-50"
+                @click="closeEditModal(false)"
+                class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-bold text-slate-600 hover:bg-slate-100 transition disabled:opacity-50 cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
+                form="editFieldVisitForm"
                 :disabled="isUpdating"
-                class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#008795] to-[#006071] hover:from-[#009fb0] hover:to-[#007c91] text-white text-sm font-bold shadow-md shadow-cyan-900/15 transition-all hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed"
+                class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#008795] to-[#006071] hover:from-[#009fb0] hover:to-[#007c91] text-white text-sm font-bold shadow-md shadow-cyan-900/15 transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
               >
                 <svg v-if="isUpdating" class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
                   <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
@@ -817,16 +792,17 @@
                 <span>{{ isUpdating ? 'Saving Changes...' : 'Save Changes' }}</span>
               </button>
             </div>
-          </form>
+          </div>
         </div>
-      </div>
+      </Teleport>
 
       <!-- 5. 1/2 CAROUSEL LIGHTBOX MODAL PREVIEW (Matching Public Portal) -->
-      <div
-        v-if="carouselVisit"
-        @click.self="closeCarouselModal"
-        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-md overflow-y-auto"
-      >
+      <Teleport to="body">
+        <div
+          v-if="carouselVisit"
+          @click.self="closeCarouselModal"
+          class="fixed inset-0 z-[1000] flex items-center justify-center p-4 overflow-y-auto bg-slate-900/70 backdrop-blur-md"
+        >
         <div class="relative w-full max-w-2xl rounded-3xl bg-white p-6 shadow-2xl border border-slate-100 my-8 transform transition-all animate-in fade-in zoom-in-95 duration-200 flex flex-col">
           <!-- Modal Top Badges & Close Button -->
           <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
@@ -914,67 +890,19 @@
           </div>
         </div>
       </div>
+      </Teleport>
 
-      <!-- 6. DELETE CONFIRMATION MODAL -->
-      <div
-        v-if="showDeleteModal"
-        @click.self="!isDeleting && closeDeleteModal()"
-        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm"
-      >
-        <div class="relative w-full max-w-md rounded-3xl bg-[#002b33] border border-cyan-500/20 p-7 sm:p-8 shadow-[0_20px_60px_rgba(0,0,0,0.6),0_0_30px_rgba(6,182,212,0.15)] overflow-hidden text-center animate-in fade-in zoom-in duration-200">
-          <div class="pointer-events-none absolute -top-16 -right-16 w-36 h-36 rounded-full bg-cyan-400/10 blur-3xl"></div>
-          <div class="pointer-events-none absolute -bottom-16 -left-16 w-36 h-36 rounded-full bg-red-500/15 blur-3xl"></div>
-
-          <div class="relative z-10 flex flex-col items-center">
-            <div class="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-red-500/15 border border-red-500/30 text-red-400 shadow-[0_0_20px_rgba(239,68,68,0.25)]">
-              <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-              </svg>
-            </div>
-
-            <h3 class="text-xl font-extrabold tracking-tight text-white">
-              Delete Field Visit?
-            </h3>
-            <p class="mt-2 text-sm text-cyan-100/70 leading-relaxed">
-              Are you sure you want to permanently delete this field visit inspection and its associated photo album?
-            </p>
-
-            <div v-if="visitToDelete" class="mt-4 w-full p-3.5 rounded-2xl bg-[#001f24] border border-cyan-500/20 flex items-center gap-3 text-left">
-              <img
-                :src="resolveImageUrl(getCoverImage(visitToDelete), visitToDelete.title)"
-                class="w-12 h-12 rounded-xl object-cover border border-cyan-500/30 shrink-0"
-              />
-              <div class="min-w-0 flex-1">
-                <p class="text-sm font-bold text-white truncate">{{ visitToDelete.title }}</p>
-                <p class="text-xs text-cyan-300">{{ visitToDelete.district || visitToDelete.region }} • {{ visitToDelete.schemeType }}</p>
-              </div>
-            </div>
-
-            <div class="mt-7 flex w-full items-center gap-3">
-              <button
-                type="button"
-                :disabled="isDeleting"
-                @click="closeDeleteModal"
-                class="flex-1 rounded-xl border border-cyan-400/25 bg-white/5 hover:bg-white/10 px-4 py-2.5 text-sm font-bold text-cyan-100 hover:text-white transition-all disabled:opacity-50"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                :disabled="isDeleting"
-                @click="confirmDelete"
-                class="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-red-600 to-rose-500 hover:from-red-500 hover:to-rose-600 px-4 py-2.5 text-sm font-bold text-white shadow-[0_8px_20px_rgba(225,29,72,0.35)] hover:shadow-[0_10px_25px_rgba(225,29,72,0.5)] transition-all disabled:opacity-60"
-              >
-                <svg v-if="isDeleting" class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
-                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
-                </svg>
-                <span>{{ isDeleting ? 'Deleting...' : 'Yes, Delete' }}</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
+      <!-- 6. UNIFIED DELETE CONFIRMATION MODAL -->
+      <ConfirmDeleteModal
+        :show="showDeleteModal"
+        title="Delete Field Visit?"
+        message="Are you sure you want to permanently delete this field visit inspection and its associated photo album?"
+        :item-name="visitToDelete?.title || ''"
+        :item-meta="visitToDelete ? `${visitToDelete.district || visitToDelete.region || ''} • ${visitToDelete.schemeType || ''}` : ''"
+        :is-deleting="isDeleting"
+        @cancel="closeDeleteModal"
+        @confirm="confirmDelete"
+      />
 
     </div>
   </div>
@@ -983,6 +911,10 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue';
 import axios from '../axiosInstance';
+import { useToastStore } from '../Stores/toastStore';
+import ConfirmDeleteModal from '../components/ConfirmDeleteModal.vue';
+
+const toast = useToastStore();
 
 // District options supporting national districts
 const districtOptions = [
@@ -1038,43 +970,14 @@ const isDragging = ref(false);
 const selectedDistrict = ref('All');
 const searchQuery = ref('');
 
-const successMessage = ref('');
-const showSuccessAlert = ref(false);
-let successTimeout = null;
-
 const showSuccess = (message) => {
-  if (successTimeout) {
-    clearTimeout(successTimeout);
-    successTimeout = null;
-  }
-  successMessage.value = message;
-  showSuccessAlert.value = true;
-  successTimeout = setTimeout(() => {
-    showSuccessAlert.value = false;
-    successMessage.value = '';
-    successTimeout = null;
-  }, 3500);
-};
-
-const dismissSuccessAlert = () => {
-  if (successTimeout) {
-    clearTimeout(successTimeout);
-    successTimeout = null;
-  }
-  showSuccessAlert.value = false;
-  successMessage.value = '';
+  toast.success(message);
 };
 
 onUnmounted(() => {
-  if (successTimeout) {
-    clearTimeout(successTimeout);
-    successTimeout = null;
-  }
   window.removeEventListener('keydown', handleGlobalKeydown);
   document.removeEventListener('click', handleClickOutside);
 });
-
-const errorMessage = ref('');
 
 // Add Form State
 const form = ref({
@@ -1451,7 +1354,7 @@ const fetchVisits = async () => {
     visits.value = loaded;
   } catch (error) {
     console.error('Failed to load field visits:', error);
-    errorMessage.value = 'Failed to load field visits.';
+    toast.error('Failed to load field visits.');
   } finally {
     loading.value = false;
   }
@@ -1460,21 +1363,19 @@ const fetchVisits = async () => {
 // Create visit
 const handleSave = async () => {
   if (!form.value.title.trim()) {
-    errorMessage.value = 'Please provide a visit title.';
+    toast.warning('Please provide a visit title.');
     return;
   }
   if (!form.value.district) {
-    errorMessage.value = 'Please select a district.';
+    toast.warning('Please select a district.');
     return;
   }
   if (!form.value.schemeType) {
-    errorMessage.value = 'Please select a scheme type.';
+    toast.warning('Please select a scheme type.');
     return;
   }
 
   saving.value = true;
-  errorMessage.value = '';
-  dismissSuccessAlert();
 
   try {
     const chosenCover = form.value.images[formCoverIndex.value] || form.value.images[0] || '';
@@ -1489,7 +1390,6 @@ const handleSave = async () => {
     };
 
     await axios.post('/api/v1/field-visits', payload);
-    showSuccess('Field visit record saved successfully!');
     isDistrictDropdownOpen.value = false;
     isSchemeDropdownOpen.value = false;
     form.value = {
@@ -1503,9 +1403,10 @@ const handleSave = async () => {
     };
     formCoverIndex.value = 0;
     await fetchVisits();
+    showSuccess('Field visit record saved successfully!');
   } catch (error) {
     console.error('Failed to save field visit:', error);
-    errorMessage.value = error.response?.data?.message || 'Failed to save field visit.';
+    toast.error(error.response?.data?.message || 'Failed to save field visit.');
   } finally {
     saving.value = false;
   }
@@ -1531,8 +1432,8 @@ const openEditModal = (visit) => {
   isEditModalOpen.value = true;
 };
 
-const closeEditModal = () => {
-  if (isUpdating.value) return;
+const closeEditModal = (force = false) => {
+  if (isUpdating.value && !force) return;
   isEditModalOpen.value = false;
   isEditDistrictOpen.value = false;
   isEditSchemeOpen.value = false;
@@ -1541,12 +1442,11 @@ const closeEditModal = () => {
 
 const handleUpdate = async () => {
   if (!editForm.value.title.trim()) {
-    editErrorMessage.value = 'Please provide a visit title.';
+    toast.warning('Please provide a visit title.');
     return;
   }
 
   isUpdating.value = true;
-  editErrorMessage.value = '';
 
   try {
     const chosenCover = editForm.value.images[editCoverIndex.value] || editForm.value.images[0] || '';
@@ -1561,13 +1461,12 @@ const handleUpdate = async () => {
     };
 
     await axios.put(`/api/v1/field-visits/${editForm.value.id}`, payload);
-    isEditModalOpen.value = false;
-    showSuccess('Field visit record updated successfully!');
-    closeEditModal();
+    closeEditModal(true);
     await fetchVisits();
+    showSuccess('Field visit record updated successfully!');
   } catch (error) {
     console.error('Failed to update field visit:', error);
-    editErrorMessage.value = error.response?.data?.message || 'Failed to update field visit.';
+    toast.error(error.response?.data?.message || 'Failed to update field visit.');
   } finally {
     isUpdating.value = false;
   }
@@ -1588,18 +1487,18 @@ const closeDeleteModal = () => {
 const confirmDelete = async () => {
   if (!visitToDelete.value) return;
   isDeleting.value = true;
-  errorMessage.value = '';
 
   try {
+    const deletedTitle = visitToDelete.value.title;
     await axios.delete(`/api/v1/field-visits/${visitToDelete.value.id}`);
     visits.value = visits.value.filter(v => v.id !== visitToDelete.value.id);
-    showSuccess('Field visit record deleted successfully.');
     showDeleteModal.value = false;
     visitToDelete.value = null;
     await fetchVisits();
+    showSuccess(`Field visit "${deletedTitle}" deleted successfully.`);
   } catch (error) {
     console.error('Failed to delete field visit:', error);
-    errorMessage.value = 'Failed to delete field visit.';
+    toast.error('Failed to delete field visit.');
   } finally {
     isDeleting.value = false;
   }

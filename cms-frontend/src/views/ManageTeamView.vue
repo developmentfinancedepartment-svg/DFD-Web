@@ -65,27 +65,6 @@
         </div>
       </div>
 
-      <!-- Alerts -->
-      <div v-if="showSuccessAlert && successMessage" class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-semibold flex items-center justify-between shadow-sm animate-in fade-in duration-200">
-        <div class="flex items-center gap-2.5">
-          <i class="fas fa-check-circle text-emerald-600 text-base"></i>
-          <span>{{ successMessage }}</span>
-        </div>
-        <button type="button" @click="dismissSuccessAlert" class="text-emerald-600 hover:text-emerald-800 p-1 cursor-pointer">
-          <i class="fas fa-times text-xs"></i>
-        </button>
-      </div>
-
-      <div v-if="errorMessage" class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-sm font-semibold flex items-center justify-between shadow-sm animate-in fade-in duration-200">
-        <div class="flex items-center gap-2.5">
-          <i class="fas fa-exclamation-triangle text-rose-600 text-base"></i>
-          <span>{{ errorMessage }}</span>
-        </div>
-        <button type="button" @click="errorMessage = ''" class="text-rose-600 hover:text-rose-800 p-1 cursor-pointer">
-          <i class="fas fa-times text-xs"></i>
-        </button>
-      </div>
-
       <!-- 2. MAIN SPLIT GRID -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 
@@ -626,12 +605,13 @@
       </div>
 
       <!-- 3. EDIT OFFICIAL MODAL (Compact, Viewport-Fitted, High z-index, Pinned Header & Footer) -->
-      <div
-        v-if="isEditModalOpen"
-        @click.self="closeEditModal(false)"
-        class="fixed inset-0 z-[1000] flex items-center justify-center bg-black/60 backdrop-blur-sm p-3 sm:p-4"
-      >
-        <div class="relative w-full max-w-2xl max-h-[85vh] flex flex-col rounded-3xl bg-white shadow-2xl border border-slate-100 transform transition-all animate-in fade-in zoom-in-95 duration-150 overflow-hidden">
+      <Teleport to="body">
+        <div
+          v-if="isEditModalOpen"
+          @click.self="closeEditModal(false)"
+          class="fixed inset-0 z-[1000] flex items-center justify-center p-4 overflow-y-auto bg-slate-900/60 backdrop-blur-sm"
+        >
+          <div class="relative w-full max-w-2xl max-h-[88vh] flex flex-col rounded-3xl bg-white shadow-2xl border border-slate-100 transform transition-all animate-in fade-in zoom-in-95 duration-150 overflow-hidden">
           
           <!-- Fixed Modal Header -->
           <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 flex-shrink-0 bg-white">
@@ -656,17 +636,6 @@
 
           <!-- Scrollable Form Body -->
           <div class="p-5 sm:p-6 overflow-y-auto space-y-3.5 flex-1 custom-scrollbar">
-            <!-- Modal Error Alert -->
-            <div v-if="editErrorMessage" class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold flex items-center justify-between">
-              <div class="flex items-center gap-2">
-                <i class="fas fa-exclamation-circle text-rose-600"></i>
-                <span>{{ editErrorMessage }}</span>
-              </div>
-              <button type="button" @click="editErrorMessage = ''" class="text-rose-500 hover:text-rose-700 cursor-pointer">
-                <i class="fas fa-times text-xs"></i>
-              </button>
-            </div>
-
             <form id="editOfficialForm" @submit.prevent="handleUpdate" class="space-y-3.5">
               <!-- Full Name -->
               <div>
@@ -1004,53 +973,19 @@
           </div>
         </div>
       </div>
+      </Teleport>
 
-      <!-- 4. DELETE CONFIRMATION MODAL -->
-      <div
-        v-if="showDeleteModal"
-        @click.self="closeDeleteModal"
-        class="fixed inset-0 z-[1000] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
-      >
-        <div class="relative w-full max-w-md rounded-3xl bg-[#002b32] border border-cyan-500/30 p-6 shadow-2xl text-center">
-          <div class="w-12 h-12 mx-auto rounded-2xl bg-rose-500/20 border border-rose-500/30 flex items-center justify-center text-rose-400 mb-4">
-            <i class="fas fa-trash-alt text-lg"></i>
-          </div>
-
-          <h3 class="text-lg font-bold text-white">Delete Official?</h3>
-          <p class="text-xs text-cyan-100/70 mt-1 leading-relaxed">
-            Are you sure you want to remove this official from the directory? This action cannot be undone.
-          </p>
-
-          <div v-if="itemToDelete" class="my-4 p-3 rounded-2xl bg-[#001f24] border border-cyan-500/20 text-left">
-            <p class="text-xs font-bold text-white truncate">{{ itemToDelete.name }}</p>
-            <p class="text-[11px] text-cyan-300 truncate">{{ itemToDelete.designation }}</p>
-            <p class="text-[10px] text-slate-400 mt-0.5">{{ itemToDelete.division }}</p>
-          </div>
-
-          <div class="flex items-center gap-3 pt-2">
-            <button
-              type="button"
-              :disabled="isDeleting"
-              @click="closeDeleteModal"
-              class="flex-1 py-2.5 rounded-xl border border-cyan-400/25 bg-white/5 text-xs font-bold text-cyan-100 hover:bg-white/10 transition disabled:opacity-50 cursor-pointer"
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              :disabled="isDeleting"
-              @click="confirmDelete"
-              class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-red-600 to-rose-500 text-xs font-bold text-white shadow-lg transition hover:from-red-500 hover:to-rose-600 disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
-            >
-              <svg v-if="isDeleting" class="animate-spin h-3.5 w-3.5 text-white" fill="none" viewBox="0 0 24 24">
-                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
-              </svg>
-              <span>{{ isDeleting ? 'Deleting...' : 'Yes, Delete' }}</span>
-            </button>
-          </div>
-        </div>
-      </div>
+      <!-- 4. UNIFIED DELETE CONFIRMATION MODAL -->
+      <ConfirmDeleteModal
+        :show="showDeleteModal"
+        title="Delete Official?"
+        message="Are you sure you want to remove this official from the department directory?"
+        :item-name="itemToDelete?.name || ''"
+        :item-meta="itemToDelete ? `${itemToDelete.designation}${itemToDelete.division ? ' • ' + itemToDelete.division : ''}` : ''"
+        :is-deleting="isDeleting"
+        @cancel="closeDeleteModal"
+        @confirm="confirmDelete"
+      />
 
     </div>
   </div>
@@ -1059,6 +994,10 @@
 <script setup>
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import axios from '../axiosInstance';
+import { useToastStore } from '../Stores/toastStore';
+import ConfirmDeleteModal from '../components/ConfirmDeleteModal.vue';
+
+const toast = useToastStore();
 
 // State
 const teamMembers = ref([]);
@@ -1321,22 +1260,9 @@ const handleEditDivisionChange = () => {
   }
 };
 
-// Notifications
+// Notifications (Global Toast)
 const showSuccess = (msg) => {
-  if (successTimeout) clearTimeout(successTimeout);
-  successMessage.value = msg;
-  showSuccessAlert.value = true;
-  successTimeout = setTimeout(() => {
-    showSuccessAlert.value = false;
-    successMessage.value = '';
-    successTimeout = null;
-  }, 4000);
-};
-
-const dismissSuccessAlert = () => {
-  if (successTimeout) clearTimeout(successTimeout);
-  showSuccessAlert.value = false;
-  successMessage.value = '';
+  toast.success(msg);
 };
 
 // Computed Stats
@@ -1404,7 +1330,7 @@ const fetchTeamMembers = async () => {
     }
   } catch (error) {
     console.error('Failed to fetch team members:', error);
-    errorMessage.value = 'Failed to load team directory. Please check backend connection.';
+    toast.error('Failed to load team directory. Please check backend connection.');
   } finally {
     loading.value = false;
   }
@@ -1412,7 +1338,7 @@ const fetchTeamMembers = async () => {
 
 const handleCreate = async () => {
   if (!form.value.name?.trim() || !form.value.designation?.trim()) {
-    errorMessage.value = 'Please provide official full name and designation.';
+    toast.warning('Please provide official full name and designation.');
     return;
   }
 
@@ -1462,7 +1388,7 @@ const handleCreate = async () => {
     form.value.displayOrder = calculateNextDisplayOrder(form.value.division);
   } catch (error) {
     console.error('Failed to create team member:', error);
-    errorMessage.value = error.response?.data?.message || 'Failed to save official to directory.';
+    toast.error(error.response?.data?.message || 'Failed to save official to directory.');
   } finally {
     isSubmitting.value = false;
   }
@@ -1511,7 +1437,7 @@ const closeEditModal = (force = false) => {
 
 const handleUpdate = async () => {
   if (!editForm.value.name?.trim() || !editForm.value.designation?.trim()) {
-    editErrorMessage.value = 'Please provide official full name and designation.';
+    toast.warning('Please provide official full name and designation.');
     return;
   }
 
@@ -1543,12 +1469,12 @@ const handleUpdate = async () => {
     };
 
     await axios.put(`/api/v1/team-members/${editForm.value.id}`, payload);
-    showSuccess(`Official "${payload.name}" updated successfully.`);
     closeEditModal(true); // Auto-close modal immediately upon success
     await fetchTeamMembers(); // Refresh officials list
+    showSuccess(`Official "${payload.name}" updated successfully.`);
   } catch (error) {
     console.error('Failed to update team member:', error);
-    editErrorMessage.value = error.response?.data?.message || 'Failed to update official record.';
+    toast.error(error.response?.data?.message || 'Failed to update official record.');
   } finally {
     isUpdating.value = false;
   }
@@ -1568,17 +1494,17 @@ const closeDeleteModal = () => {
 const confirmDelete = async () => {
   if (!itemToDelete.value) return;
   isDeleting.value = true;
-  errorMessage.value = '';
 
   try {
+    const deletedName = itemToDelete.value.name;
     await axios.delete(`/api/v1/team-members/${itemToDelete.value.id}`);
-    showSuccess(`Official "${itemToDelete.value.name}" removed from directory.`);
     showDeleteModal.value = false;
     itemToDelete.value = null;
     await fetchTeamMembers();
+    showSuccess(`Official "${deletedName}" removed from directory.`);
   } catch (error) {
     console.error('Failed to delete team member:', error);
-    errorMessage.value = 'Failed to delete official. Please try again.';
+    toast.error('Failed to delete official. Please try again.');
   } finally {
     isDeleting.value = false;
   }

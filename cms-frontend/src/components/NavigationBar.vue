@@ -57,11 +57,12 @@
     </div>
 
     <!-- LOGOUT CONFIRMATION MODAL -->
-    <div
-      v-if="showLogoutModal"
-      @click.self="showLogoutModal = false"
-      class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-4"
-    >
+    <Teleport to="body">
+      <div
+        v-if="showLogoutModal"
+        @click.self="showLogoutModal = false"
+        class="fixed inset-0 z-[1000] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm"
+      >
       <div class="relative w-full max-w-md rounded-2xl bg-[#003842] border border-cyan-500/30 p-7 shadow-[0_20px_60px_rgba(0,0,0,0.6),0_0_30px_rgba(6,182,212,0.15)] overflow-hidden">
         <!-- Glowing ambient accents -->
         <div class="pointer-events-none absolute -top-16 -right-16 w-40 h-40 rounded-full bg-cyan-400/15 blur-3xl"></div>
@@ -103,6 +104,7 @@
         </div>
       </div>
     </div>
+    </Teleport>
   </nav>
 </template>
 

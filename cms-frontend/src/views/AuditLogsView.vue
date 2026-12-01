@@ -205,17 +205,6 @@
 
       <!-- 4. AUDIT LOGS TABLE CARD -->
       <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden flex flex-col">
-        <!-- Error Banner -->
-        <div v-if="error" class="bg-rose-50 border-b border-rose-200 text-rose-700 px-6 py-4 flex items-center justify-between text-xs font-bold">
-          <div class="flex items-center gap-2">
-            <svg class="w-5 h-5 text-rose-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            <span>{{ error }}</span>
-          </div>
-          <button @click="fetchData" class="underline hover:text-rose-900">Retry</button>
-        </div>
-
         <!-- Table Container -->
         <div class="overflow-x-auto min-h-[360px]">
           <table class="w-full text-left border-collapse">
@@ -390,99 +379,101 @@
       </div>
 
       <!-- 5. DETAILS INSPECT MODAL -->
-      <div
-        v-if="selectedLog"
-        @click.self="selectedLog = null"
-        class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-4"
-      >
-        <div class="relative w-full max-w-2xl rounded-3xl bg-white border border-slate-200 p-6 sm:p-8 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
-          <!-- Modal Header -->
-          <div class="flex items-center justify-between pb-4 border-b border-slate-100 shrink-0">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-xl bg-cyan-50 border border-cyan-100 flex items-center justify-center text-[#008795]">
+      <Teleport to="body">
+        <div
+          v-if="selectedLog"
+          @click.self="selectedLog = null"
+          class="fixed inset-0 z-[1000] flex items-center justify-center p-4 overflow-y-auto bg-slate-900/60 backdrop-blur-sm"
+        >
+          <div class="relative w-full max-w-2xl rounded-3xl bg-white border border-slate-200 shadow-2xl overflow-hidden max-h-[88vh] flex flex-col">
+            <!-- Sticky Modal Header -->
+            <div class="flex items-center justify-between px-6 py-4 sm:px-7 sm:py-5 border-b border-slate-100 shrink-0 bg-white">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-cyan-50 border border-cyan-100 flex items-center justify-center text-[#008795]">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </div>
+                <div>
+                  <h3 class="text-base font-extrabold text-slate-900">Audit Event Details</h3>
+                  <p class="text-xs text-slate-400 font-mono">Record ID: #{{ selectedLog.id }}</p>
+                </div>
+              </div>
+              <button
+                @click="selectedLog = null"
+                class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+              >
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                 </svg>
-              </div>
-              <div>
-                <h3 class="text-base font-extrabold text-slate-900">Audit Event Details</h3>
-                <p class="text-xs text-slate-400 font-mono">Record ID: #{{ selectedLog.id }}</p>
-              </div>
-            </div>
-            <button
-              @click="selectedLog = null"
-              class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition"
-            >
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </button>
-          </div>
-
-          <!-- Modal Body -->
-          <div class="py-5 overflow-y-auto space-y-4 text-xs flex-1">
-            <div class="grid grid-cols-2 gap-4">
-              <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-100">
-                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Timestamp</span>
-                <span class="font-mono font-bold text-slate-800">{{ formatDateTime(selectedLog.timestamp) }}</span>
-              </div>
-              <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-100">
-                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Principal User</span>
-                <span class="font-bold text-slate-800">{{ selectedLog.username || 'System' }}</span>
-              </div>
-              <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-100">
-                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Action</span>
-                <span class="font-mono font-extrabold text-cyan-800">{{ selectedLog.action }}</span>
-              </div>
-              <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-100">
-                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Status</span>
-                <span
-                  :class="[
-                    'inline-block px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider mt-0.5',
-                    getStatusClass(selectedLog.status)
-                  ]"
-                >
-                  {{ selectedLog.status }}
-                </span>
-              </div>
-              <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-100">
-                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Client IP Address</span>
-                <span class="font-mono font-bold text-slate-800">{{ formatIpAddress(selectedLog.ipAddress) }}</span>
-              </div>
-              <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-100">
-                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Entity Type</span>
-                <span class="font-bold text-slate-800">{{ selectedLog.entityType || 'N/A' }}</span>
-              </div>
+              </button>
             </div>
 
-            <!-- Details Payload -->
-            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100 space-y-1.5">
-              <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Event Details / Narrative</span>
-              <p class="font-mono text-slate-800 whitespace-pre-wrap leading-relaxed text-[11px] bg-white p-3 rounded-xl border border-slate-200/60">
-                {{ selectedLog.details || 'No additional details logged.' }}
-              </p>
+            <!-- Scrollable Modal Body -->
+            <div class="p-6 sm:p-7 overflow-y-auto space-y-4 text-xs flex-1">
+              <div class="grid grid-cols-2 gap-4">
+                <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-100">
+                  <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Timestamp</span>
+                  <span class="font-mono font-bold text-slate-800">{{ formatDateTime(selectedLog.timestamp) }}</span>
+                </div>
+                <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-100">
+                  <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Principal User</span>
+                  <span class="font-bold text-slate-800">{{ selectedLog.username || 'System' }}</span>
+                </div>
+                <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-100">
+                  <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Action</span>
+                  <span class="font-mono font-extrabold text-cyan-800">{{ selectedLog.action }}</span>
+                </div>
+                <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-100">
+                  <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Status</span>
+                  <span
+                    :class="[
+                      'inline-block px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider mt-0.5',
+                      getStatusClass(selectedLog.status)
+                    ]"
+                  >
+                    {{ selectedLog.status }}
+                  </span>
+                </div>
+                <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-100">
+                  <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Client IP Address</span>
+                  <span class="font-mono font-bold text-slate-800">{{ formatIpAddress(selectedLog.ipAddress) }}</span>
+                </div>
+                <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-100">
+                  <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Entity Type</span>
+                  <span class="font-bold text-slate-800">{{ selectedLog.entityType || 'N/A' }}</span>
+                </div>
+              </div>
+
+              <!-- Details Payload -->
+              <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100 space-y-1.5">
+                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Event Details / Narrative</span>
+                <p class="font-mono text-slate-800 whitespace-pre-wrap leading-relaxed text-[11px] bg-white p-3 rounded-xl border border-slate-200/60">
+                  {{ selectedLog.details || 'No additional details logged.' }}
+                </p>
+              </div>
+
+              <!-- Raw User Agent -->
+              <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100 space-y-1.5">
+                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">User-Agent Header</span>
+                <p class="font-mono text-slate-600 break-all text-[11px] bg-white p-3 rounded-xl border border-slate-200/60">
+                  {{ selectedLog.userAgent || 'N/A' }}
+                </p>
+              </div>
             </div>
 
-            <!-- Raw User Agent -->
-            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100 space-y-1.5">
-              <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">User-Agent Header</span>
-              <p class="font-mono text-slate-600 break-all text-[11px] bg-white p-3 rounded-xl border border-slate-200/60">
-                {{ selectedLog.userAgent || 'N/A' }}
-              </p>
+            <!-- Sticky Modal Footer -->
+            <div class="px-6 py-4 sm:px-7 border-t border-slate-100 bg-slate-50/60 flex justify-end shrink-0">
+              <button
+                @click="selectedLog = null"
+                class="px-5 py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition shadow-sm cursor-pointer"
+              >
+                Close
+              </button>
             </div>
-          </div>
-
-          <!-- Modal Footer -->
-          <div class="pt-4 border-t border-slate-100 flex justify-end shrink-0">
-            <button
-              @click="selectedLog = null"
-              class="px-5 py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition shadow-sm"
-            >
-              Close
-            </button>
           </div>
         </div>
-      </div>
+      </Teleport>
 
     </div>
   </div>
@@ -491,10 +482,12 @@
 <script>
 import { ref, computed, onMounted } from 'vue';
 import axios from '../axiosInstance';
+import { useToastStore } from '../Stores/toastStore';
 
 export default {
   name: 'AuditLogsView',
   setup() {
+    const toast = useToastStore();
     const logs = ref([]);
     const stats = ref({
       totalEvents: 0,
@@ -543,6 +536,7 @@ export default {
       } catch (err) {
         console.error('Failed to load audit logs:', err);
         error.value = 'Failed to load audit logs. Please verify your administrative permissions.';
+        toast.error(error.value);
       } finally {
         isLoading.value = false;
       }
@@ -622,9 +616,10 @@ export default {
         link.click();
         document.body.removeChild(link);
         URL.revokeObjectURL(url);
+        toast.success('Audit logs exported to CSV successfully!');
       } catch (err) {
         console.error('Failed to export CSV:', err);
-        alert('Failed to export audit logs. Please try again.');
+        toast.error('Failed to export audit logs. Please try again.');
       } finally {
         isExporting.value = false;
       }

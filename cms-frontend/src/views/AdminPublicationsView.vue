@@ -63,27 +63,6 @@
         </div>
       </div>
 
-      <!-- Alerts -->
-      <div v-if="successMessage" class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-semibold flex items-center justify-between shadow-sm">
-        <div class="flex items-center gap-2.5">
-          <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-          <span>{{ successMessage }}</span>
-        </div>
-        <button @click="successMessage = ''" class="text-emerald-500 hover:text-emerald-700">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
-        </button>
-      </div>
-
-      <div v-if="errorMessage" class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-sm font-semibold flex items-center justify-between shadow-sm">
-        <div class="flex items-center gap-2.5">
-          <svg class="w-5 h-5 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
-          <span>{{ errorMessage }}</span>
-        </div>
-        <button @click="errorMessage = ''" class="text-rose-500 hover:text-rose-700">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
-        </button>
-      </div>
-
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <!-- 2. UPLOAD FORM CARD (5 cols) -->
         <div class="lg:col-span-5 bg-white rounded-3xl border border-slate-200/80 p-6 lg:p-7 shadow-sm">
@@ -656,81 +635,52 @@
       </div>
     </div>
 
-    <!-- 4. DELETE CONFIRMATION MODAL -->
-    <div
-      v-if="showDeleteModal"
-      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm transition-opacity"
-      @click.self="closeDeleteModal"
-    >
-      <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 transform transition-all">
-        <div class="w-14 h-14 rounded-2xl bg-amber-50 border border-amber-200/80 flex items-center justify-center text-amber-500 mb-4 mx-auto">
-          <i class="fas fa-exclamation-triangle text-2xl"></i>
-        </div>
-
-        <h3 class="text-lg font-bold text-slate-900 text-center">
-          Delete Publication?
-        </h3>
-        <p class="text-sm text-slate-500 text-center mt-2 leading-relaxed">
-          Are you sure you want to delete <span class="font-bold text-slate-800 break-words">"{{ itemToDelete?.title }}"</span>? This document and its attachments will be permanently removed.
-        </p>
-
-        <div class="flex items-center gap-3 mt-6">
-          <button
-            type="button"
-            @click="closeDeleteModal"
-            class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 font-semibold text-sm transition-colors cursor-pointer"
-          >
-            Cancel
-          </button>
-          <button
-            type="button"
-            @click="executeDelete"
-            :disabled="isDeleting"
-            class="flex-1 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm shadow-md shadow-rose-600/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
-          >
-            <i v-if="isDeleting" class="fas fa-spinner fa-spin text-sm"></i>
-            <span>{{ isDeleting ? 'Deleting...' : 'Delete' }}</span>
-          </button>
-        </div>
-      </div>
-    </div>
+    <!-- 4. UNIFIED DELETE CONFIRMATION MODAL -->
+    <ConfirmDeleteModal
+      :show="showDeleteModal"
+      title="Delete Publication?"
+      message="Are you sure you want to permanently remove this publication and all of its attached language PDFs?"
+      :item-name="itemToDelete?.title || ''"
+      :item-meta="itemToDelete ? `${formatCategoryLabel(itemToDelete.documentType || itemToDelete.category)} • FY ${itemToDelete.year}` : ''"
+      :is-deleting="isDeleting"
+      @cancel="closeDeleteModal"
+      @confirm="executeDelete"
+    />
 
     <!-- 5. EDIT PUBLICATION MODAL -->
-    <div
-      v-if="showEditModal"
-      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm overflow-y-auto"
-      @click.self="closeEditModal"
-    >
-      <div class="bg-white rounded-3xl max-w-2xl w-full p-6 lg:p-7 shadow-2xl border border-slate-100 my-8 transform transition-all">
-        <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
-          <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-cyan-50 border border-cyan-100 flex items-center justify-center text-[#008795]">
-              <i class="fas fa-edit text-base"></i>
+    <Teleport to="body">
+      <div
+        v-if="showEditModal"
+        class="fixed inset-0 z-[1000] flex items-center justify-center p-4 overflow-y-auto bg-slate-900/60 backdrop-blur-sm"
+        @click.self="closeEditModal(false)"
+      >
+        <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[88vh] flex flex-col shadow-2xl border border-slate-100 overflow-hidden transform transition-all">
+          <!-- Sticky Modal Header -->
+          <div class="flex items-center justify-between px-6 py-4 lg:px-7 lg:py-5 border-b border-slate-100 bg-white shrink-0">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-cyan-50 border border-cyan-100 flex items-center justify-center text-[#008795]">
+                <i class="fas fa-edit text-base"></i>
+              </div>
+              <div>
+                <h3 class="text-lg font-bold text-slate-800">Edit Publication</h3>
+                <p class="text-xs text-slate-400">Update metadata and manage language attachments</p>
+              </div>
             </div>
-            <div>
-              <h3 class="text-lg font-bold text-slate-800">Edit Publication</h3>
-              <p class="text-xs text-slate-400">Update metadata and manage language attachments</p>
-            </div>
+            <button
+              type="button"
+              :disabled="isUpdating"
+              @click="closeEditModal(false)"
+              class="p-2 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-100 transition-colors disabled:opacity-50 cursor-pointer"
+              title="Close"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
           </div>
-          <button
-            type="button"
-            @click="closeEditModal"
-            class="p-2 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-50 transition-colors cursor-pointer"
-          >
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
-        </div>
 
-        <div v-if="editErrorMessage" class="p-3 mb-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold flex items-center justify-between">
-          <span>{{ editErrorMessage }}</span>
-          <button @click="editErrorMessage = ''" class="text-rose-500 hover:text-rose-700">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
-          </button>
-        </div>
-
-        <form @submit.prevent="handleUpdate" class="space-y-4">
+          <!-- Scrollable Modal Body -->
+          <form id="editPublicationForm" @submit.prevent="handleUpdate" class="p-6 lg:p-7 overflow-y-auto flex-1 space-y-4">
           <!-- Category Selector in Edit -->
           <div>
             <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Document Category <span class="text-rose-500">*</span></label>
@@ -986,27 +936,31 @@
             </div>
           </div>
 
-          <!-- Action Buttons -->
-          <div class="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
+          </form>
+
+          <!-- Sticky Footer Action Buttons -->
+          <div class="flex items-center justify-end gap-3 px-6 py-4 lg:px-7 border-t border-slate-100 bg-slate-50/60 shrink-0">
             <button
               type="button"
-              @click="closeEditModal"
-              class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 font-semibold text-xs transition-colors cursor-pointer"
+              :disabled="isUpdating"
+              @click="closeEditModal(false)"
+              class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 font-semibold text-xs transition-colors disabled:opacity-50 cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
+              form="editPublicationForm"
               :disabled="isUpdating"
-              class="px-5 py-2.5 rounded-xl bg-[#008795] hover:bg-[#007480] text-white font-bold text-xs shadow-md transition-all flex items-center gap-2 cursor-pointer"
+              class="px-5 py-2.5 rounded-xl bg-[#008795] hover:bg-[#007480] text-white font-bold text-xs shadow-md transition-all flex items-center gap-2 disabled:opacity-60 cursor-pointer"
             >
               <i v-if="isUpdating" class="fas fa-spinner fa-spin text-xs"></i>
               <span>{{ isUpdating ? 'Saving Changes...' : 'Save Changes' }}</span>
             </button>
           </div>
-        </form>
+        </div>
       </div>
-    </div>
+    </Teleport>
 
   </div>
 </template>
@@ -1014,6 +968,10 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue';
 import instance from '@/axiosInstance';
+import { useToastStore } from '@/Stores/toastStore';
+import ConfirmDeleteModal from '@/components/ConfirmDeleteModal.vue';
+
+const toast = useToastStore();
 
 const form = ref({
   documentType: 'ACTION_PLAN',
@@ -1192,14 +1150,13 @@ const handleCoverSelect = (event) => {
   const file = event.target.files[0];
   if (file) {
     if (!file.type.startsWith('image/')) {
-      errorMessage.value = 'Please select a valid image file (JPG, PNG, WebP).';
+      toast.warning('Please select a valid image file (JPG, PNG, WebP).');
       selectedCoverImage.value = null;
       coverPreviewUrl.value = '';
       return;
     }
     selectedCoverImage.value = file;
     coverPreviewUrl.value = URL.createObjectURL(file);
-    errorMessage.value = '';
   }
 };
 
@@ -1212,13 +1169,12 @@ const handleLangFileSelect = (event, lang) => {
   const file = event.target.files[0];
   if (!file) return;
   if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
-    errorMessage.value = 'Please select a valid PDF file.';
+    toast.warning('Please select a valid PDF file.');
     return;
   }
   if (lang === 'en') selectedEnglishFile.value = file;
   else if (lang === 'si') selectedSinhalaFile.value = file;
   else if (lang === 'ta') selectedTamilFile.value = file;
-  errorMessage.value = '';
 };
 
 const handleEditCoverSelect = (event) => {
@@ -1233,7 +1189,7 @@ const handleEditLangFileSelect = (event, lang) => {
   const file = event.target.files[0];
   if (!file) return;
   if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
-    editErrorMessage.value = 'Please select a valid PDF file.';
+    toast.warning('Please select a valid PDF file.');
     return;
   }
   if (lang === 'en') {
@@ -1267,15 +1223,14 @@ const fetchPublications = async () => {
 
 const handleSubmit = async () => {
   if (!selectedEnglishFile.value && !selectedSinhalaFile.value && !selectedTamilFile.value) {
-    errorMessage.value = 'Please upload at least one PDF attachment (English, Sinhala, or Tamil).';
+    toast.warning('Please upload at least one PDF attachment (English, Sinhala, or Tamil).');
     return;
   }
 
   isSubmitting.value = true;
-  errorMessage.value = '';
-  successMessage.value = '';
 
   try {
+    const submittedTitle = form.value.title;
     const formData = new FormData();
     formData.append('documentType', form.value.documentType);
     formData.append('title', form.value.title);
@@ -1300,7 +1255,6 @@ const handleSubmit = async () => {
       headers: { 'Content-Type': 'multipart/form-data' }
     });
 
-    successMessage.value = `Publication "${form.value.title}" successfully uploaded and published!`;
     form.value.title = '';
     form.value.description = '';
     selectedCoverImage.value = null;
@@ -1310,9 +1264,10 @@ const handleSubmit = async () => {
     selectedTamilFile.value = null;
 
     await fetchPublications();
+    toast.success(`Publication "${submittedTitle}" successfully uploaded and published!`);
   } catch (err) {
     console.error('Upload failed:', err);
-    errorMessage.value = err.response?.data?.message || err.response?.data || err.message || 'Failed to upload publication.';
+    toast.error(err.response?.data?.message || err.response?.data || err.message || 'Failed to upload publication.');
   } finally {
     isSubmitting.value = false;
   }
@@ -1322,8 +1277,10 @@ const toggleActive = async (id) => {
   try {
     await instance.patch(`/api/v1/publications/${id}/toggle-status`);
     await fetchPublications();
+    toast.success('Publication visibility status updated.');
   } catch (err) {
     console.error('Toggle status failed:', err);
+    toast.error('Failed to update publication status.');
   }
 };
 
@@ -1334,6 +1291,7 @@ const openDeleteModal = (pub) => {
 };
 
 const closeDeleteModal = () => {
+  if (isDeleting.value) return;
   showDeleteModal.value = false;
   itemToDelete.value = null;
 };
@@ -1342,13 +1300,15 @@ const executeDelete = async () => {
   if (!itemToDelete.value) return;
   isDeleting.value = true;
   try {
+    const deletedTitle = itemToDelete.value.title;
     await instance.delete(`/api/v1/publications/${itemToDelete.value.id}`);
-    successMessage.value = `Publication "${itemToDelete.value.title}" was permanently removed.`;
-    closeDeleteModal();
+    showDeleteModal.value = false;
+    itemToDelete.value = null;
     await fetchPublications();
+    toast.success(`Publication "${deletedTitle}" was permanently removed.`);
   } catch (err) {
     console.error('Delete failed:', err);
-    errorMessage.value = 'Failed to delete publication. Please try again.';
+    toast.error('Failed to delete publication. Please try again.');
   } finally {
     isDeleting.value = false;
   }
@@ -1381,21 +1341,22 @@ const openEditModal = (pub) => {
   showEditModal.value = true;
 };
 
-const closeEditModal = () => {
+const closeEditModal = (force = false) => {
+  if (isUpdating.value && !force) return;
   showEditModal.value = false;
   editErrorMessage.value = '';
 };
 
 const handleUpdate = async () => {
   if (!editForm.value.title || !editForm.value.year || !editForm.value.releaseDate) {
-    editErrorMessage.value = 'Please fill in all required fields.';
+    toast.warning('Please fill in all required fields.');
     return;
   }
 
   isUpdating.value = true;
-  editErrorMessage.value = '';
 
   try {
+    const updatedTitle = editForm.value.title;
     const formData = new FormData();
     formData.append('documentType', editForm.value.documentType);
     formData.append('title', editForm.value.title);
@@ -1435,12 +1396,12 @@ const handleUpdate = async () => {
       headers: { 'Content-Type': 'multipart/form-data' }
     });
 
-    successMessage.value = `Publication "${editForm.value.title}" successfully updated!`;
-    closeEditModal();
+    closeEditModal(true);
     await fetchPublications();
+    toast.success(`Publication "${updatedTitle}" successfully updated!`);
   } catch (err) {
     console.error('Update failed:', err);
-    editErrorMessage.value = err.response?.data?.message || err.response?.data || err.message || 'Failed to update publication.';
+    toast.error(err.response?.data?.message || err.response?.data || err.message || 'Failed to update publication.');
   } finally {
     isUpdating.value = false;
   }

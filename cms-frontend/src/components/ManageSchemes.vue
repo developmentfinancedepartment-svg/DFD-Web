@@ -377,33 +377,36 @@
     </div>
 
     <!-- MODAL FOR ADD / EDIT SCHEME -->
-    <div
-      v-if="showModal"
-      @click.self="closeModal"
-      class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-[100] px-4 py-6 overflow-y-auto"
-    >
-      <div class="bg-white rounded-3xl w-full max-w-3xl max-h-[88vh] overflow-y-auto shadow-2xl p-7 sm:p-8 animate-in fade-in zoom-in duration-200 custom-scrollbar">
-        <div class="flex items-center justify-between mb-6">
-          <div>
-            <h2 class="text-2xl font-extrabold text-slate-900">
-              {{ isEdit ? (form.schemeType === 'SERVICE' ? 'Edit Institutional Service' : 'Edit Financing Scheme') : 'Add New Scheme / Service' }}
-            </h2>
-            <p class="text-xs text-slate-500 mt-0.5">
-              {{ isEdit ? 'Update details for this public program' : 'Configure and publish a development loan scheme or institutional service' }}
-            </p>
+    <Teleport to="body">
+      <div
+        v-if="showModal"
+        @click.self="closeModal"
+        class="fixed inset-0 z-[1000] flex items-center justify-center p-4 overflow-y-auto bg-slate-900/60 backdrop-blur-sm"
+      >
+        <div class="bg-white rounded-3xl w-full max-w-3xl max-h-[88vh] flex flex-col shadow-2xl border border-slate-100 overflow-hidden animate-in fade-in zoom-in duration-200">
+          <!-- Sticky Header -->
+          <div class="flex items-center justify-between px-6 py-4 sm:px-7 sm:py-5 border-b border-slate-100 bg-white shrink-0">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">
+                {{ isEdit ? (form.schemeType === 'SERVICE' ? 'Edit Institutional Service' : 'Edit Financing Scheme') : 'Add New Scheme / Service' }}
+              </h2>
+              <p class="text-xs text-slate-500 mt-0.5">
+                {{ isEdit ? 'Update details for this public program' : 'Configure and publish a development loan scheme or institutional service' }}
+              </p>
+            </div>
+            <button
+              type="button"
+              @click="closeModal"
+              class="text-slate-400 hover:text-slate-600 p-2 rounded-xl hover:bg-slate-100 transition cursor-pointer"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
           </div>
-          <button
-            type="button"
-            @click="closeModal"
-            class="text-slate-400 hover:text-slate-600 p-2 rounded-xl hover:bg-slate-100 transition"
-          >
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
-        </div>
 
-        <form @submit.prevent="saveScheme" class="space-y-6">
+          <!-- Scrollable Form Body -->
+          <form id="manageSchemeForm" @submit.prevent="saveScheme" class="p-6 sm:p-7 overflow-y-auto flex-1 space-y-6 custom-scrollbar">
           <!-- 1. SCHEME TYPE SELECTOR (SEGMENTED CARDS) -->
           <div>
             <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
@@ -1823,116 +1826,50 @@
             </label>
           </div>
 
-          <!-- ACTIONS -->
-          <div class="flex gap-3 pt-4 border-t border-slate-100">
+          </form>
+
+          <!-- STICKY FOOTER ACTIONS -->
+          <div class="flex gap-3 px-6 py-4 sm:px-7 border-t border-slate-100 bg-slate-50/60 shrink-0">
             <button
               type="button"
               @click="closeModal"
-              class="flex-1 px-4 py-2.5 border border-slate-200 text-slate-600 rounded-2xl font-bold hover:bg-slate-50 transition"
+              class="flex-1 px-4 py-2.5 border border-slate-200 bg-white text-slate-600 rounded-2xl font-bold hover:bg-slate-100 transition cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
-              class="flex-1 px-4 py-2.5 bg-gradient-to-r from-[#008795] to-[#006071] hover:from-[#009fb0] hover:to-[#007c91] text-white rounded-2xl font-bold transition shadow-md shadow-cyan-900/15"
+              form="manageSchemeForm"
+              class="flex-1 px-4 py-2.5 bg-gradient-to-r from-[#008795] to-[#006071] hover:from-[#009fb0] hover:to-[#007c91] text-white rounded-2xl font-bold transition shadow-md shadow-cyan-900/15 cursor-pointer"
             >
               {{ isEdit ? 'Save Changes' : (form.schemeType === 'SERVICE' ? 'Create Institutional Service' : 'Create Loan Scheme') }}
             </button>
           </div>
-        </form>
-      </div>
-    </div>
-
-    <!-- CUSTOM DELETE CONFIRMATION MODAL (DFD DARK TEAL PALETTE) -->
-    <div
-      v-if="showDeleteModal"
-      @click.self="!isDeleting && closeDeleteModal()"
-      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm"
-    >
-      <div
-        class="relative w-full max-w-md rounded-3xl bg-[#002b33] border border-cyan-500/20 p-7 sm:p-8 shadow-[0_20px_60px_rgba(0,0,0,0.6),0_0_30px_rgba(6,182,212,0.15)] overflow-hidden text-center animate-in fade-in zoom-in duration-200"
-      >
-        <!-- Ambient Background Glows -->
-        <div class="pointer-events-none absolute -top-16 -right-16 w-36 h-36 rounded-full bg-cyan-400/10 blur-3xl"></div>
-        <div class="pointer-events-none absolute -bottom-16 -left-16 w-36 h-36 rounded-full bg-red-500/15 blur-3xl"></div>
-
-        <div class="relative z-10 flex flex-col items-center">
-          <!-- Soft Red Trash Badge -->
-          <div
-            class="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-red-500/15 border border-red-500/30 text-red-400 shadow-[0_0_20px_rgba(239,68,68,0.25)]"
-          >
-            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-            </svg>
-          </div>
-
-          <!-- Title & Warning Description -->
-          <h3 class="text-xl font-extrabold tracking-tight text-white">
-            Delete {{ schemeToDelete?.schemeType === 'SERVICE' ? 'Service' : 'Financing Scheme' }}?
-          </h3>
-          <p class="mt-2 text-sm text-cyan-100/70 leading-relaxed">
-            Are you sure you want to permanently delete this {{ schemeToDelete?.schemeType === 'SERVICE' ? 'institutional service' : 'development financing scheme' }}? This action cannot be undone.
-          </p>
-
-          <!-- Selected Scheme Preview Card -->
-          <div
-            v-if="schemeToDelete"
-            class="mt-4 w-full p-3.5 rounded-2xl bg-[#001f24] border border-cyan-500/20 flex items-center gap-3 text-left"
-          >
-            <div
-              class="w-10 h-10 rounded-xl bg-[#008795]/20 text-cyan-300 flex items-center justify-center shrink-0 border border-cyan-400/25 shadow-sm"
-            >
-              <i :class="schemeToDelete.icon || (schemeToDelete.schemeType === 'SERVICE' ? 'fas fa-warehouse' : 'fas fa-hand-holding-usd')"></i>
-            </div>
-            <div class="min-w-0 flex-1">
-              <p class="text-sm font-bold text-white truncate">{{ schemeToDelete.title }}</p>
-              <div class="flex items-center gap-2 mt-0.5">
-                <span class="text-[11px] text-cyan-300 font-semibold">{{ schemeToDelete.category }}</span>
-                <span class="text-cyan-500/40 text-[10px]">•</span>
-                <span class="text-[11px] text-gray-300 font-medium">
-                  {{ schemeToDelete.schemeType === 'SERVICE' ? 'Institutional Service' : schemeToDelete.maxAmount }}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Action Buttons -->
-          <div class="mt-7 flex w-full items-center gap-3">
-            <button
-              type="button"
-              :disabled="isDeleting"
-              @click="closeDeleteModal"
-              class="flex-1 rounded-xl border border-cyan-400/25 bg-white/5 hover:bg-white/10 px-4 py-2.5 text-sm font-bold text-cyan-100 hover:text-white transition-all disabled:opacity-50"
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              :disabled="isDeleting"
-              @click="confirmDeleteScheme"
-              class="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-red-600 to-rose-500 hover:from-red-500 hover:to-rose-600 px-4 py-2.5 text-sm font-bold text-white shadow-[0_8px_20px_rgba(225,29,72,0.35)] hover:shadow-[0_10px_25px_rgba(225,29,72,0.5)] transition-all disabled:opacity-60"
-            >
-              <svg
-                v-if="isDeleting"
-                class="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
-                fill="none"
-                viewBox="0 0 24 24"
-              >
-                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
-              </svg>
-              <span>{{ isDeleting ? 'Deleting...' : 'Yes, Delete' }}</span>
-            </button>
-          </div>
         </div>
       </div>
-    </div>
+    </Teleport>
+
+    <!-- UNIFIED DELETE CONFIRMATION MODAL -->
+    <ConfirmDeleteModal
+      :show="showDeleteModal"
+      :title="`Delete ${schemeToDelete?.schemeType === 'SERVICE' ? 'Service' : 'Financing Scheme'}?`"
+      :message="`Are you sure you want to permanently delete this ${schemeToDelete?.schemeType === 'SERVICE' ? 'institutional service' : 'development financing scheme'}?`"
+      :item-name="schemeToDelete?.title || ''"
+      :item-meta="schemeToDelete ? `${schemeToDelete.category || 'Scheme'} • ${schemeToDelete.schemeType === 'SERVICE' ? 'Institutional Service' : (schemeToDelete.maxAmount || '')}` : ''"
+      :is-deleting="isDeleting"
+      @cancel="closeDeleteModal"
+      @confirm="confirmDeleteScheme"
+    />
   </div>
 </template>
 
 <script setup>
 import { ref, computed, watch, onMounted } from 'vue';
 import axios from '../axiosInstance';
+import { useToastStore } from '../Stores/toastStore';
+import ConfirmDeleteModal from './ConfirmDeleteModal.vue';
+
+const toast = useToastStore();
 
 // Main Reactive State
 const schemes = ref([]);
@@ -2230,7 +2167,7 @@ const onGuidelineFileSelected = (e) => {
   const file = e.target?.files?.[0];
   if (!file) return;
   if (!file.name.toLowerCase().endsWith('.pdf') && file.type !== 'application/pdf') {
-    alert('Please select a valid PDF file for the Operational Guidelines.');
+    toast.warning('Please select a valid PDF file for the Operational Guidelines.');
     if (e.target) e.target.value = '';
     return;
   }
@@ -2429,7 +2366,7 @@ const fetchSchemes = async () => {
     schemes.value = response.data || [];
   } catch (error) {
     console.error('Failed to fetch schemes:', error);
-    alert('Failed to load schemes.');
+    toast.error('Failed to load schemes.');
   } finally {
     loading.value = false;
   }
@@ -2922,7 +2859,9 @@ const saveScheme = async () => {
     payload.status = form.value.status || (form.value.active !== false ? 'ACTIVE' : 'DRAFT');
     payload.active = payload.status !== 'DRAFT';
 
-    if (isEdit.value && editingId.value !== null) {
+    const wasEdit = isEdit.value && editingId.value !== null;
+    const savedTitle = payload.title || 'Scheme';
+    if (wasEdit) {
       await axios.put(`/api/v1/services/${editingId.value}`, payload);
     } else {
       await axios.post('/api/v1/services', payload);
@@ -2930,9 +2869,10 @@ const saveScheme = async () => {
     showModal.value = false;
     selectedGuidelineFile.value = null;
     await fetchSchemes();
+    toast.success(wasEdit ? `"${savedTitle}" updated successfully!` : `"${savedTitle}" created and published!`);
   } catch (error) {
     console.error('Failed to save scheme:', error);
-    alert('Failed to save scheme.');
+    toast.error(error.response?.data?.message || 'Failed to save scheme.');
   }
 };
 
@@ -2947,9 +2887,10 @@ const cycleStatus = async (scheme) => {
     };
     await axios.put(`/api/v1/services/${scheme.id}`, updatedPayload);
     await fetchSchemes();
+    toast.success(`"${scheme.title}" status changed to ${next.replace('_', ' ')}.`);
   } catch (error) {
     console.error('Failed to cycle scheme status:', error);
-    alert('Failed to update scheme status.');
+    toast.error('Failed to update scheme status.');
   }
 };
 
@@ -2973,13 +2914,15 @@ const confirmDeleteScheme = async () => {
   if (!schemeToDelete.value) return;
   isDeleting.value = true;
   try {
+    const deletedTitle = schemeToDelete.value.title;
     await axios.delete(`/api/v1/services/${schemeToDelete.value.id}`);
     schemes.value = schemes.value.filter((s) => s.id !== schemeToDelete.value.id);
     showDeleteModal.value = false;
     schemeToDelete.value = null;
+    toast.success(`"${deletedTitle}" permanently deleted.`);
   } catch (error) {
     console.error('Failed to delete scheme:', error);
-    alert('Failed to delete scheme.');
+    toast.error('Failed to delete scheme.');
   } finally {
     isDeleting.value = false;
   }

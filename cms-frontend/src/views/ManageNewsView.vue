@@ -40,26 +40,40 @@
 
       <!-- 2. QUICK PUBLISH & LIVE TICKER PREVIEW BAR (ROUNDED-3XL CARD) -->
       <div class="bg-white rounded-3xl border border-slate-200/80 p-4 lg:p-5 shadow-sm space-y-4 shrink-0">
-        <!-- Live Ticker Preview Preview Ribbon -->
+        <!-- Live Ticker Preview Ribbon -->
         <div class="flex items-center gap-3 overflow-hidden rounded-2xl bg-[#002025] border border-cyan-500/20 px-4 py-2.5 shadow-inner">
-          <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-xl bg-[#008795] text-white text-xs font-black tracking-wider uppercase shrink-0">
+          <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-xl bg-[#008795] text-white text-xs font-black tracking-wider uppercase shrink-0 z-10">
+            <span class="h-1.5 w-1.5 rounded-full bg-emerald-300 animate-pulse"></span>
             <i class="fas fa-bullhorn text-xs"></i>
             <span>LIVE PREVIEW</span>
           </div>
-          <div class="flex-1 overflow-hidden relative">
-            <div class="ticker-preview-track flex items-center gap-8 whitespace-nowrap text-sm text-cyan-100">
-              <span v-if="activeNews.length === 0" class="text-slate-400 italic text-xs">
-                No active headlines to display on marquee. Publish a headline below.
-              </span>
-              <span
-                v-for="item in activeNews"
-                :key="'preview-' + item.id"
-                class="inline-flex items-center gap-2 font-medium"
-              >
-                <span class="h-1.5 w-1.5 rounded-full bg-cyan-400"></span>
-                <span>{{ item.title }}</span>
-                <span v-if="item.linkUrl" class="text-[11px] text-cyan-400 font-mono underline opacity-80">({{ item.linkUrl }})</span>
-              </span>
+          <div class="flex-1 min-w-0 overflow-hidden relative">
+            <div v-if="activeNews.length === 0" class="text-slate-400 italic text-xs py-0.5 truncate">
+              No active headlines to display on marquee. Publish or activate a headline below.
+            </div>
+            <div v-else class="ticker-preview-marquee">
+              <div class="ticker-preview-group">
+                <span
+                  v-for="item in activeNews"
+                  :key="'preview-a-' + item.id"
+                  class="inline-flex items-center gap-2.5 text-sm text-cyan-100 font-medium whitespace-nowrap"
+                >
+                  <span class="h-1.5 w-1.5 rounded-full bg-cyan-400 shrink-0"></span>
+                  <span>{{ item.title }}</span>
+                  <span v-if="item.linkUrl" class="text-[11px] text-cyan-300/80 font-mono underline">({{ item.linkUrl }})</span>
+                </span>
+              </div>
+              <div class="ticker-preview-group" aria-hidden="true">
+                <span
+                  v-for="item in activeNews"
+                  :key="'preview-b-' + item.id"
+                  class="inline-flex items-center gap-2.5 text-sm text-cyan-100 font-medium whitespace-nowrap"
+                >
+                  <span class="h-1.5 w-1.5 rounded-full bg-cyan-400 shrink-0"></span>
+                  <span>{{ item.title }}</span>
+                  <span v-if="item.linkUrl" class="text-[11px] text-cyan-300/80 font-mono underline">({{ item.linkUrl }})</span>
+                </span>
+              </div>
             </div>
           </div>
         </div>
@@ -274,172 +288,116 @@
     </div>
 
     <!-- ADD / EDIT HEADLINE MODAL -->
-    <div
-      v-if="showModal"
-      @click.self="closeModal"
-      class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-[100] px-4 py-6 overflow-y-auto"
-    >
-      <div class="bg-white rounded-3xl w-full max-w-lg shadow-2xl p-7 sm:p-8 animate-in fade-in zoom-in duration-200">
-        <div class="flex items-center justify-between mb-6">
-          <div>
-            <h2 class="text-2xl font-extrabold text-slate-900">
-              {{ isEdit ? 'Edit News Headline' : 'Publish News Headline' }}
-            </h2>
-            <p class="text-xs text-slate-500 mt-0.5">
-              {{ isEdit ? 'Update details for this ticker announcement' : 'Broadcast a new headline across the public web ticker' }}
-            </p>
-          </div>
-          <button
-            type="button"
-            @click="closeModal"
-            class="text-slate-400 hover:text-slate-600 p-2 rounded-xl hover:bg-slate-100 transition"
-          >
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
-        </div>
-
-        <form @submit.prevent="submitForm" class="space-y-4">
-          <!-- Title / Headline -->
-          <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-              Headline Title <span class="text-rose-500">*</span>
-            </label>
-            <textarea
-              v-model="form.title"
-              rows="3"
-              required
-              placeholder="e.g. Concessionary financing scheme now open for Green Energy MSMEs..."
-              class="w-full px-4 py-3 text-sm bg-slate-50 border border-slate-200 rounded-2xl focus:bg-white focus:ring-2 focus:ring-[#008795] focus:border-[#008795] outline-none transition text-slate-800 resize-none"
-            ></textarea>
-            <p class="text-[11px] text-slate-400 mt-1">Keep it concise and clear for continuous ticker scrolling.</p>
-          </div>
-
-          <!-- Link URL -->
-          <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-              Target Link URL <span class="text-slate-400 font-normal">(Optional)</span>
-            </label>
-            <input
-              v-model="form.linkUrl"
-              type="text"
-              placeholder="e.g. /services/green-energy or https://treasury.gov.lk"
-              class="w-full px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-2xl focus:bg-white focus:ring-2 focus:ring-[#008795] focus:border-[#008795] outline-none transition text-slate-800"
-            />
-            <p class="text-[11px] text-slate-400 mt-1">Users can click the headline to open internal routes or external URLs.</p>
-          </div>
-
-          <!-- Active Toggle -->
-          <div class="flex items-center gap-3 pt-2">
-            <input
-              id="activeCheckbox"
-              v-model="form.active"
-              type="checkbox"
-              class="w-4 h-4 text-[#008795] bg-slate-100 border-slate-300 rounded focus:ring-[#008795]"
-            />
-            <label for="activeCheckbox" class="text-sm font-semibold text-slate-700 select-none cursor-pointer">
-              Active (show immediately on the public ticker)
-            </label>
-          </div>
-
-          <!-- Modal Actions -->
-          <div class="flex items-center justify-end gap-3 pt-6 border-t border-slate-100 mt-6">
+    <Teleport to="body">
+      <div
+        v-if="showModal"
+        @click.self="closeModal"
+        class="fixed inset-0 z-[1000] flex items-center justify-center p-4 overflow-y-auto bg-slate-900/60 backdrop-blur-sm"
+      >
+        <div class="bg-white rounded-3xl w-full max-w-lg max-h-[88vh] flex flex-col shadow-2xl border border-slate-100 overflow-hidden animate-in fade-in zoom-in duration-200">
+          <!-- Sticky Header -->
+          <div class="flex items-center justify-between px-6 py-4 sm:px-7 sm:py-5 border-b border-slate-100 bg-white shrink-0">
+            <div>
+              <h2 class="text-xl font-extrabold text-slate-900">
+                {{ isEdit ? 'Edit News Headline' : 'Publish News Headline' }}
+              </h2>
+              <p class="text-xs text-slate-500 mt-0.5">
+                {{ isEdit ? 'Update details for this ticker announcement' : 'Broadcast a new headline across the public web ticker' }}
+              </p>
+            </div>
             <button
               type="button"
               @click="closeModal"
-              class="px-5 py-2.5 text-sm font-bold text-slate-600 hover:text-slate-800 hover:bg-slate-100 rounded-2xl transition"
+              class="text-slate-400 hover:text-slate-600 p-2 rounded-xl hover:bg-slate-100 transition cursor-pointer"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Scrollable Form Body -->
+          <form id="newsHeadlineForm" @submit.prevent="submitForm" class="p-6 sm:p-7 overflow-y-auto flex-1 space-y-4 custom-scrollbar">
+            <!-- Title / Headline -->
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                Headline Title <span class="text-rose-500">*</span>
+              </label>
+              <textarea
+                v-model="form.title"
+                rows="3"
+                required
+                placeholder="e.g. Concessionary financing scheme now open for Green Energy MSMEs..."
+                class="w-full px-4 py-3 text-sm bg-slate-50 border border-slate-200 rounded-2xl focus:bg-white focus:ring-2 focus:ring-[#008795] focus:border-[#008795] outline-none transition text-slate-800 resize-none"
+              ></textarea>
+              <p class="text-[11px] text-slate-400 mt-1">Keep it concise and clear for continuous ticker scrolling.</p>
+            </div>
+
+            <!-- Link URL -->
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                Target Link URL <span class="text-slate-400 font-normal">(Optional)</span>
+              </label>
+              <input
+                v-model="form.linkUrl"
+                type="text"
+                placeholder="e.g. /services/green-energy or https://treasury.gov.lk"
+                class="w-full px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-2xl focus:bg-white focus:ring-2 focus:ring-[#008795] focus:border-[#008795] outline-none transition text-slate-800"
+              />
+              <p class="text-[11px] text-slate-400 mt-1">Users can click the headline to open internal routes or external URLs.</p>
+            </div>
+
+            <!-- Active Toggle -->
+            <div class="flex items-center gap-3 pt-2">
+              <input
+                id="activeCheckbox"
+                v-model="form.active"
+                type="checkbox"
+                class="w-4 h-4 text-[#008795] bg-slate-100 border-slate-300 rounded focus:ring-[#008795]"
+              />
+              <label for="activeCheckbox" class="text-sm font-semibold text-slate-700 select-none cursor-pointer">
+                Active (show immediately on the public ticker)
+              </label>
+            </div>
+          </form>
+
+          <!-- Sticky Footer -->
+          <div class="flex items-center justify-end gap-3 px-6 py-4 sm:px-7 border-t border-slate-100 bg-slate-50/60 shrink-0">
+            <button
+              type="button"
+              @click="closeModal"
+              class="px-5 py-2.5 text-sm font-bold text-slate-600 hover:text-slate-800 hover:bg-slate-200/60 rounded-2xl transition cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
+              form="newsHeadlineForm"
               :disabled="submitting"
-              class="inline-flex items-center gap-2 px-6 py-2.5 rounded-2xl bg-gradient-to-r from-[#008795] to-[#006071] hover:from-[#009fb0] hover:to-[#007c91] text-white text-sm font-bold shadow-lg shadow-cyan-900/15 transition disabled:opacity-50"
+              class="inline-flex items-center gap-2 px-6 py-2.5 rounded-2xl bg-gradient-to-r from-[#008795] to-[#006071] hover:from-[#009fb0] hover:to-[#007c91] text-white text-sm font-bold shadow-lg shadow-cyan-900/15 transition disabled:opacity-50 cursor-pointer"
             >
               <svg v-if="submitting" class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
               </svg>
-              <span>{{ isEdit ? 'Update Headline' : 'Publish Headline' }}</span>
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
-
-    <!-- CUSTOM DELETE CONFIRMATION MODAL (DFD DARK TEAL PALETTE) -->
-    <div
-      v-if="showDeleteModal"
-      @click.self="!isDeleting && closeDeleteModal()"
-      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm"
-    >
-      <div
-        class="relative w-full max-w-md rounded-3xl bg-[#002b33] border border-cyan-500/20 p-7 sm:p-8 shadow-[0_20px_60px_rgba(0,0,0,0.6),0_0_30px_rgba(6,182,212,0.15)] overflow-hidden text-center animate-in fade-in zoom-in duration-200"
-      >
-        <div class="pointer-events-none absolute -top-16 -right-16 w-36 h-36 rounded-full bg-cyan-400/10 blur-3xl"></div>
-        <div class="pointer-events-none absolute -bottom-16 -left-16 w-36 h-36 rounded-full bg-red-500/15 blur-3xl"></div>
-
-        <div class="relative z-10 flex flex-col items-center">
-          <div
-            class="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-red-500/15 border border-red-500/30 text-red-400 shadow-[0_0_20px_rgba(239,68,68,0.25)]"
-          >
-            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-            </svg>
-          </div>
-
-          <h3 class="text-xl font-black tracking-tight text-white mb-2">
-            Delete News Headline?
-          </h3>
-
-          <p class="text-xs leading-relaxed text-cyan-100/70 mb-4 max-w-sm">
-            Are you sure you want to delete this headline from the portal marquee?
-          </p>
-
-          <div
-            v-if="itemToDelete"
-            class="w-full mb-6 rounded-2xl bg-[#001c22]/80 border border-cyan-500/15 p-3.5 text-left text-xs"
-          >
-            <div class="font-extrabold text-white truncate mb-1">
-              {{ itemToDelete.title }}
-            </div>
-            <div class="flex items-center gap-2 text-[11px] text-cyan-300/60 font-mono">
-              <span>ID: #{{ itemToDelete.id }}</span>
-              <span v-if="itemToDelete.linkUrl">• {{ itemToDelete.linkUrl }}</span>
-            </div>
-          </div>
-
-          <div class="flex w-full items-center gap-3">
-            <button
-              type="button"
-              :disabled="isDeleting"
-              @click="closeDeleteModal"
-              class="flex-1 py-3 px-4 rounded-2xl bg-white/5 hover:bg-white/10 text-white text-xs font-extrabold tracking-wide border border-white/10 transition disabled:opacity-50"
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              :disabled="isDeleting"
-              @click="confirmDelete"
-              class="flex-1 py-3 px-4 rounded-2xl bg-gradient-to-r from-red-500 to-rose-600 hover:from-red-600 hover:to-rose-700 text-white text-xs font-extrabold tracking-wide shadow-[0_0_20px_rgba(239,68,68,0.35)] transition flex items-center justify-center gap-1.5 disabled:opacity-50"
-            >
-              <svg
-                v-if="isDeleting"
-                class="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
-                fill="none"
-                viewBox="0 0 24 24"
-              >
-                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
-              </svg>
-              <span>{{ isDeleting ? 'Deleting...' : 'Yes, Delete' }}</span>
+              <span>{{ isEdit ? 'Save Changes' : 'Publish Headline' }}</span>
             </button>
           </div>
         </div>
       </div>
-    </div>
+    </Teleport>
+
+    <!-- UNIFIED DELETE CONFIRMATION MODAL -->
+    <ConfirmDeleteModal
+      :show="showDeleteModal"
+      title="Delete News Headline?"
+      message="Are you sure you want to delete this headline from the portal marquee?"
+      :item-name="itemToDelete?.title || ''"
+      :item-meta="itemToDelete ? `ID: #${itemToDelete.id}${itemToDelete.linkUrl ? ' • ' + itemToDelete.linkUrl : ''}` : ''"
+      :is-deleting="isDeleting"
+      @cancel="closeDeleteModal"
+      @confirm="confirmDelete"
+    />
 
   </div>
 </template>
@@ -447,6 +405,10 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue';
 import axios from '../axiosInstance';
+import { useToastStore } from '../Stores/toastStore';
+import ConfirmDeleteModal from '../components/ConfirmDeleteModal.vue';
+
+const toast = useToastStore();
 
 // State
 const newsItems = ref([]);
@@ -536,20 +498,25 @@ const closeModal = () => {
 };
 
 const submitForm = async () => {
-  if (!form.value.title.trim()) return;
+  if (!form.value.title.trim()) {
+    toast.warning('Please enter a headline title.');
+    return;
+  }
 
   submitting.value = true;
   try {
-    if (isEdit.value && editingId.value) {
+    const wasEdit = isEdit.value && editingId.value;
+    if (wasEdit) {
       await axios.put(`/api/news/${editingId.value}`, form.value);
     } else {
       await axios.post('/api/news', form.value);
     }
     showModal.value = false;
     await fetchNews();
+    toast.success(wasEdit ? 'News headline updated successfully!' : 'News headline published to live ticker!');
   } catch (error) {
     console.error('Failed to save news headline:', error);
-    alert('Failed to save news headline.');
+    toast.error(error.response?.data?.message || 'Failed to save news headline.');
   } finally {
     submitting.value = false;
   }
@@ -557,15 +524,17 @@ const submitForm = async () => {
 
 const toggleActiveStatus = async (item) => {
   try {
+    const nextActive = !item.active;
     const updatedPayload = {
       ...item,
-      active: !item.active
+      active: nextActive
     };
     await axios.put(`/api/news/${item.id}`, updatedPayload);
     await fetchNews();
+    toast.success(nextActive ? 'Headline activated on live ticker.' : 'Headline deactivated from live ticker.');
   } catch (error) {
     console.error('Failed to toggle news status:', error);
-    alert('Failed to update status.');
+    toast.error('Failed to update headline status.');
   }
 };
 
@@ -585,13 +554,15 @@ const confirmDelete = async () => {
 
   isDeleting.value = true;
   try {
+    const deletedTitle = itemToDelete.value.title;
     await axios.delete(`/api/news/${itemToDelete.value.id}`);
     newsItems.value = newsItems.value.filter((n) => n.id !== itemToDelete.value.id);
     showDeleteModal.value = false;
     itemToDelete.value = null;
+    toast.success(`Headline "${deletedTitle}" deleted.`);
   } catch (error) {
     console.error('Failed to delete news headline:', error);
-    alert('Failed to delete headline.');
+    toast.error('Failed to delete news headline.');
   } finally {
     isDeleting.value = false;
   }
@@ -647,22 +618,32 @@ thead.sticky th {
   background-color: #f1f5f9;
 }
 
-/* Ticker Preview Marquee Animation */
-@keyframes preview-marquee {
+/* Seamless Dual-Track Ticker Preview Marquee Animation */
+@keyframes preview-marquee-loop {
   0% {
-    transform: translateX(100%);
+    transform: translateX(0);
   }
   100% {
-    transform: translateX(-100%);
+    transform: translateX(-50%);
   }
 }
 
-.ticker-preview-track {
-  animation: preview-marquee 30s linear infinite;
-  display: inline-flex;
+.ticker-preview-marquee {
+  display: flex;
+  width: max-content;
+  animation: preview-marquee-loop 26s linear infinite;
+  will-change: transform;
 }
 
-.ticker-preview-track:hover {
+.ticker-preview-group {
+  display: flex;
+  align-items: center;
+  gap: 2.5rem;
+  padding-right: 2.5rem;
+  flex-shrink: 0;
+}
+
+.ticker-preview-marquee:hover {
   animation-play-state: paused;
 }
 </style>
