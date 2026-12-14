@@ -5,10 +5,10 @@
         <!-- Centered Header -->
         <div class="text-center mb-6">
           <h2 class="inquiry-heading text-2xl font-bold text-slate-900 tracking-tight">
-            Submit an Official Inquiry
+            {{ $t('contact.inquiryTitle') }}
           </h2>
           <p class="inquiry-subtitle text-sm text-slate-500 max-w-md mx-auto text-center mt-1.5 mb-0 leading-relaxed">
-            Have questions regarding credit schemes or policy frameworks? Reach out directly to our dedicated desk.
+            {{ $t('contact.inquirySubtitle') }}
           </p>
         </div>
 
@@ -17,26 +17,26 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label for="inqFirstName" class="inquiry-label block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
-                First Name
+                {{ $t('contact.firstName') }}
               </label>
               <input
                 type="text"
                 id="inqFirstName"
                 name="firstName"
-                placeholder="e.g. Priyantha"
+                :placeholder="$t('contact.firstName')"
                 required
                 class="inquiry-input border border-slate-200 bg-white rounded-xl py-3 px-4 text-sm text-slate-800 placeholder-slate-400 focus:border-teal-600 focus:ring-4 focus:ring-teal-500/10 transition-all outline-none w-full"
               />
             </div>
             <div>
               <label for="inqLastName" class="inquiry-label block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
-                Last Name
+                {{ $t('contact.lastName') }}
               </label>
               <input
                 type="text"
                 id="inqLastName"
                 name="lastName"
-                placeholder="e.g. Kumara"
+                :placeholder="$t('contact.lastName')"
                 required
                 class="inquiry-input border border-slate-200 bg-white rounded-xl py-3 px-4 text-sm text-slate-800 placeholder-slate-400 focus:border-teal-600 focus:ring-4 focus:ring-teal-500/10 transition-all outline-none w-full"
               />
@@ -47,7 +47,7 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label for="inqPhone" class="inquiry-label block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
-                Contact Number
+                {{ $t('contact.contactNumber') }}
               </label>
               <input
                 type="tel"
@@ -60,7 +60,7 @@
             </div>
             <div>
               <label for="inqEmail" class="inquiry-label block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
-                Email Address
+                {{ $t('contact.email') }}
               </label>
               <input
                 type="email"
@@ -76,13 +76,13 @@
           <!-- Message -->
           <div>
             <label for="inqMessage" class="inquiry-label block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
-              Message
+              {{ $t('contact.message') }}
             </label>
             <textarea
               id="inqMessage"
               name="message"
               rows="5"
-              placeholder="How can we help you? Describe your inquiry in detail..."
+              :placeholder="$t('contact.messagePlaceholder')"
               required
               class="inquiry-input border border-slate-200 bg-white rounded-xl py-3 px-4 text-sm text-slate-800 placeholder-slate-400 focus:border-teal-600 focus:ring-4 focus:ring-teal-500/10 transition-all outline-none w-full resize-y min-h-[140px]"
             ></textarea>
@@ -95,7 +95,7 @@
               class="inquiry-submit-btn bg-gradient-to-r from-teal-600 to-teal-700 hover:from-teal-700 hover:to-teal-800 text-white font-semibold py-3.5 px-6 rounded-xl shadow-lg shadow-teal-700/20 hover:shadow-xl hover:shadow-teal-700/30 transition-all duration-200 flex items-center justify-center gap-2 w-full text-sm uppercase tracking-wider active:scale-[0.99] cursor-pointer"
             >
               <i class="fas fa-paper-plane text-sm"></i>
-              <span>Submit Inquiry</span>
+              <span>{{ $t('contact.submitBtn') }}</span>
             </button>
           </div>
         </form>

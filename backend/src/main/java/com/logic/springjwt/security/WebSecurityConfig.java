@@ -159,6 +159,9 @@ public class WebSecurityConfig {
                             "/api/public/**",
                             "/api/public/home-stats",
                             "/api/home-stats",
+                            "/api/settings",
+                            "/api/settings/**",
+                            "/api/v1/settings/**",
                             "/api/calendar/**",
                             "/api/schemes/public",
                             "/api/schemes/public/**",
@@ -166,9 +169,16 @@ public class WebSecurityConfig {
                             "/api/v1/services/public/**",
                             "/api/news/public",
                             "/api/news/public/**",
+                            "/api/publications",
+                            "/api/publications/**",
                             "/api/v1/publications/**",
+                            "/api/gallery",
+                            "/api/gallery/**",
                             "/api/v1/gallery/**",
                             "/api/v1/field-visits/**",
+                            "/api/team",
+                            "/api/team/**",
+                            "/api/v1/team/**",
                             "/api/v1/team-members/**"
                     ).permitAll()
 
@@ -181,32 +191,36 @@ public class WebSecurityConfig {
                             "/api/v1/admin/audit-logs/**"
                     ).hasRole("SUPER_ADMIN")
 
-                    // 8. Homepage Key Metrics & general Admin controller endpoints
+                    // 7b. Auto-translation helper for all authenticated CMS users
+                    .requestMatchers(HttpMethod.POST, "/api/admin/translate", "/api/v1/admin/translate")
+                            .hasAnyRole("SUPER_ADMIN", "CONTENT_ADMIN", "CONTENT_EDITOR", "MEDIA_OFFICER")
+
+                    // 8. Homepage Key Metrics, Site Settings & general Admin controller endpoints
                     .requestMatchers("/api/admin/**", "/api/v1/admin/**").hasAnyRole("SUPER_ADMIN", "CONTENT_ADMIN")
 
                     // 9. Granular DELETE protection: strictly SUPER_ADMIN and CONTENT_ADMIN (never CONTENT_EDITOR or MEDIA_OFFICER)
-                    .requestMatchers(HttpMethod.DELETE, "/api/v1/**", "/api/schemes/**", "/api/news/**")
+                    .requestMatchers(HttpMethod.DELETE, "/api/v1/**", "/api/schemes/**", "/api/news/**", "/api/publications/**", "/api/gallery/**", "/api/team/**")
                             .hasAnyRole("SUPER_ADMIN", "CONTENT_ADMIN")
 
                     // 10. Our Team write endpoints: strictly SUPER_ADMIN and CONTENT_ADMIN
-                    .requestMatchers(HttpMethod.POST, "/api/v1/team-members/**").hasAnyRole("SUPER_ADMIN", "CONTENT_ADMIN")
-                    .requestMatchers(HttpMethod.PUT, "/api/v1/team-members/**").hasAnyRole("SUPER_ADMIN", "CONTENT_ADMIN")
-                    .requestMatchers(HttpMethod.PATCH, "/api/v1/team-members/**").hasAnyRole("SUPER_ADMIN", "CONTENT_ADMIN")
+                    .requestMatchers(HttpMethod.POST, "/api/v1/team-members/**", "/api/team/**", "/api/v1/team/**").hasAnyRole("SUPER_ADMIN", "CONTENT_ADMIN")
+                    .requestMatchers(HttpMethod.PUT, "/api/v1/team-members/**", "/api/team/**", "/api/v1/team/**").hasAnyRole("SUPER_ADMIN", "CONTENT_ADMIN")
+                    .requestMatchers(HttpMethod.PATCH, "/api/v1/team-members/**", "/api/team/**", "/api/v1/team/**").hasAnyRole("SUPER_ADMIN", "CONTENT_ADMIN")
 
                     // 11. Publications, Schemes & Field Visits write endpoints: SUPER_ADMIN, CONTENT_ADMIN, CONTENT_EDITOR
-                    .requestMatchers(HttpMethod.POST, "/api/v1/publications/**", "/api/v1/services/**", "/api/schemes/**", "/api/v1/field-visits/**")
+                    .requestMatchers(HttpMethod.POST, "/api/v1/publications/**", "/api/publications/**", "/api/v1/services/**", "/api/schemes/**", "/api/v1/field-visits/**")
                             .hasAnyRole("SUPER_ADMIN", "CONTENT_ADMIN", "CONTENT_EDITOR")
-                    .requestMatchers(HttpMethod.PUT, "/api/v1/publications/**", "/api/v1/services/**", "/api/schemes/**", "/api/v1/field-visits/**")
+                    .requestMatchers(HttpMethod.PUT, "/api/v1/publications/**", "/api/publications/**", "/api/v1/services/**", "/api/schemes/**", "/api/v1/field-visits/**")
                             .hasAnyRole("SUPER_ADMIN", "CONTENT_ADMIN", "CONTENT_EDITOR")
-                    .requestMatchers(HttpMethod.PATCH, "/api/v1/publications/**", "/api/v1/services/**", "/api/schemes/**", "/api/v1/field-visits/**")
+                    .requestMatchers(HttpMethod.PATCH, "/api/v1/publications/**", "/api/publications/**", "/api/v1/services/**", "/api/schemes/**", "/api/v1/field-visits/**")
                             .hasAnyRole("SUPER_ADMIN", "CONTENT_ADMIN", "CONTENT_EDITOR")
 
                     // 12. Gallery & News write endpoints: all 4 CMS roles
-                    .requestMatchers(HttpMethod.POST, "/api/v1/gallery/**", "/api/news/**")
+                    .requestMatchers(HttpMethod.POST, "/api/v1/gallery/**", "/api/gallery/**", "/api/news/**")
                             .hasAnyRole("SUPER_ADMIN", "CONTENT_ADMIN", "CONTENT_EDITOR", "MEDIA_OFFICER")
-                    .requestMatchers(HttpMethod.PUT, "/api/v1/gallery/**", "/api/news/**")
+                    .requestMatchers(HttpMethod.PUT, "/api/v1/gallery/**", "/api/gallery/**", "/api/news/**")
                             .hasAnyRole("SUPER_ADMIN", "CONTENT_ADMIN", "CONTENT_EDITOR", "MEDIA_OFFICER")
-                    .requestMatchers(HttpMethod.PATCH, "/api/v1/gallery/**", "/api/news/**")
+                    .requestMatchers(HttpMethod.PATCH, "/api/v1/gallery/**", "/api/gallery/**", "/api/news/**")
                             .hasAnyRole("SUPER_ADMIN", "CONTENT_ADMIN", "CONTENT_EDITOR", "MEDIA_OFFICER")
 
                     // 13. Any remaining /api/v1/** write endpoints fallback

@@ -13,7 +13,7 @@
         <div class="content-card animate-fade-up">
           <div class="image-col">
             <div class="img-wrapper">
-              <img src="../../assets/service.png" alt="Network and Security" />
+              <img src="../../assets/national-emblem.svg" alt="Network and Security" />
             </div>
           </div>
 

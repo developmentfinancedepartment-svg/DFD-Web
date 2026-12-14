@@ -4,7 +4,7 @@
     <!-- Modern Header Section -->
     <section class="header-section">
       <div class="header-container">
-        <h2 class="section-title">Your <span class="highlight">Officers</span></h2>
+        <h2 class="section-title">{{ $t('rti.yourOfficers') }} <span class="highlight">{{ $t('rti.officersHighlight') }}</span></h2>
         <div class="title-underline"></div>
         <!-- <p class="section-subtitle">Right to Information Authority Officials</p> -->
       </div>
@@ -83,7 +83,7 @@
     <section class="documents-section">
       <div class="container-fluid">
         <div class="documents-container">
-          <h2 class="section-title-secondary">Example Information <span class="highlight">Act</span></h2>
+          <h2 class="section-title-secondary">{{ $t('rti.actHeading') }} <span class="highlight">{{ $t('rti.actHighlight') }}</span></h2>
           <div class="title-underline-secondary"></div>
 
           <!-- RTI Documents Grid -->
@@ -102,7 +102,7 @@
                 </div>
                 <a href="" download target="_blank" class="download-btn">
                   <i class="fas fa-download"></i>
-                  Download
+                  {{ $t('rti.download') }}
                 </a>
               </div>
             </div>
@@ -121,7 +121,7 @@
                 </div>
                 <a href="" download target="_blank" class="download-btn">
                   <i class="fas fa-download"></i>
-                  Download
+                  {{ $t('rti.download') }}
                 </a>
               </div>
             </div>

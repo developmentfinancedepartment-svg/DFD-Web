@@ -5,7 +5,7 @@
         
         <!-- Standard Header -->
         <div class="section-header animate-fade-down">
-          <h1 class="section-title">Website <span class="highlight">Sitemap</span></h1>
+          <h1 class="section-title">{{ $t('sitemap.title') }} <span class="highlight">{{ $t('sitemap.titleHighlight') }}</span></h1>
           <div class="title-underline"></div>
         </div>
 
@@ -16,12 +16,12 @@
             <!-- Category 1: About DFD -->
             <div class="col-lg-4 col-md-6">
               <div class="sitemap-block">
-                <h4 class="block-header"><i class="fas fa-university me-2"></i> About DFD</h4>
+                <h4 class="block-header"><i class="fas fa-university me-2"></i> {{ $t('sitemap.aboutDfd') }}</h4>
                 <ul class="sitemap-ul">
-                  <li><router-link to="/">Home Page</router-link></li>
-                  <li><router-link to="/about">About the Department</router-link></li>
-                  <li><router-link to="/our-team">Our Team &amp; Divisions</router-link></li>
-                  <li><router-link to="/our-team#rti">Right to Information (RTI)</router-link></li>
+                  <li><router-link to="/">{{ $t('sitemap.homePage') }}</router-link></li>
+                  <li><router-link to="/about">{{ $t('sitemap.aboutDept') }}</router-link></li>
+                  <li><router-link to="/our-team">{{ $t('sitemap.ourTeamDivisions') }}</router-link></li>
+                  <li><router-link to="/our-team#rti">{{ $t('sitemap.rti') }}</router-link></li>
                 </ul>
               </div>
             </div>
@@ -29,17 +29,17 @@
             <!-- Category 2: Schemes & Services -->
             <div class="col-lg-4 col-md-6">
               <div class="sitemap-block">
-                <h4 class="block-header"><i class="fas fa-hand-holding-usd me-2"></i> Schemes &amp; Services</h4>
+                <h4 class="block-header"><i class="fas fa-hand-holding-usd me-2"></i> {{ $t('sitemap.schemesServices') }}</h4>
                 <ul class="sitemap-ul">
                   <li>
-                    <router-link to="/Services">All Development Schemes</router-link>
+                    <router-link to="/Services">{{ $t('sitemap.allDevSchemes') }}</router-link>
                     <ul class="nested-ul">
-                      <li><router-link to="/Services">Concessionary Loan Schemes</router-link></li>
-                      <li><router-link to="/Services">Interest Subsidy Programs</router-link></li>
-                      <li><router-link to="/Services">Institutional Services &amp; Facilities</router-link></li>
+                      <li><router-link to="/Services">{{ $t('sitemap.concessionaryLoans') }}</router-link></li>
+                      <li><router-link to="/Services">{{ $t('sitemap.interestSubsidies') }}</router-link></li>
+                      <li><router-link to="/Services">{{ $t('sitemap.institutionalServices') }}</router-link></li>
                     </ul>
                   </li>
-                  <li><router-link to="/Services">Upcoming Schemes</router-link></li>
+                  <li><router-link to="/Services">{{ $t('sitemap.upcomingSchemes') }}</router-link></li>
                 </ul>
               </div>
             </div>
@@ -47,18 +47,18 @@
             <!-- Category 3: Publications & Support -->
             <div class="col-lg-4 col-md-6">
               <div class="sitemap-block">
-                <h4 class="block-header"><i class="fas fa-file-alt me-2"></i> Publications &amp; Support</h4>
+                <h4 class="block-header"><i class="fas fa-file-alt me-2"></i> {{ $t('sitemap.publicationsSupport') }}</h4>
                 <ul class="sitemap-ul">
-                  <li><router-link to="/publications">Publications &amp; Circulars</router-link></li>
-                  <li><router-link to="/gallery">Gallery &amp; Events</router-link></li>
+                  <li><router-link to="/publications">{{ $t('sitemap.publicationsCirculars') }}</router-link></li>
+                  <li><router-link to="/gallery">{{ $t('sitemap.galleryEvents') }}</router-link></li>
                   <li>
-                    <router-link to="/contact">Contact Directory</router-link>
+                    <router-link to="/contact">{{ $t('sitemap.contactDirectory') }}</router-link>
                     <ul class="nested-ul">
-                      <li><router-link to="/contact#inquiries">Submit Inquiries</router-link></li>
-                      <li><router-link to="/contact#hotline">Hotline &amp; Office Location</router-link></li>
+                      <li><router-link to="/contact#inquiries">{{ $t('sitemap.submitInquiries') }}</router-link></li>
+                      <li><router-link to="/contact#hotline">{{ $t('sitemap.hotlineLocation') }}</router-link></li>
                     </ul>
                   </li>
-                  <li><router-link to="/disclaimer">Website Disclaimer</router-link></li>
+                  <li><router-link to="/disclaimer">{{ $t('sitemap.websiteDisclaimer') }}</router-link></li>
                 </ul>
               </div>
             </div>

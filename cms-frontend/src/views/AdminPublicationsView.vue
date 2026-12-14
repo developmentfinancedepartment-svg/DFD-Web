@@ -7,13 +7,13 @@
         <div>
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-50 border border-cyan-200/80 text-cyan-800 text-xs font-bold uppercase tracking-wider mb-2">
             <span class="h-1.5 w-1.5 rounded-full bg-[#008795]"></span>
-            Publications &amp; Reports Administration
+            {{ t('publications.badge') }}
           </div>
           <h1 class="text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight">
-            Manage Publications &amp; Reports
+            {{ t('publications.title') }}
           </h1>
           <p class="text-slate-500 mt-1 text-sm">
-            Publish institutional action plans, annual performance reports, and policy frameworks with multi-language attachments.
+            {{ t('publications.subtitle') }}
           </p>
         </div>
 
@@ -71,8 +71,8 @@
               <i class="fas fa-cloud-upload-alt text-lg"></i>
             </div>
             <div>
-              <h2 class="text-lg font-bold text-slate-800">Upload Publication</h2>
-              <p class="text-xs text-slate-400">Add institutional document with multi-language attachments</p>
+              <h2 class="text-lg font-bold text-slate-800">{{ t('publications.uploadTitle') }}</h2>
+              <p class="text-xs text-slate-400">{{ t('publications.uploadSubtitle') }}</p>
             </div>
           </div>
 
@@ -119,21 +119,55 @@
               </div>
             </div>
 
-            <!-- 2. Title with Leading Icon -->
+            <!-- Trilingual Content Tabs (Create Form) -->
+            <TrilingualTabs
+              v-model="createLang"
+              :translating="isTranslatingCreate"
+              :has-sinhala="Boolean(form.titleSi?.trim() || form.descriptionSi?.trim())"
+              :has-tamil="Boolean(form.titleTa?.trim() || form.descriptionTa?.trim())"
+              :auto-fill-disabled="!form.title?.trim() && !form.description?.trim()"
+              compact
+              @auto-fill="autoFillCreateTranslations"
+            />
+
+            <!-- 2. Title with Leading Icon (Trilingual) -->
             <div>
               <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                Publication Title <span class="text-rose-500">*</span>
+                <template v-if="createLang === 'en'">
+                  Publication Title <span class="text-rose-500">*</span>
+                </template>
+                <template v-else-if="createLang === 'si'">
+                  Publication Title (සිංහල)
+                </template>
+                <template v-else>
+                  Publication Title (தமிழ்)
+                </template>
               </label>
               <div class="relative">
                 <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                   <i class="fas fa-heading text-xs"></i>
                 </div>
                 <input
+                  v-if="createLang === 'en'"
                   v-model="form.title"
                   type="text"
                   required
                   :placeholder="form.documentType === 'ANNUAL_REPORT' ? 'e.g. Annual Performance Report 2025' : 'e.g. Department Action Plan 2026'"
                   class="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl hover:border-[#008795] hover:bg-teal-50/20 focus:bg-white focus:ring-2 focus:ring-[#008795] focus:border-[#008795] outline-none transition-all duration-200 text-slate-800"
+                />
+                <input
+                  v-else-if="createLang === 'si'"
+                  v-model="form.titleSi"
+                  type="text"
+                  placeholder="උදා: දෙපාර්තමේන්තු ක්‍රියාකාරී සැලැස්ම 2026"
+                  class="w-full pl-10 pr-4 py-2.5 text-sm bg-emerald-50/30 border border-emerald-200 rounded-xl hover:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all duration-200 text-slate-800"
+                />
+                <input
+                  v-else
+                  v-model="form.titleTa"
+                  type="text"
+                  placeholder="உ.ம்: திணைக்கள செயல் திட்டம் 2026"
+                  class="w-full pl-10 pr-4 py-2.5 text-sm bg-purple-50/30 border border-purple-200 rounded-xl hover:border-purple-500 focus:bg-white focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none transition-all duration-200 text-slate-800"
                 />
               </div>
             </div>
@@ -175,16 +209,39 @@
               </div>
             </div>
 
-            <!-- 4. Description -->
+            <!-- 4. Description (Trilingual) -->
             <div>
               <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                Description <span class="text-slate-400 font-normal">(Optional)</span>
+                <template v-if="createLang === 'en'">
+                  Description <span class="text-slate-400 font-normal">({{ t('common.optional') }})</span>
+                </template>
+                <template v-else-if="createLang === 'si'">
+                  Description (සිංහල)
+                </template>
+                <template v-else>
+                  Description (தமிழ்)
+                </template>
               </label>
               <textarea
+                v-if="createLang === 'en'"
                 v-model="form.description"
                 rows="3"
                 placeholder="Institutional overview, departmental goals, and key performance indicators..."
                 class="w-full px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl hover:border-[#008795] hover:bg-teal-50/20 focus:bg-white focus:ring-2 focus:ring-[#008795] focus:border-[#008795] outline-none transition-all duration-200 text-slate-800 leading-relaxed"
+              ></textarea>
+              <textarea
+                v-else-if="createLang === 'si'"
+                v-model="form.descriptionSi"
+                rows="3"
+                placeholder="ආයතනික සාරාංශය, දෙපාර්තමේන්තු ඉලක්ක සහ ප්‍රධාන කාර්යසාධන දර්ශක..."
+                class="w-full px-4 py-2.5 text-sm bg-emerald-50/30 border border-emerald-200 rounded-xl hover:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all duration-200 text-slate-800 leading-relaxed"
+              ></textarea>
+              <textarea
+                v-else
+                v-model="form.descriptionTa"
+                rows="3"
+                placeholder="நிறுவன கண்ணோட்டம், திணைக்கள இலக்குகள் மற்றும் முக்கிய செயல்திறன் குறிகாட்டிகள்..."
+                class="w-full px-4 py-2.5 text-sm bg-purple-50/30 border border-purple-200 rounded-xl hover:border-purple-500 focus:bg-white focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none transition-all duration-200 text-slate-800 leading-relaxed"
               ></textarea>
             </div>
 
@@ -380,7 +437,7 @@
             >
               <i v-if="isSubmitting" class="fas fa-circle-notch fa-spin text-sm"></i>
               <i v-else class="fas fa-cloud-upload-alt text-sm"></i>
-              <span>{{ isSubmitting ? 'Publishing to Database...' : 'Publish Publication' }}</span>
+              <span>{{ isSubmitting ? t('publications.publishingBtn') : t('publications.publishBtn') }}</span>
             </button>
           </form>
         </div>
@@ -543,8 +600,10 @@
                       </span>
                     </div>
 
-                    <h3 class="text-sm font-bold text-slate-800 group-hover:text-[#008795] transition-colors truncate" :title="pub.title">
-                      {{ pub.title }}
+                    <h3 class="text-sm font-bold text-slate-800 group-hover:text-[#008795] transition-colors truncate flex items-center gap-1.5" :title="pub.title">
+                      <span class="truncate">{{ pub.title }}</span>
+                      <span v-if="pub.titleSi" class="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0" :title="pub.titleSi">සිං</span>
+                      <span v-if="pub.titleTa" class="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-purple-50 text-purple-700 border border-purple-200 shrink-0" :title="pub.titleTa">தமி</span>
                     </h3>
 
                     <!-- Multi-Language Availability Pills -->
@@ -663,8 +722,8 @@
                 <i class="fas fa-edit text-base"></i>
               </div>
               <div>
-                <h3 class="text-lg font-bold text-slate-800">Edit Publication</h3>
-                <p class="text-xs text-slate-400">Update metadata and manage language attachments</p>
+                <h3 class="text-lg font-bold text-slate-800">{{ t('publications.editTitle') }}</h3>
+                <p class="text-xs text-slate-400">{{ t('publications.editSubtitle') }}</p>
               </div>
             </div>
             <button
@@ -722,14 +781,50 @@
             </div>
           </div>
 
-          <!-- Title -->
+          <!-- Trilingual Content Tabs (Edit Modal) -->
+          <TrilingualTabs
+            v-model="editLang"
+            :translating="isTranslatingEdit"
+            :has-sinhala="Boolean(editForm.titleSi?.trim() || editForm.descriptionSi?.trim())"
+            :has-tamil="Boolean(editForm.titleTa?.trim() || editForm.descriptionTa?.trim())"
+            :auto-fill-disabled="!editForm.title?.trim() && !editForm.description?.trim()"
+            compact
+            @auto-fill="autoFillEditTranslations"
+          />
+
+          <!-- Title (Trilingual) -->
           <div>
-            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Publication Title <span class="text-rose-500">*</span></label>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+              <template v-if="editLang === 'en'">
+                Publication Title <span class="text-rose-500">*</span>
+              </template>
+              <template v-else-if="editLang === 'si'">
+                Publication Title (සිංහල)
+              </template>
+              <template v-else>
+                Publication Title (தமிழ்)
+              </template>
+            </label>
             <input
+              v-if="editLang === 'en'"
               v-model="editForm.title"
               type="text"
               required
               class="w-full px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#008795] focus:border-[#008795] outline-none transition text-slate-800"
+            />
+            <input
+              v-else-if="editLang === 'si'"
+              v-model="editForm.titleSi"
+              type="text"
+              placeholder="සිංහල ප්‍රකාශන මාතෘකාව..."
+              class="w-full px-4 py-2.5 text-sm bg-emerald-50/30 border border-emerald-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition text-slate-800"
+            />
+            <input
+              v-else
+              v-model="editForm.titleTa"
+              type="text"
+              placeholder="தமிழ் வெளியீட்டுத் தலைப்பு..."
+              class="w-full px-4 py-2.5 text-sm bg-purple-50/30 border border-purple-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none transition text-slate-800"
             />
           </div>
 
@@ -755,13 +850,32 @@
             </div>
           </div>
 
-          <!-- Description -->
+          <!-- Description (Trilingual) -->
           <div>
-            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Description</label>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+              <template v-if="editLang === 'en'">Description</template>
+              <template v-else-if="editLang === 'si'">Description (සිංහල)</template>
+              <template v-else>Description (தமிழ்)</template>
+            </label>
             <textarea
+              v-if="editLang === 'en'"
               v-model="editForm.description"
               rows="3"
               class="w-full px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#008795] focus:border-[#008795] outline-none transition text-slate-800 leading-relaxed"
+            ></textarea>
+            <textarea
+              v-else-if="editLang === 'si'"
+              v-model="editForm.descriptionSi"
+              rows="3"
+              placeholder="සිංහල විස්තරය..."
+              class="w-full px-4 py-2.5 text-sm bg-emerald-50/30 border border-emerald-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition text-slate-800 leading-relaxed"
+            ></textarea>
+            <textarea
+              v-else
+              v-model="editForm.descriptionTa"
+              rows="3"
+              placeholder="தமிழ் விளக்கம்..."
+              class="w-full px-4 py-2.5 text-sm bg-purple-50/30 border border-purple-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none transition text-slate-800 leading-relaxed"
             ></textarea>
           </div>
 
@@ -947,7 +1061,7 @@
               @click="closeEditModal(false)"
               class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 font-semibold text-xs transition-colors disabled:opacity-50 cursor-pointer"
             >
-              Cancel
+              {{ t('common.cancel') }}
             </button>
             <button
               type="submit"
@@ -956,7 +1070,7 @@
               class="px-5 py-2.5 rounded-xl bg-[#008795] hover:bg-[#007480] text-white font-bold text-xs shadow-md transition-all flex items-center gap-2 disabled:opacity-60 cursor-pointer"
             >
               <i v-if="isUpdating" class="fas fa-spinner fa-spin text-xs"></i>
-              <span>{{ isUpdating ? 'Saving Changes...' : 'Save Changes' }}</span>
+              <span>{{ isUpdating ? t('common.savingChanges') : t('common.saveChanges') }}</span>
             </button>
           </div>
         </div>
@@ -968,20 +1082,33 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue';
+import { useI18n } from 'vue-i18n';
 import instance from '@/axiosInstance';
 import { useAuthStore } from '@/Stores/authStore';
 import { useToastStore } from '@/Stores/toastStore';
 import ConfirmDeleteModal from '@/components/ConfirmDeleteModal.vue';
+import TrilingualTabs from '@/components/TrilingualTabs.vue';
+import { translateFieldsBatch } from '@/Services/translateService';
 
+const { t } = useI18n();
 const authStore = useAuthStore();
 const toast = useToastStore();
+
+const createLang = ref('en');
+const isTranslatingCreate = ref(false);
+const editLang = ref('en');
+const isTranslatingEdit = ref(false);
 
 const form = ref({
   documentType: 'ACTION_PLAN',
   title: '',
+  titleSi: '',
+  titleTa: '',
   year: new Date().getFullYear().toString(),
   releaseDate: new Date().toISOString().split('T')[0],
-  description: ''
+  description: '',
+  descriptionSi: '',
+  descriptionTa: ''
 });
 
 const selectedCoverImage = ref(null);
@@ -1012,14 +1139,78 @@ const editForm = ref({
   id: null,
   documentType: 'ACTION_PLAN',
   title: '',
+  titleSi: '',
+  titleTa: '',
   year: '',
   releaseDate: '',
   description: '',
+  descriptionSi: '',
+  descriptionTa: '',
   currentCoverImageUrl: '',
   currentEnglishUrl: '',
   currentSinhalaUrl: '',
   currentTamilUrl: ''
 });
+
+const autoFillCreateTranslations = async () => {
+  if (!form.value.title?.trim() && !form.value.description?.trim()) {
+    toast.warning(t('trilingual.emptySourceWarning'));
+    return;
+  }
+  isTranslatingCreate.value = true;
+  try {
+    const res = await translateFieldsBatch({
+      title: form.value.title,
+      description: form.value.description
+    });
+    if (res.si.title) form.value.titleSi = res.si.title;
+    if (res.ta.title) form.value.titleTa = res.ta.title;
+    if (res.si.description) form.value.descriptionSi = res.si.description;
+    if (res.ta.description) form.value.descriptionTa = res.ta.description;
+    if (res.failed) {
+      toast.error(res.errorMessage || t('trilingual.autoFillError'));
+    } else if (res.partial || res.offline) {
+      toast.warning(t('trilingual.autoFillPartial'));
+    } else {
+      toast.success(t('trilingual.autoFillSuccess'));
+    }
+  } catch (err) {
+    console.error('Publication translation failed:', err);
+    toast.error(t('trilingual.autoFillError'));
+  } finally {
+    isTranslatingCreate.value = false;
+  }
+};
+
+const autoFillEditTranslations = async () => {
+  if (!editForm.value.title?.trim() && !editForm.value.description?.trim()) {
+    toast.warning(t('trilingual.emptySourceWarning'));
+    return;
+  }
+  isTranslatingEdit.value = true;
+  try {
+    const res = await translateFieldsBatch({
+      title: editForm.value.title,
+      description: editForm.value.description
+    });
+    if (res.si.title) editForm.value.titleSi = res.si.title;
+    if (res.ta.title) editForm.value.titleTa = res.ta.title;
+    if (res.si.description) editForm.value.descriptionSi = res.si.description;
+    if (res.ta.description) editForm.value.descriptionTa = res.ta.description;
+    if (res.failed) {
+      toast.error(res.errorMessage || t('trilingual.autoFillError'));
+    } else if (res.partial || res.offline) {
+      toast.warning(t('trilingual.autoFillPartial'));
+    } else {
+      toast.success(t('trilingual.autoFillSuccess'));
+    }
+  } catch (err) {
+    console.error('Publication edit translation failed:', err);
+    toast.error(t('trilingual.autoFillError'));
+  } finally {
+    isTranslatingEdit.value = false;
+  }
+};
 const editCoverFile = ref(null);
 const editRemoveCover = ref(false);
 const editEnglishFile = ref(null);
@@ -1101,7 +1292,11 @@ const filteredPublications = computed(() => {
     const q = searchQuery.value.toLowerCase().trim();
     const matchesQuery = !q || 
       (pub.title && pub.title.toLowerCase().includes(q)) || 
+      (pub.titleSi && pub.titleSi.toLowerCase().includes(q)) || 
+      (pub.titleTa && pub.titleTa.toLowerCase().includes(q)) || 
       (pub.description && pub.description.toLowerCase().includes(q)) ||
+      (pub.descriptionSi && pub.descriptionSi.toLowerCase().includes(q)) ||
+      (pub.descriptionTa && pub.descriptionTa.toLowerCase().includes(q)) ||
       (pub.year && String(pub.year).includes(q)) ||
       (pub.releaseDate && pub.releaseDate.toLowerCase().includes(q));
 
@@ -1210,11 +1405,11 @@ const handleEditLangFileSelect = (event, lang) => {
 const fetchPublications = async () => {
   isLoadingList.value = true;
   try {
-    const res = await instance.get('/api/v1/publications/all');
+    const res = await instance.get('/api/v1/publications/all', { params: { lang: 'en' } });
     publications.value = Array.isArray(res.data) ? res.data : [];
   } catch (err) {
     try {
-      const publicRes = await instance.get('/api/v1/publications');
+      const publicRes = await instance.get('/api/v1/publications', { params: { lang: 'en' } });
       publications.value = Array.isArray(publicRes.data) ? publicRes.data : [];
     } catch (e) {
       console.error('Failed to load publications:', e);
@@ -1225,6 +1420,11 @@ const fetchPublications = async () => {
 };
 
 const handleSubmit = async () => {
+  if (!form.value.title?.trim()) {
+    createLang.value = 'en';
+    toast.warning('Please enter a publication title in English.');
+    return;
+  }
   if (!selectedEnglishFile.value && !selectedSinhalaFile.value && !selectedTamilFile.value) {
     toast.warning('Please upload at least one PDF attachment (English, Sinhala, or Tamil).');
     return;
@@ -1236,9 +1436,13 @@ const handleSubmit = async () => {
     const submittedTitle = form.value.title;
     const formData = new FormData();
     formData.append('documentType', form.value.documentType);
-    formData.append('title', form.value.title);
+    formData.append('title', form.value.title.trim());
+    formData.append('titleSi', (form.value.titleSi || '').trim());
+    formData.append('titleTa', (form.value.titleTa || '').trim());
     formData.append('year', form.value.year);
     formData.append('description', form.value.description || '');
+    formData.append('descriptionSi', (form.value.descriptionSi || '').trim());
+    formData.append('descriptionTa', (form.value.descriptionTa || '').trim());
     formData.append('releaseDate', form.value.releaseDate);
 
     if (selectedCoverImage.value) {
@@ -1259,7 +1463,12 @@ const handleSubmit = async () => {
     });
 
     form.value.title = '';
+    form.value.titleSi = '';
+    form.value.titleTa = '';
     form.value.description = '';
+    form.value.descriptionSi = '';
+    form.value.descriptionTa = '';
+    createLang.value = 'en';
     selectedCoverImage.value = null;
     coverPreviewUrl.value = '';
     selectedEnglishFile.value = null;
@@ -1319,13 +1528,18 @@ const executeDelete = async () => {
 
 // Edit Handlers
 const openEditModal = (pub) => {
+  editLang.value = 'en';
   editForm.value = {
     id: pub.id,
     documentType: (pub.documentType || pub.category || 'ACTION_PLAN').toUpperCase(),
-    title: pub.title || '',
+    title: pub.titleEn || pub.title || '',
+    titleSi: pub.titleSi || '',
+    titleTa: pub.titleTa || '',
     year: pub.year || '',
     releaseDate: formatReleaseDateForInput(pub.releaseDate),
-    description: pub.description || '',
+    description: pub.descriptionEn || pub.description || '',
+    descriptionSi: pub.descriptionSi || '',
+    descriptionTa: pub.descriptionTa || '',
     currentCoverImageUrl: pub.coverImageUrl || '',
     currentEnglishUrl: pub.pdfEnglishUrl || pub.fileUrl || '',
     currentSinhalaUrl: pub.pdfSinhalaUrl || '',
@@ -1351,8 +1565,9 @@ const closeEditModal = (force = false) => {
 };
 
 const handleUpdate = async () => {
-  if (!editForm.value.title || !editForm.value.year || !editForm.value.releaseDate) {
-    toast.warning('Please fill in all required fields.');
+  if (!editForm.value.title?.trim() || !editForm.value.year || !editForm.value.releaseDate) {
+    if (!editForm.value.title?.trim()) editLang.value = 'en';
+    toast.warning('Please fill in all required English fields.');
     return;
   }
 
@@ -1362,9 +1577,13 @@ const handleUpdate = async () => {
     const updatedTitle = editForm.value.title;
     const formData = new FormData();
     formData.append('documentType', editForm.value.documentType);
-    formData.append('title', editForm.value.title);
+    formData.append('title', editForm.value.title.trim());
+    formData.append('titleSi', (editForm.value.titleSi || '').trim());
+    formData.append('titleTa', (editForm.value.titleTa || '').trim());
     formData.append('year', editForm.value.year);
     formData.append('description', editForm.value.description || '');
+    formData.append('descriptionSi', (editForm.value.descriptionSi || '').trim());
+    formData.append('descriptionTa', (editForm.value.descriptionTa || '').trim());
     formData.append('releaseDate', editForm.value.releaseDate);
 
     if (editCoverFile.value) {

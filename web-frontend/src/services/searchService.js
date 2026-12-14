@@ -1,6 +1,7 @@
 import axios from 'axios';
 import BaseUrl from './baseURL';
 import { servicesData } from '../data/servicesData';
+import { getCurrentLocale } from '@/i18n';
 
 /**
  * Global Search Categories
@@ -764,11 +765,20 @@ export function getSearchSnippet(text, query, maxLength = 130) {
 /**
  * Optional background sync: Merges live API team members if available
  */
-export async function syncLiveBackendData() {
+export async function syncLiveBackendData(lang = getCurrentLocale()) {
   try {
     const apiBase = BaseUrl.baseUrl || 'http://localhost:8096';
-    const res = await axios.get(`${apiBase}/api/v1/team-members`);
-    const members = Array.isArray(res.data) ? res.data : (res.data?.members || []);
+    let res = null;
+    try {
+      res = await axios.get(`${apiBase}/api/v1/team-members`, {
+        params: { lang }
+      });
+    } catch {
+      res = await axios.get(`${apiBase}/api/team`, {
+        params: { lang }
+      });
+    }
+    const members = Array.isArray(res?.data) ? res.data : (res?.data?.members || []);
     
     if (members.length > 0) {
       const dynamicStaff = members.map(m => ({

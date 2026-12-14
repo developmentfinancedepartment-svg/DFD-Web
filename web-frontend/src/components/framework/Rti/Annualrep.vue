@@ -4,7 +4,7 @@
     <br>
     <br>
     <div class="col-sm-12 col-md-12 col-lg-12 col-xs-12">
-      <h3 class="rti" style="text-align: center">Right to Information Act</h3>
+      <h3 class="rti" style="text-align: center">{{ $t('rti.actTitle') }}</h3>
     </div>
   </div>
 
@@ -16,7 +16,7 @@
         <div class="container2">
          
           <br />
-          Right to information Act
+          {{ $t('rti.actTitle') }}
           <br />
           <a href="../../../assets/doc/" download><i class="fa fa-download" style="font-size:24px"></i></a>
         </div>

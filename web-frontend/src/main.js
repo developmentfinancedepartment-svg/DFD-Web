@@ -6,6 +6,10 @@ import "@fortawesome/fontawesome-free/css/all.css";
 import router from "./router";
 import store from "./store";
 import i18n from "./i18n";
+import { setupAxiosLocalization } from "./services/apiClient";
+import { getLocalizedField, getCanonicalField } from "./utils/localize";
+
+setupAxiosLocalization();
 import "bootstrap";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "../src/assets/css/style.css";
@@ -33,6 +37,8 @@ import Accessibility from "./components/framework/Accessibility.vue";
 
 const app = createApp(App);
 app.config.globalProperties.$env = import.meta.env;
+app.config.globalProperties.getLocalizedField = getLocalizedField;
+app.config.globalProperties.getCanonicalField = getCanonicalField;
 
 if (import.meta.env.PROD) {
   // Disable Vue devtools in production
@@ -47,7 +53,7 @@ if (import.meta.env.PROD) {
 registerSW({
   immediate: true,
   onNeedRefresh() {
-    if (confirm("New version available. Reload now?")) {
+    if (confirm(i18n.global.t("common.newVersionReload"))) {
       window.location.reload();
     }
   },

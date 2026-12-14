@@ -9,10 +9,10 @@
 
     <!-- Persistent Floating 1819 Hotline Widget -->
     <a
-      href="tel:1819"
+      :href="'tel:' + hotlineNumber"
       class="hotline-floating-widget fixed right-3 sm:right-6 top-52 sm:top-56 z-50 text-white shadow-xl px-2.5 py-1.5 sm:px-4 md:px-5 sm:py-2 md:py-3 rounded-full border-[1.5px] md:border-2 border-white/70 md:border-white/90 flex items-center gap-1.5 sm:gap-2.5 md:gap-3 cursor-pointer backdrop-blur-md md:backdrop-blur-none"
-      title="Call 1819 Hotline"
-      aria-label="Call 1819 Hotline"
+      :title="$t('common.callHotline')"
+      :aria-label="$t('common.callHotline')"
     >
       <!-- Subtle glowing/blinking ping effect -->
       <span
@@ -30,9 +30,9 @@
       <div class="hotline-text-stack flex flex-col leading-tight select-none">
         <span
           class="hotline-label text-[9px] sm:text-[10px] md:text-xs font-extrabold tracking-wider uppercase text-teal-200"
-          >HOTLINE</span
+          >{{ $t('common.hotline') }}</span
         >
-        <span class="hotline-number text-sm sm:text-lg md:text-2xl font-black text-white">1819</span>
+        <span class="hotline-number text-sm sm:text-lg md:text-2xl font-black text-white">{{ hotlineNumber }}</span>
       </div>
     </a>
   </div>
@@ -49,7 +49,8 @@
       v-show="showScrollTop"
       @click="scrollToTop"
       class="scroll-to-top-btn"
-      aria-label="Scroll to top"
+      :aria-label="$t('common.scrollToTop')"
+      :title="$t('common.scrollToTop')"
     >
       <i class="fas fa-chevron-up"></i>
     </button>
@@ -57,9 +58,15 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue';
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { fetchSiteSettings, siteSettingsState } from '@/services/settingsService';
+import { applyLocaleToDocument } from '@/i18n';
 
+const { locale } = useI18n();
 const showScrollTop = ref(false);
+
+const hotlineNumber = computed(() => siteSettingsState.data?.hotline || '1819');
 
 const handleScroll = () => {
   showScrollTop.value = window.scrollY > 300;
@@ -67,6 +74,13 @@ const handleScroll = () => {
 
 onMounted(() => {
   window.addEventListener('scroll', handleScroll);
+  applyLocaleToDocument(locale.value);
+  fetchSiteSettings(locale.value);
+});
+
+watch(locale, (newLocale) => {
+  applyLocaleToDocument(newLocale);
+  fetchSiteSettings(newLocale);
 });
 
 onUnmounted(() => {

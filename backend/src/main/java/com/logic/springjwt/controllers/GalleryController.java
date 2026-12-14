@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.logic.springjwt.models.GalleryItem;
 import com.logic.springjwt.repository.GalleryRepository;
 import com.logic.springjwt.security.services.AuditLogService;
+import com.logic.springjwt.utils.LanguageUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
@@ -30,7 +31,7 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/v1/gallery")
+@RequestMapping({"/api/v1/gallery", "/api/gallery"})
 public class GalleryController {
 
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
@@ -45,26 +46,53 @@ public class GalleryController {
 
     @GetMapping
     public ResponseEntity<List<GalleryItem>> getAllGalleryItems(
-            @RequestParam(value = "category", required = false) String category
+            @RequestParam(value = "category", required = false) String category,
+            @RequestParam(value = "lang", required = false) String lang,
+            @RequestHeader(value = "Accept-Language", required = false) String acceptLanguage
     ) {
+        String resolvedLang = LanguageUtils.resolveLanguage(lang, acceptLanguage);
+        List<GalleryItem> items;
         if (category != null && !category.equalsIgnoreCase("All") && !category.trim().isEmpty()) {
-            return ResponseEntity.ok(galleryRepository.findByCategoryOrderByIdDesc(category));
+            items = galleryRepository.findByCategoryOrderByIdDesc(category);
+        } else {
+            items = galleryRepository.findAllByOrderByIdDesc();
         }
-        return ResponseEntity.ok(galleryRepository.findAllByOrderByIdDesc());
+        items.forEach(item -> item.applyLanguage(resolvedLang));
+        return ResponseEntity.ok(items);
+    }
+
+    public ResponseEntity<List<GalleryItem>> getAllGalleryItems(String category) {
+        return getAllGalleryItems(category, null, null);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<GalleryItem> getGalleryItemById(@PathVariable Long id) {
+    public ResponseEntity<GalleryItem> getGalleryItemById(
+            @PathVariable Long id,
+            @RequestParam(value = "lang", required = false) String lang,
+            @RequestHeader(value = "Accept-Language", required = false) String acceptLanguage
+    ) {
+        String resolvedLang = LanguageUtils.resolveLanguage(lang, acceptLanguage);
         return galleryRepository.findById(id)
-                .map(ResponseEntity::ok)
+                .map(item -> ResponseEntity.ok(item.applyLanguage(resolvedLang)))
                 .orElse(ResponseEntity.notFound().build());
+    }
+
+    public ResponseEntity<GalleryItem> getGalleryItemById(Long id) {
+        return getGalleryItemById(id, null, null);
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'CONTENT_ADMIN', 'CONTENT_EDITOR', 'MEDIA_OFFICER')")
     public ResponseEntity<?> createGalleryItem(
             @RequestParam("title") String title,
+            @RequestParam(value = "titleSi", required = false) String titleSi,
+            @RequestParam(value = "titleTa", required = false) String titleTa,
             @RequestParam("category") String category,
+            @RequestParam(value = "categorySi", required = false) String categorySi,
+            @RequestParam(value = "categoryTa", required = false) String categoryTa,
+            @RequestParam(value = "description", required = false) String description,
+            @RequestParam(value = "descriptionSi", required = false) String descriptionSi,
+            @RequestParam(value = "descriptionTa", required = false) String descriptionTa,
             @RequestParam(value = "eventDate", required = false) String eventDate,
             @RequestParam(value = "images", required = false) List<MultipartFile> images,
             @RequestParam(value = "files", required = false) List<MultipartFile> files,
@@ -76,7 +104,14 @@ public class GalleryController {
 
             GalleryItem item = new GalleryItem();
             item.setTitle(title);
+            item.setTitleSi(titleSi);
+            item.setTitleTa(titleTa);
             item.setCategory(category);
+            item.setCategorySi(categorySi);
+            item.setCategoryTa(categoryTa);
+            item.setDescription(description);
+            item.setDescriptionSi(descriptionSi);
+            item.setDescriptionTa(descriptionTa);
             item.setEventDate(eventDate != null ? eventDate : "");
 
             List<String> savedUrls = saveUploadedFiles(uploadList);
@@ -91,7 +126,7 @@ public class GalleryController {
 
             GalleryItem savedItem = galleryRepository.save(item);
             if (auditLogService != null) {
-                auditLogService.recordAction("CREATE_GALLERY", "GALLERY", "Created gallery item: " + savedItem.getTitle(), "SUCCESS");
+                auditLogService.recordAction("CREATE_GALLERY", "GALLERY", "Created gallery item: " + savedItem.getTitleRaw(), "SUCCESS");
             }
             return ResponseEntity.status(HttpStatus.CREATED).body(savedItem);
         } catch (IOException e) {
@@ -105,6 +140,19 @@ public class GalleryController {
         }
     }
 
+    // Convenience overload for 7 parameters (backward compatibility with existing unit tests / callers)
+    public ResponseEntity<?> createGalleryItem(
+            String title,
+            String category,
+            String eventDate,
+            List<MultipartFile> images,
+            List<MultipartFile> files,
+            MultipartFile image,
+            MultipartFile file
+    ) {
+        return createGalleryItem(title, null, null, category, null, null, null, null, null, eventDate, images, files, image, file);
+    }
+
     // Convenience overload for 5 parameters (backward compatibility with existing unit tests / callers)
     public ResponseEntity<?> createGalleryItem(
             String title,
@@ -113,7 +161,7 @@ public class GalleryController {
             MultipartFile image,
             MultipartFile file
     ) {
-        return createGalleryItem(title, category, eventDate, null, null, image, file);
+        return createGalleryItem(title, null, null, category, null, null, null, null, null, eventDate, null, null, image, file);
     }
 
     @GetMapping("/images/{fileName:.+}")
@@ -147,8 +195,15 @@ public class GalleryController {
     public ResponseEntity<?> updateGalleryItemJson(@PathVariable Long id, @RequestBody GalleryItem updateData) {
         return galleryRepository.findById(id)
                 .map(existingItem -> {
-                    if (updateData.getTitle() != null) existingItem.setTitle(updateData.getTitle());
-                    if (updateData.getCategory() != null) existingItem.setCategory(updateData.getCategory());
+                    if (updateData.getTitleRaw() != null) existingItem.setTitle(updateData.getTitleRaw());
+                    if (updateData.getTitleSi() != null) existingItem.setTitleSi(updateData.getTitleSi());
+                    if (updateData.getTitleTa() != null) existingItem.setTitleTa(updateData.getTitleTa());
+                    if (updateData.getCategoryRaw() != null) existingItem.setCategory(updateData.getCategoryRaw());
+                    if (updateData.getCategorySi() != null) existingItem.setCategorySi(updateData.getCategorySi());
+                    if (updateData.getCategoryTa() != null) existingItem.setCategoryTa(updateData.getCategoryTa());
+                    if (updateData.getDescriptionRaw() != null) existingItem.setDescription(updateData.getDescriptionRaw());
+                    if (updateData.getDescriptionSi() != null) existingItem.setDescriptionSi(updateData.getDescriptionSi());
+                    if (updateData.getDescriptionTa() != null) existingItem.setDescriptionTa(updateData.getDescriptionTa());
                     if (updateData.getEventDate() != null) existingItem.setEventDate(updateData.getEventDate());
                     if (updateData.getImagesRaw() != null) existingItem.setImagesRaw(updateData.getImagesRaw());
                     if (updateData.getImageUrl() != null && !updateData.getImageUrl().isEmpty()) {
@@ -167,7 +222,14 @@ public class GalleryController {
     public ResponseEntity<?> updateGalleryItemMultipart(
             @PathVariable Long id,
             @RequestParam(value = "title", required = false) String title,
+            @RequestParam(value = "titleSi", required = false) String titleSi,
+            @RequestParam(value = "titleTa", required = false) String titleTa,
             @RequestParam(value = "category", required = false) String category,
+            @RequestParam(value = "categorySi", required = false) String categorySi,
+            @RequestParam(value = "categoryTa", required = false) String categoryTa,
+            @RequestParam(value = "description", required = false) String description,
+            @RequestParam(value = "descriptionSi", required = false) String descriptionSi,
+            @RequestParam(value = "descriptionTa", required = false) String descriptionTa,
             @RequestParam(value = "eventDate", required = false) String eventDate,
             @RequestParam(value = "images", required = false) List<MultipartFile> images,
             @RequestParam(value = "files", required = false) List<MultipartFile> files,
@@ -180,7 +242,14 @@ public class GalleryController {
                 .map(existingItem -> {
                     try {
                         if (title != null) existingItem.setTitle(title);
+                        if (titleSi != null) existingItem.setTitleSi(titleSi);
+                        if (titleTa != null) existingItem.setTitleTa(titleTa);
                         if (category != null) existingItem.setCategory(category);
+                        if (categorySi != null) existingItem.setCategorySi(categorySi);
+                        if (categoryTa != null) existingItem.setCategoryTa(categoryTa);
+                        if (description != null) existingItem.setDescription(description);
+                        if (descriptionSi != null) existingItem.setDescriptionSi(descriptionSi);
+                        if (descriptionTa != null) existingItem.setDescriptionTa(descriptionTa);
                         if (eventDate != null) existingItem.setEventDate(eventDate);
 
                         List<String> previousImages = new ArrayList<>(existingItem.getImages());
@@ -257,7 +326,7 @@ public class GalleryController {
             MultipartFile image,
             MultipartFile file
     ) {
-        return updateGalleryItemMultipart(id, title, category, eventDate, null, null, image, file, null, null);
+        return updateGalleryItemMultipart(id, title, null, null, category, null, null, null, null, null, eventDate, null, null, image, file, null, null);
     }
 
     @RequestMapping(value = "/{id}", method = {RequestMethod.PUT, RequestMethod.PATCH})
@@ -265,10 +334,17 @@ public class GalleryController {
     public ResponseEntity<?> updateGalleryItem(
             @PathVariable Long id,
             @RequestParam(value = "title", required = false) String title,
+            @RequestParam(value = "titleSi", required = false) String titleSi,
+            @RequestParam(value = "titleTa", required = false) String titleTa,
             @RequestParam(value = "category", required = false) String category,
+            @RequestParam(value = "categorySi", required = false) String categorySi,
+            @RequestParam(value = "categoryTa", required = false) String categoryTa,
+            @RequestParam(value = "description", required = false) String description,
+            @RequestParam(value = "descriptionSi", required = false) String descriptionSi,
+            @RequestParam(value = "descriptionTa", required = false) String descriptionTa,
             @RequestParam(value = "eventDate", required = false) String eventDate
     ) {
-        return updateGalleryItemMultipart(id, title, category, eventDate, null, null, null, null, null, null);
+        return updateGalleryItemMultipart(id, title, titleSi, titleTa, category, categorySi, categoryTa, description, descriptionSi, descriptionTa, eventDate, null, null, null, null, null, null);
     }
 
     @DeleteMapping("/{id}")

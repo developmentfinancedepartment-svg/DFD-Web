@@ -7,13 +7,13 @@
         <div>
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-50 border border-cyan-200/80 text-cyan-800 text-xs font-bold uppercase tracking-wider mb-2">
             <span class="h-1.5 w-1.5 rounded-full bg-[#008795]"></span>
-            DFD Public Broadcast &amp; Ticker
+            {{ t('news.badge') }}
           </div>
           <h1 class="text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight">
-            News Ticker Headlines
+            {{ t('news.title') }}
           </h1>
           <p class="text-slate-500 mt-1 text-sm">
-            Publish, update, and manage scrolling announcement headlines displayed on the public portal marquee.
+            {{ t('news.subtitle') }}
           </p>
         </div>
 
@@ -23,7 +23,7 @@
             <span class="text-slate-400">Total:</span>
             <span class="text-slate-800 font-extrabold">{{ newsItems.length }}</span>
             <span class="text-slate-300">•</span>
-            <span class="text-emerald-600 font-extrabold">{{ activeCount }} Active</span>
+            <span class="text-emerald-600 font-extrabold">{{ activeCount }} {{ t('common.active') }}</span>
           </div>
 
           <button
@@ -33,7 +33,7 @@
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
             </svg>
-            Publish Headline
+            {{ t('news.publishBtn') }}
           </button>
         </div>
       </div>
@@ -163,8 +163,24 @@
                       <div class="font-extrabold text-slate-900 group-hover:text-[#007c91] transition-colors leading-snug">
                         {{ item.title }}
                       </div>
-                      <div class="text-[11px] text-slate-400 font-mono mt-0.5">
-                        ID: #{{ item.id }}
+                      <div class="flex items-center gap-1.5 mt-1">
+                        <span class="text-[11px] text-slate-400 font-mono">
+                          ID: #{{ item.id }}
+                        </span>
+                        <span
+                          v-if="item.titleSi"
+                          class="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200"
+                          :title="item.titleSi"
+                        >
+                          සිං
+                        </span>
+                        <span
+                          v-if="item.titleTa"
+                          class="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-purple-50 text-purple-700 border border-purple-200"
+                          :title="item.titleTa"
+                        >
+                          தமி
+                        </span>
                       </div>
                     </div>
                   </div>
@@ -300,7 +316,7 @@
           <div class="flex items-center justify-between px-6 py-4 sm:px-7 sm:py-5 border-b border-slate-100 bg-white shrink-0">
             <div>
               <h2 class="text-xl font-extrabold text-slate-900">
-                {{ isEdit ? 'Edit News Headline' : 'Publish News Headline' }}
+                {{ isEdit ? t('news.editTitle') : t('news.addTitle') }}
               </h2>
               <p class="text-xs text-slate-500 mt-0.5">
                 {{ isEdit ? 'Update details for this ticker announcement' : 'Broadcast a new headline across the public web ticker' }}
@@ -319,17 +335,51 @@
 
           <!-- Scrollable Form Body -->
           <form id="newsHeadlineForm" @submit.prevent="submitForm" class="p-6 sm:p-7 overflow-y-auto flex-1 space-y-4 custom-scrollbar">
-            <!-- Title / Headline -->
+            <!-- Trilingual Language Tabs -->
+            <TrilingualTabs
+              v-model="activeLang"
+              :translating="isTranslating"
+              :has-sinhala="Boolean(form.titleSi?.trim())"
+              :has-tamil="Boolean(form.titleTa?.trim())"
+              :auto-fill-disabled="!form.title?.trim()"
+              compact
+              @auto-fill="autoFillTranslations"
+            />
+
+            <!-- Title / Headline (Trilingual) -->
             <div>
               <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-                Headline Title <span class="text-rose-500">*</span>
+                <template v-if="activeLang === 'en'">
+                  Headline Title <span class="text-rose-500">*</span>
+                </template>
+                <template v-else-if="activeLang === 'si'">
+                  Headline Title (සිංහල)
+                </template>
+                <template v-else>
+                  Headline Title (தமிழ்)
+                </template>
               </label>
               <textarea
+                v-if="activeLang === 'en'"
                 v-model="form.title"
                 rows="3"
                 required
                 placeholder="e.g. Concessionary financing scheme now open for Green Energy MSMEs..."
                 class="w-full px-4 py-3 text-sm bg-slate-50 border border-slate-200 rounded-2xl focus:bg-white focus:ring-2 focus:ring-[#008795] focus:border-[#008795] outline-none transition text-slate-800 resize-none"
+              ></textarea>
+              <textarea
+                v-else-if="activeLang === 'si'"
+                v-model="form.titleSi"
+                rows="3"
+                placeholder="උදා: හරිත බලශක්ති ක්ෂුද්‍ර, කුඩා හා මධ්‍ය පරිමාණ ව්‍යවසාය සඳහා සහනදායී ණය යෝජනා ක්‍රමය දැන් විවෘතයි..."
+                class="w-full px-4 py-3 text-sm bg-emerald-50/30 border border-emerald-200 rounded-2xl focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition text-slate-800 resize-none"
+              ></textarea>
+              <textarea
+                v-else
+                v-model="form.titleTa"
+                rows="3"
+                placeholder="உ.ம்: பசுமை எரிசக்தி சிறு, நடுத்தர தொழில் முயற்சிகளுக்கான சலுகை நிதித் திட்டம் இப்போது திறக்கப்பட்டுள்ளது..."
+                class="w-full px-4 py-3 text-sm bg-purple-50/30 border border-purple-200 rounded-2xl focus:bg-white focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none transition text-slate-800 resize-none"
               ></textarea>
               <p class="text-[11px] text-slate-400 mt-1">Keep it concise and clear for continuous ticker scrolling.</p>
             </div>
@@ -369,7 +419,7 @@
               @click="closeModal"
               class="px-5 py-2.5 text-sm font-bold text-slate-600 hover:text-slate-800 hover:bg-slate-200/60 rounded-2xl transition cursor-pointer"
             >
-              Cancel
+              {{ t('common.cancel') }}
             </button>
             <button
               type="submit"
@@ -381,7 +431,7 @@
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
               </svg>
-              <span>{{ isEdit ? 'Save Changes' : 'Publish Headline' }}</span>
+              <span>{{ isEdit ? t('common.saveChanges') : t('news.publishBtn') }}</span>
             </button>
           </div>
         </div>
@@ -405,11 +455,15 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue';
+import { useI18n } from 'vue-i18n';
 import axios from '../axiosInstance';
 import { useAuthStore } from '../Stores/authStore';
 import { useToastStore } from '../Stores/toastStore';
 import ConfirmDeleteModal from '../components/ConfirmDeleteModal.vue';
+import TrilingualTabs from '../components/TrilingualTabs.vue';
+import { translateFieldsBatch } from '../Services/translateService';
 
+const { t } = useI18n();
 const authStore = useAuthStore();
 const toast = useToastStore();
 
@@ -424,11 +478,40 @@ const statusFilter = ref('all');
 const showModal = ref(false);
 const isEdit = ref(false);
 const editingId = ref(null);
+const activeLang = ref('en');
+const isTranslating = ref(false);
 const form = ref({
   title: '',
+  titleSi: '',
+  titleTa: '',
   linkUrl: '',
   active: true
 });
+
+const autoFillTranslations = async () => {
+  if (!form.value.title?.trim()) {
+    toast.warning(t('trilingual.emptySourceWarning'));
+    return;
+  }
+  isTranslating.value = true;
+  try {
+    const res = await translateFieldsBatch({ title: form.value.title });
+    if (res.si.title) form.value.titleSi = res.si.title;
+    if (res.ta.title) form.value.titleTa = res.ta.title;
+    if (res.failed) {
+      toast.error(res.errorMessage || t('trilingual.autoFillError'));
+    } else if (res.partial || res.offline) {
+      toast.warning(t('trilingual.autoFillPartial'));
+    } else {
+      toast.success(t('trilingual.autoFillSuccess'));
+    }
+  } catch (err) {
+    console.error('News translation failed:', err);
+    toast.error(t('trilingual.autoFillError'));
+  } finally {
+    isTranslating.value = false;
+  }
+};
 
 // Delete Modal States
 const showDeleteModal = ref(false);
@@ -451,7 +534,10 @@ const filteredNews = computed(() => {
     // Search query
     if (!searchQuery.value.trim()) return true;
     const q = searchQuery.value.toLowerCase().trim();
-    const titleMatch = (item.title || '').toLowerCase().includes(q);
+    const titleMatch =
+      (item.title || '').toLowerCase().includes(q) ||
+      (item.titleSi || '').toLowerCase().includes(q) ||
+      (item.titleTa || '').toLowerCase().includes(q);
     const linkMatch = (item.linkUrl || '').toLowerCase().includes(q);
     return titleMatch || linkMatch;
   });
@@ -461,7 +547,7 @@ const filteredNews = computed(() => {
 const fetchNews = async () => {
   loading.value = true;
   try {
-    const res = await axios.get('/api/news');
+    const res = await axios.get('/api/news', { params: { lang: 'en' } });
     newsItems.value = Array.isArray(res.data) ? res.data : [];
   } catch (error) {
     console.error('Failed to fetch news headlines:', error);
@@ -477,8 +563,11 @@ const fetchNews = async () => {
 const openAddModal = () => {
   isEdit.value = false;
   editingId.value = null;
+  activeLang.value = 'en';
   form.value = {
     title: '',
+    titleSi: '',
+    titleTa: '',
     linkUrl: '',
     active: true
   };
@@ -488,8 +577,11 @@ const openAddModal = () => {
 const openEditModal = (item) => {
   isEdit.value = true;
   editingId.value = item.id;
+  activeLang.value = 'en';
   form.value = {
-    title: item.title,
+    title: item.titleEn || item.title || '',
+    titleSi: item.titleSi || '',
+    titleTa: item.titleTa || '',
     linkUrl: item.linkUrl || '',
     active: item.active
   };
@@ -502,17 +594,25 @@ const closeModal = () => {
 
 const submitForm = async () => {
   if (!form.value.title.trim()) {
-    toast.warning('Please enter a headline title.');
+    activeLang.value = 'en';
+    toast.warning('Please enter a headline title in English.');
     return;
   }
 
   submitting.value = true;
   try {
+    const payload = {
+      title: form.value.title.trim(),
+      titleSi: (form.value.titleSi || '').trim(),
+      titleTa: (form.value.titleTa || '').trim(),
+      linkUrl: form.value.linkUrl || '',
+      active: form.value.active
+    };
     const wasEdit = isEdit.value && editingId.value;
     if (wasEdit) {
-      await axios.put(`/api/news/${editingId.value}`, form.value);
+      await axios.put(`/api/news/${editingId.value}`, payload);
     } else {
-      await axios.post('/api/news', form.value);
+      await axios.post('/api/news', payload);
     }
     showModal.value = false;
     await fetchNews();

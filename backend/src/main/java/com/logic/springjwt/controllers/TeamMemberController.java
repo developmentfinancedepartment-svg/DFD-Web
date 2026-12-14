@@ -3,6 +3,7 @@ package com.logic.springjwt.controllers;
 import com.logic.springjwt.models.TeamMember;
 import com.logic.springjwt.repository.TeamMemberRepository;
 import com.logic.springjwt.security.services.AuditLogService;
+import com.logic.springjwt.utils.LanguageUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -12,7 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/v1/team-members")
+@RequestMapping({"/api/v1/team-members", "/api/team", "/api/v1/team"})
 public class TeamMemberController {
 
     private final TeamMemberRepository teamMemberRepository;
@@ -26,8 +27,11 @@ public class TeamMemberController {
 
     @GetMapping
     public ResponseEntity<List<TeamMember>> getAllTeamMembers(
-            @RequestParam(value = "division", required = false) String division
+            @RequestParam(value = "division", required = false) String division,
+            @RequestParam(value = "lang", required = false) String lang,
+            @RequestHeader(value = "Accept-Language", required = false) String acceptLanguage
     ) {
+        String resolvedLang = LanguageUtils.resolveLanguage(lang, acceptLanguage);
         List<TeamMember> members;
 
         boolean hasDivision = division != null && !division.trim().isEmpty() && !division.equalsIgnoreCase("ALL");
@@ -38,13 +42,19 @@ public class TeamMemberController {
             members = teamMemberRepository.findAllByOrderByDisplayOrderAscIdAsc();
         }
 
+        members.forEach(m -> m.applyLanguage(resolvedLang));
         return ResponseEntity.ok(members);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<TeamMember> getTeamMemberById(@PathVariable Long id) {
+    public ResponseEntity<TeamMember> getTeamMemberById(
+            @PathVariable Long id,
+            @RequestParam(value = "lang", required = false) String lang,
+            @RequestHeader(value = "Accept-Language", required = false) String acceptLanguage
+    ) {
+        String resolvedLang = LanguageUtils.resolveLanguage(lang, acceptLanguage);
         return teamMemberRepository.findById(id)
-                .map(ResponseEntity::ok)
+                .map(m -> ResponseEntity.ok(m.applyLanguage(resolvedLang)))
                 .orElse(ResponseEntity.notFound().build());
     }
 
@@ -67,11 +77,32 @@ public class TeamMemberController {
     public ResponseEntity<TeamMember> updateTeamMember(@PathVariable Long id, @RequestBody TeamMember updated) {
         return teamMemberRepository.findById(id)
                 .map(existing -> {
-                    if (updated.getName() != null) existing.setName(updated.getName().trim());
-                    if (updated.getDesignation() != null) existing.setDesignation(updated.getDesignation().trim());
-                    if (updated.getDivision() != null) existing.setDivision(updated.getDivision().trim());
-                    if (updated.getRoom() != null) existing.setRoom(updated.getRoom().trim());
-                    if (updated.getDescription() != null) existing.setDescription(updated.getDescription().trim());
+                    if (updated.getNameRaw() != null) existing.setName(updated.getNameRaw().trim());
+                    if (updated.getNameSi() != null) existing.setNameSi(updated.getNameSi().trim());
+                    if (updated.getNameTa() != null) existing.setNameTa(updated.getNameTa().trim());
+                    if (updated.getDesignationRaw() != null) existing.setDesignation(updated.getDesignationRaw().trim());
+                    if (updated.getDesignationSi() != null) existing.setDesignationSi(updated.getDesignationSi().trim());
+                    if (updated.getDesignationTa() != null) existing.setDesignationTa(updated.getDesignationTa().trim());
+                    if (updated.getDivisionRaw() != null) existing.setDivision(updated.getDivisionRaw().trim());
+                    if (updated.getDivisionSi() != null) existing.setDivisionSi(updated.getDivisionSi().trim());
+                    if (updated.getDivisionTa() != null) existing.setDivisionTa(updated.getDivisionTa().trim());
+                    if (updated.getRoomRaw() != null) existing.setRoom(updated.getRoomRaw().trim());
+                    if (updated.getRoomSi() != null) existing.setRoomSi(updated.getRoomSi().trim());
+                    if (updated.getRoomTa() != null) existing.setRoomTa(updated.getRoomTa().trim());
+                    if (updated.getDescriptionRaw() != null) {
+                        existing.setDescription(updated.getDescriptionRaw().trim());
+                        if (updated.getResponsibilitySubjectFieldRaw() == null) {
+                            existing.setResponsibilitySubject(updated.getDescriptionRaw().trim());
+                        }
+                    }
+                    if (updated.getResponsibilitySubjectFieldRaw() != null) {
+                        existing.setResponsibilitySubject(updated.getResponsibilitySubjectFieldRaw().trim());
+                        if (updated.getDescriptionRaw() == null) {
+                            existing.setDescription(updated.getResponsibilitySubjectFieldRaw().trim());
+                        }
+                    }
+                    if (updated.getResponsibilitySubjectSi() != null) existing.setResponsibilitySubjectSi(updated.getResponsibilitySubjectSi().trim());
+                    if (updated.getResponsibilitySubjectTa() != null) existing.setResponsibilitySubjectTa(updated.getResponsibilitySubjectTa().trim());
                     if (updated.getOfficePhone() != null) existing.setOfficePhone(updated.getOfficePhone().trim());
                     if (updated.getExtension() != null) existing.setExtension(updated.getExtension().trim());
                     if (updated.getMobilePhone() != null) existing.setMobilePhone(updated.getMobilePhone().trim());

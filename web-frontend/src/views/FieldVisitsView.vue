@@ -3,8 +3,8 @@
     <!-- Hero Header -->
     <section class="hero-header">
       <div class="container text-center">
-        <h1 class="hero-title">Field Visits &amp; Progress Monitoring</h1>
-        <p class="hero-subtitle">On-ground tracking of development finance initiatives and beneficiary progress.</p>
+        <h1 class="hero-title">{{ $t('fieldVisits.heroTitle') }}</h1>
+        <p class="hero-subtitle">{{ $t('fieldVisits.heroSubtitle') }}</p>
       </div>
     </section>
 
@@ -17,7 +17,7 @@
             <svg class="filter-icon" viewBox="0 0 20 20" fill="currentColor">
               <path fill-rule="evenodd" d="M3 3a1 1 0 011-1h12a1 1 0 011 1v3a1 1 0 01-.293.707L12 11.414V15a1 1 0 01-.293.707l-2 2A1 1 0 018 17v-5.586L3.293 6.707A1 1 0 013 6V3z" clip-rule="evenodd" />
             </svg>
-            <span>District:</span>
+            <span>{{ $t('fieldVisits.districtLabel') }}</span>
           </div>
 
           <div
@@ -91,7 +91,7 @@
         <!-- Loading State -->
         <div v-if="isLoading" class="fv-loading-box">
           <div class="fv-spinner" role="status"></div>
-          <h5 class="fv-loading-text">Loading field visits...</h5>
+          <h5 class="fv-loading-text">{{ $t('fieldVisits.loading') }}</h5>
         </div>
 
         <!-- Error State -->
@@ -102,8 +102,8 @@
             </svg>
           </div>
           <h4 class="fv-empty-title">{{ errorMessage }}</h4>
-          <p class="fv-empty-desc">Failed to connect to the backend API. Please try again.</p>
-          <button class="fv-empty-btn" @click="fetchFieldVisits">Retry</button>
+          <p class="fv-empty-desc">{{ $t('fieldVisits.errorDesc') }}</p>
+          <button class="fv-empty-btn" @click="fetchFieldVisits">{{ $t('common.retry') }}</button>
         </div>
 
         <!-- Visits Grid -->
@@ -132,12 +132,12 @@
                     <svg class="fv-badge-icon" viewBox="0 0 20 20" fill="currentColor">
                       <path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd" />
                     </svg>
-                    <span>{{ visit.district || visit.region || 'District' }}</span>
+                    <span>{{ visit.district || visit.region || $t('fieldVisits.districtFallback') }}</span>
                   </span>
 
                   <!-- Category Badge -->
                   <span class="fv-badge fv-badge-category">
-                    {{ visit.schemeType || visit.scheme || visit.category || 'Scheme' }}
+                    {{ visit.schemeType || visit.scheme || visit.category || $t('fieldVisits.schemeFallback') }}
                   </span>
                 </div>
               </div>
@@ -163,7 +163,7 @@
                     <svg class="fv-btn-icon" viewBox="0 0 20 20" fill="currentColor">
                       <path fill-rule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clip-rule="evenodd" />
                     </svg>
-                    <span>More Images</span>
+                    <span>{{ $t('fieldVisits.moreImages') }}</span>
                   </button>
                 </div>
               </div>
@@ -178,9 +178,9 @@
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
             </svg>
           </div>
-          <h4 class="fv-empty-title">No field visits recorded for this district.</h4>
-          <p class="fv-empty-desc">Try choosing another district from the filter dropdown above.</p>
-          <button class="fv-empty-btn" @click="selectDistrict('ALL')">Show All Districts</button>
+          <h4 class="fv-empty-title">{{ $t('fieldVisits.noVisitsTitle') }}</h4>
+          <p class="fv-empty-desc">{{ $t('fieldVisits.noVisitsDesc') }}</p>
+          <button class="fv-empty-btn" @click="selectDistrict('ALL')">{{ $t('fieldVisits.showAllDistricts') }}</button>
         </div>
       </div>
     </section>
@@ -200,10 +200,10 @@
                 <svg class="fv-badge-icon" viewBox="0 0 20 20" fill="currentColor">
                   <path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd" />
                 </svg>
-                <span>{{ activeVisit.district || activeVisit.region || 'District' }}</span>
+                <span>{{ activeVisit.district || activeVisit.region || $t('fieldVisits.districtFallback') }}</span>
               </span>
               <span class="fv-badge fv-badge-category-modal">
-                {{ activeVisit.schemeType || activeVisit.scheme || activeVisit.category || 'Scheme' }}
+                {{ activeVisit.schemeType || activeVisit.scheme || activeVisit.category || $t('fieldVisits.schemeFallback') }}
               </span>
             </div>
 
@@ -212,8 +212,8 @@
               type="button"
               class="fv-modal-close"
               @click="closeImageModal"
-              title="Close modal (Esc)"
-              aria-label="Close"
+              :title="$t('fieldVisits.closeModal')"
+              :aria-label="$t('common.close')"
             >
               <svg viewBox="0 0 20 20" fill="currentColor" class="fv-close-svg">
                 <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
@@ -300,13 +300,16 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from 'vue';
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
+import { useI18n } from 'vue-i18n';
 import axios from 'axios';
 import BaseUrl from '@/services/baseURL';
 
+const { t, locale } = useI18n();
+
 // District filter options
-const districtOptions = [
-  { label: 'All Districts', value: 'ALL' },
+const districtOptions = computed(() => [
+  { label: t('fieldVisits.allDistricts'), value: 'ALL' },
   { label: 'Kurunegala', value: 'Kurunegala' },
   { label: 'Galle', value: 'Galle' },
   { label: 'Batticaloa', value: 'Batticaloa' },
@@ -332,7 +335,7 @@ const districtOptions = [
   { label: 'Kegalle', value: 'Kegalle' },
   { label: 'Puttalam', value: 'Puttalam' },
   { label: 'Hambantota', value: 'Hambantota' }
-];
+]);
 
 const selectedDistrict = ref('ALL');
 const isDistrictDropdownOpen = ref(false);
@@ -348,8 +351,8 @@ const activeVisit = ref(null);
 const activeImageIndex = ref(0);
 
 const selectedDistrictLabel = computed(() => {
-  const match = districtOptions.find(opt => opt.value === selectedDistrict.value);
-  return match ? match.label : 'All Districts';
+  const match = districtOptions.value.find(opt => opt.value === selectedDistrict.value);
+  return match ? match.label : t('fieldVisits.allDistricts');
 });
 
 const toggleDistrictDropdown = () => {
@@ -518,7 +521,9 @@ const fetchFieldVisits = async () => {
   errorMessage.value = '';
   try {
     const apiBase = (BaseUrl.baseUrl || 'http://localhost:8096').replace(/\/$/, '');
-    const response = await axios.get(`${apiBase}/api/v1/field-visits`);
+    const response = await axios.get(`${apiBase}/api/v1/field-visits`, {
+      params: { lang: locale.value }
+    });
     
     let rawList = [];
     if (response.data && Array.isArray(response.data.visits)) {
@@ -548,7 +553,7 @@ const fetchFieldVisits = async () => {
     });
   } catch (error) {
     console.error('Failed to load field visits from API:', error);
-    errorMessage.value = 'Failed to load field visits from the server.';
+    errorMessage.value = t('fieldVisits.errorLoad');
     fieldVisits.value = [];
   } finally {
     isLoading.value = false;
@@ -564,6 +569,10 @@ const filteredVisits = computed(() => {
     const d = (v.district || v.region || '').toLowerCase();
     return d === selectedDistrict.value.toLowerCase();
   });
+});
+
+watch(locale, () => {
+  fetchFieldVisits();
 });
 
 onMounted(() => {

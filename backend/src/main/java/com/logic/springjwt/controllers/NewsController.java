@@ -2,6 +2,7 @@ package com.logic.springjwt.controllers;
 
 import com.logic.springjwt.models.NewsItem;
 import com.logic.springjwt.repository.NewsRepository;
+import com.logic.springjwt.utils.LanguageUtils;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -22,14 +23,34 @@ public class NewsController {
     }
 
     @GetMapping("/public")
+    public ResponseEntity<List<NewsItem>> getActiveNews(
+            @RequestParam(value = "lang", required = false) String lang,
+            @RequestHeader(value = "Accept-Language", required = false) String acceptLanguage
+    ) {
+        String resolvedLang = LanguageUtils.resolveLanguage(lang, acceptLanguage);
+        List<NewsItem> items = newsRepository.findByActiveTrueOrderByCreatedAtDesc();
+        items.forEach(item -> item.applyLanguage(resolvedLang));
+        return ResponseEntity.ok(items);
+    }
+
     public ResponseEntity<List<NewsItem>> getActiveNews() {
-        return ResponseEntity.ok(newsRepository.findByActiveTrueOrderByCreatedAtDesc());
+        return getActiveNews(null, null);
     }
 
     @GetMapping
     @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'CONTENT_ADMIN', 'CONTENT_EDITOR', 'MEDIA_OFFICER')")
+    public ResponseEntity<List<NewsItem>> getAllNews(
+            @RequestParam(value = "lang", required = false) String lang,
+            @RequestHeader(value = "Accept-Language", required = false) String acceptLanguage
+    ) {
+        String resolvedLang = LanguageUtils.resolveLanguage(lang, acceptLanguage);
+        List<NewsItem> items = newsRepository.findAll();
+        items.forEach(item -> item.applyLanguage(resolvedLang));
+        return ResponseEntity.ok(items);
+    }
+
     public ResponseEntity<List<NewsItem>> getAllNews() {
-        return ResponseEntity.ok(newsRepository.findAll());
+        return getAllNews(null, null);
     }
 
     @PostMapping
@@ -48,7 +69,13 @@ public class NewsController {
     public ResponseEntity<NewsItem> updateNews(@PathVariable Long id, @RequestBody NewsItem newsDetails) {
         return newsRepository.findById(id)
                 .map(existingNews -> {
-                    existingNews.setTitle(newsDetails.getTitle());
+                    existingNews.setTitle(newsDetails.getTitleRaw());
+                    if (newsDetails.getTitleSi() != null) {
+                        existingNews.setTitleSi(newsDetails.getTitleSi());
+                    }
+                    if (newsDetails.getTitleTa() != null) {
+                        existingNews.setTitleTa(newsDetails.getTitleTa());
+                    }
                     existingNews.setLinkUrl(newsDetails.getLinkUrl());
                     existingNews.setActive(newsDetails.isActive());
                     NewsItem updatedNews = newsRepository.save(existingNews);

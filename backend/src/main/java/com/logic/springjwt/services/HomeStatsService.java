@@ -39,21 +39,116 @@ public class HomeStatsService {
     public HomeStats updateHomeStats(HomeStats updated) {
         HomeStats stats = homeStatsRepository.findFirstByOrderByIdAsc().orElseGet(this::initDefaultStats);
 
-        if (updated.getRefinanceBeneficiaries() != null && !updated.getRefinanceBeneficiaries().trim().isEmpty()) {
-            stats.setRefinanceBeneficiaries(updated.getRefinanceBeneficiaries().trim());
+        if (updated.getRefinanceBeneficiariesRaw() != null && !updated.getRefinanceBeneficiariesRaw().trim().isEmpty()) {
+            stats.setRefinanceBeneficiaries(updated.getRefinanceBeneficiariesRaw().trim());
         }
-        if (updated.getInterestSubsidies() != null && !updated.getInterestSubsidies().trim().isEmpty()) {
-            stats.setInterestSubsidies(updated.getInterestSubsidies().trim());
+        if (updated.getRefinanceBeneficiariesSi() != null) {
+            stats.setRefinanceBeneficiariesSi(updated.getRefinanceBeneficiariesSi().trim());
         }
-        if (updated.getPartnerBanks() != null && !updated.getPartnerBanks().trim().isEmpty()) {
-            stats.setPartnerBanks(updated.getPartnerBanks().trim());
+        if (updated.getRefinanceBeneficiariesTa() != null) {
+            stats.setRefinanceBeneficiariesTa(updated.getRefinanceBeneficiariesTa().trim());
         }
-        if (updated.getActiveLoanSchemes() != null && !updated.getActiveLoanSchemes().trim().isEmpty()) {
-            stats.setActiveLoanSchemes(updated.getActiveLoanSchemes().trim());
+
+        if (updated.getInterestSubsidiesRaw() != null && !updated.getInterestSubsidiesRaw().trim().isEmpty()) {
+            stats.setInterestSubsidies(updated.getInterestSubsidiesRaw().trim());
         }
-        String funds = updated.getTotalFundsDisbursed() != null ? updated.getTotalFundsDisbursed() : updated.getTotalFundDisbursed();
+        if (updated.getInterestSubsidiesSi() != null) {
+            stats.setInterestSubsidiesSi(updated.getInterestSubsidiesSi().trim());
+        }
+        if (updated.getInterestSubsidiesTa() != null) {
+            stats.setInterestSubsidiesTa(updated.getInterestSubsidiesTa().trim());
+        }
+
+        if (updated.getPartnerBanksRaw() != null && !updated.getPartnerBanksRaw().trim().isEmpty()) {
+            stats.setPartnerBanks(updated.getPartnerBanksRaw().trim());
+        }
+        if (updated.getPartnerBanksSi() != null) {
+            stats.setPartnerBanksSi(updated.getPartnerBanksSi().trim());
+        }
+        if (updated.getPartnerBanksTa() != null) {
+            stats.setPartnerBanksTa(updated.getPartnerBanksTa().trim());
+        }
+
+        if (updated.getActiveLoanSchemesRaw() != null && !updated.getActiveLoanSchemesRaw().trim().isEmpty()) {
+            stats.setActiveLoanSchemes(updated.getActiveLoanSchemesRaw().trim());
+        }
+        if (updated.getActiveLoanSchemesSi() != null) {
+            stats.setActiveLoanSchemesSi(updated.getActiveLoanSchemesSi().trim());
+        }
+        if (updated.getActiveLoanSchemesTa() != null) {
+            stats.setActiveLoanSchemesTa(updated.getActiveLoanSchemesTa().trim());
+        }
+
+        String funds = updated.getTotalFundsDisbursedRaw();
         if (funds != null && !funds.trim().isEmpty()) {
             stats.setTotalFundsDisbursed(funds.trim());
+        }
+        if (updated.getTotalFundsDisbursedSi() != null) {
+            stats.setTotalFundsDisbursedSi(updated.getTotalFundsDisbursedSi().trim());
+        }
+        if (updated.getTotalFundsDisbursedTa() != null) {
+            stats.setTotalFundsDisbursedTa(updated.getTotalFundsDisbursedTa().trim());
+        }
+
+        // Update optional localized section title and metric labels
+        if (updated.getSectionTitleRaw() != null) {
+            stats.setSectionTitle(updated.getSectionTitleRaw().trim());
+        }
+        if (updated.getSectionTitleSi() != null) {
+            stats.setSectionTitleSi(updated.getSectionTitleSi().trim());
+        }
+        if (updated.getSectionTitleTa() != null) {
+            stats.setSectionTitleTa(updated.getSectionTitleTa().trim());
+        }
+
+        if (updated.getRefinanceBeneficiariesLabelRaw() != null) {
+            stats.setRefinanceBeneficiariesLabel(updated.getRefinanceBeneficiariesLabelRaw().trim());
+        }
+        if (updated.getRefinanceBeneficiariesLabelSi() != null) {
+            stats.setRefinanceBeneficiariesLabelSi(updated.getRefinanceBeneficiariesLabelSi().trim());
+        }
+        if (updated.getRefinanceBeneficiariesLabelTa() != null) {
+            stats.setRefinanceBeneficiariesLabelTa(updated.getRefinanceBeneficiariesLabelTa().trim());
+        }
+
+        if (updated.getInterestSubsidiesLabelRaw() != null) {
+            stats.setInterestSubsidiesLabel(updated.getInterestSubsidiesLabelRaw().trim());
+        }
+        if (updated.getInterestSubsidiesLabelSi() != null) {
+            stats.setInterestSubsidiesLabelSi(updated.getInterestSubsidiesLabelSi().trim());
+        }
+        if (updated.getInterestSubsidiesLabelTa() != null) {
+            stats.setInterestSubsidiesLabelTa(updated.getInterestSubsidiesLabelTa().trim());
+        }
+
+        if (updated.getPartnerBanksLabelRaw() != null) {
+            stats.setPartnerBanksLabel(updated.getPartnerBanksLabelRaw().trim());
+        }
+        if (updated.getPartnerBanksLabelSi() != null) {
+            stats.setPartnerBanksLabelSi(updated.getPartnerBanksLabelSi().trim());
+        }
+        if (updated.getPartnerBanksLabelTa() != null) {
+            stats.setPartnerBanksLabelTa(updated.getPartnerBanksLabelTa().trim());
+        }
+
+        if (updated.getActiveLoanSchemesLabelRaw() != null) {
+            stats.setActiveLoanSchemesLabel(updated.getActiveLoanSchemesLabelRaw().trim());
+        }
+        if (updated.getActiveLoanSchemesLabelSi() != null) {
+            stats.setActiveLoanSchemesLabelSi(updated.getActiveLoanSchemesLabelSi().trim());
+        }
+        if (updated.getActiveLoanSchemesLabelTa() != null) {
+            stats.setActiveLoanSchemesLabelTa(updated.getActiveLoanSchemesLabelTa().trim());
+        }
+
+        if (updated.getTotalFundsDisbursedLabelRaw() != null) {
+            stats.setTotalFundsDisbursedLabel(updated.getTotalFundsDisbursedLabelRaw().trim());
+        }
+        if (updated.getTotalFundsDisbursedLabelSi() != null) {
+            stats.setTotalFundsDisbursedLabelSi(updated.getTotalFundsDisbursedLabelSi().trim());
+        }
+        if (updated.getTotalFundsDisbursedLabelTa() != null) {
+            stats.setTotalFundsDisbursedLabelTa(updated.getTotalFundsDisbursedLabelTa().trim());
         }
 
         stats.setUpdatedAt(LocalDateTime.now());

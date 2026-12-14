@@ -91,7 +91,7 @@
               <div class="footer-helpline-wrapper mt-3 rounded-2xl overflow-hidden shadow-md border border-teal-500/30">
                 <img
                   src="../../assets/footerimg.jpg"
-                  alt="1904 Government Information Center Helpline"
+                  :alt="$t('footer.helplineAlt')"
                   class="footer-helpline-img w-full max-w-[220px] h-auto object-contain hover:scale-105 transition-transform duration-300"
                 />
               </div>
@@ -377,6 +377,9 @@
 </style>
 
 <script>
+import { getIntlLocale } from '@/i18n';
+import { siteSettingsState } from '@/services/settingsService';
+
 export default {
   props: {},
 
@@ -388,9 +391,16 @@ export default {
   },
 
   computed: {
+    siteSettings() {
+      return siteSettingsState.data || {};
+    },
     lastUpdated() {
+      if (this.siteSettings.lastUpdated) {
+        return this.siteSettings.lastUpdated;
+      }
       const options = { day: 'numeric', month: 'long', year: 'numeric' };
-      return new Date().toLocaleDateString('en-GB', options);
+      const intlLocale = getIntlLocale(this.$i18n ? this.$i18n.locale : 'en');
+      return new Date().toLocaleDateString(intlLocale, options);
     },
   },
 

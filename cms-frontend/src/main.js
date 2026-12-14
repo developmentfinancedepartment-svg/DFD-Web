@@ -5,6 +5,7 @@ import { createApp } from "vue";
 import { createPinia } from "pinia";
 import App from "./App.vue";
 import router from "./router";
+import i18n from "./i18n";
 import Login from "./components/Login.vue";
 import NavigationBar from "./components/NavigationBar.vue";
 import Footer from "./components/Footer.vue";
@@ -18,6 +19,7 @@ const app = createApp(App);
 
 app.use(createPinia());
 app.use(router);
+app.use(i18n);
 app.config.globalProperties.$axios = axios;
 app.component("Logging", Login);
 app.component("NavBar", NavigationBar);

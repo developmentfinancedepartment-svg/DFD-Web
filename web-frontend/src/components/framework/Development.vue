@@ -13,7 +13,7 @@
           <!-- Image Column -->
           <div class="image-col">
             <div class="img-wrapper">
-              <img src="../../assets/service.png" alt="Section Image" />
+              <img src="../../assets/national-emblem.svg" alt="Section Image" />
             </div>
           </div>
 
@@ -30,7 +30,7 @@
               <div class="systems-grid">
                 <a href="" target="_blank" class="system-link-card">
                   <div class="system-img">
-                    <img src="../../assets/service.png" alt="" />
+                    <img src="../../assets/national-emblem.svg" alt="" />
                   </div>
                   <div class="system-info">
                     <p>your text</p>
@@ -39,7 +39,7 @@
                 
                 <a href="" target="_blank" class="system-link-card">
                   <div class="system-img">
-                    <img src="../../assets/service.png" alt="" />
+                    <img src="../../assets/national-emblem.svg" alt="" />
                   </div>
                   <div class="system-info">
                     <p>your text</p>
@@ -48,7 +48,7 @@
 
                 <a href="" target="_blank" class="system-link-card">
                   <div class="system-img">
-                    <img src="../../assets/service.png" alt="PED MIS" />
+                    <img src="../../assets/national-emblem.svg" alt="PED MIS" />
                   </div>
                   <div class="system-info">
                     <p>your text</p>

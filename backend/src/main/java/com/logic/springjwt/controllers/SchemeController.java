@@ -3,6 +3,7 @@ package com.logic.springjwt.controllers;
 import com.logic.springjwt.models.Scheme;
 import com.logic.springjwt.repository.SchemeRepository;
 import com.logic.springjwt.security.services.AuditLogService;
+import com.logic.springjwt.utils.LanguageUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -36,29 +37,67 @@ public class SchemeController {
     }
 
     @GetMapping("/public")
+    public ResponseEntity<List<Scheme>> getActiveSchemes(
+            @RequestParam(value = "lang", required = false) String lang,
+            @RequestHeader(value = "Accept-Language", required = false) String acceptLanguage
+    ) {
+        String resolvedLang = LanguageUtils.resolveLanguage(lang, acceptLanguage);
+        List<Scheme> schemes = schemeRepository.findPublicSchemes();
+        schemes.forEach(s -> s.applyLanguage(resolvedLang));
+        return ResponseEntity.ok(schemes);
+    }
+
     public ResponseEntity<List<Scheme>> getActiveSchemes() {
-        return ResponseEntity.ok(schemeRepository.findPublicSchemes());
+        return getActiveSchemes(null, null);
     }
 
     @GetMapping("/public/{id}")
-    public ResponseEntity<Scheme> getPublicSchemeById(@PathVariable Long id) {
+    public ResponseEntity<Scheme> getPublicSchemeById(
+            @PathVariable Long id,
+            @RequestParam(value = "lang", required = false) String lang,
+            @RequestHeader(value = "Accept-Language", required = false) String acceptLanguage
+    ) {
+        String resolvedLang = LanguageUtils.resolveLanguage(lang, acceptLanguage);
         return schemeRepository.findById(id)
                 .filter(s -> !"DRAFT".equalsIgnoreCase(s.getStatus()))
-                .map(ResponseEntity::ok)
+                .map(s -> ResponseEntity.ok(s.applyLanguage(resolvedLang)))
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
+    public ResponseEntity<Scheme> getPublicSchemeById(Long id) {
+        return getPublicSchemeById(id, null, null);
+    }
+
     @GetMapping("/{id}")
-    public ResponseEntity<Scheme> getSchemeById(@PathVariable Long id) {
+    public ResponseEntity<Scheme> getSchemeById(
+            @PathVariable Long id,
+            @RequestParam(value = "lang", required = false) String lang,
+            @RequestHeader(value = "Accept-Language", required = false) String acceptLanguage
+    ) {
+        String resolvedLang = LanguageUtils.resolveLanguage(lang, acceptLanguage);
         return schemeRepository.findById(id)
-                .map(ResponseEntity::ok)
+                .map(s -> ResponseEntity.ok(s.applyLanguage(resolvedLang)))
                 .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    public ResponseEntity<Scheme> getSchemeById(Long id) {
+        return getSchemeById(id, null, null);
     }
 
     @GetMapping
     @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'CONTENT_ADMIN', 'CONTENT_EDITOR')")
+    public ResponseEntity<List<Scheme>> getAllSchemes(
+            @RequestParam(value = "lang", required = false) String lang,
+            @RequestHeader(value = "Accept-Language", required = false) String acceptLanguage
+    ) {
+        String resolvedLang = LanguageUtils.resolveLanguage(lang, acceptLanguage);
+        List<Scheme> schemes = schemeRepository.findAll();
+        schemes.forEach(s -> s.applyLanguage(resolvedLang));
+        return ResponseEntity.ok(schemes);
+    }
+
     public ResponseEntity<List<Scheme>> getAllSchemes() {
-        return ResponseEntity.ok(schemeRepository.findAll());
+        return getAllSchemes(null, null);
     }
 
     private String stripCitations(String text) {
@@ -70,30 +109,83 @@ public class SchemeController {
 
     private void sanitizeScheme(Scheme scheme) {
         if (scheme == null) return;
-        scheme.setTitle(stripCitations(scheme.getTitle()));
-        scheme.setDescription(stripCitations(scheme.getDescription()));
-        scheme.setPurpose(stripCitations(scheme.getPurpose()));
-        scheme.setEligibility(stripCitations(scheme.getEligibility()));
-        scheme.setBeneficiaries(stripCitations(scheme.getBeneficiaries()));
-        scheme.setRequirements(stripCitations(scheme.getRequirements()));
-        scheme.setMaxAmount(stripCitations(scheme.getMaxAmount()));
-        scheme.setMaxLoanSubtext(stripCitations(scheme.getMaxLoanSubtext()));
-        scheme.setInterestRate(stripCitations(scheme.getInterestRate()));
-        scheme.setInterestSubtext(stripCitations(scheme.getInterestSubtext()));
-        scheme.setSubsidyBadge(stripCitations(scheme.getSubsidyBadge()));
-        scheme.setRateFootnote(stripCitations(scheme.getRateFootnote()));
-        scheme.setRepaymentPeriod(stripCitations(scheme.getRepaymentPeriod()));
-        scheme.setRepaymentSubtext(stripCitations(scheme.getRepaymentSubtext()));
-        scheme.setGracePeriod(stripCitations(scheme.getGracePeriod()));
-        scheme.setGraceSubtext(stripCitations(scheme.getGraceSubtext()));
-        scheme.setGracePeriodLabel(stripCitations(scheme.getGracePeriodLabel()));
-        scheme.setNatureOfLoan(stripCitations(scheme.getNatureOfLoan()));
-        scheme.setSubsidyDetails(stripCitations(scheme.getSubsidyDetails()));
-        scheme.setImplementationArrangements(stripCitations(scheme.getImplementationArrangements()));
+        scheme.setTitle(stripCitations(scheme.getTitleRaw()));
+        scheme.setTitleSi(stripCitations(scheme.getTitleSi()));
+        scheme.setTitleTa(stripCitations(scheme.getTitleTa()));
+        scheme.setCategory(stripCitations(scheme.getCategoryRaw()));
+        scheme.setCategorySi(stripCitations(scheme.getCategorySi()));
+        scheme.setCategoryTa(stripCitations(scheme.getCategoryTa()));
+        scheme.setDescription(stripCitations(scheme.getDescriptionRaw()));
+        scheme.setDescriptionSi(stripCitations(scheme.getDescriptionSi()));
+        scheme.setDescriptionTa(stripCitations(scheme.getDescriptionTa()));
+        scheme.setTerms(stripCitations(scheme.getTermsRaw()));
+        scheme.setTermsSi(stripCitations(scheme.getTermsSi()));
+        scheme.setTermsTa(stripCitations(scheme.getTermsTa()));
+        scheme.setPurpose(stripCitations(scheme.getPurposeRaw()));
+        scheme.setPurposeSi(stripCitations(scheme.getPurposeSi()));
+        scheme.setPurposeTa(stripCitations(scheme.getPurposeTa()));
+        scheme.setEligibility(stripCitations(scheme.getEligibilityRaw()));
+        scheme.setEligibilitySi(stripCitations(scheme.getEligibilitySi()));
+        scheme.setEligibilityTa(stripCitations(scheme.getEligibilityTa()));
+        scheme.setBeneficiaries(stripCitations(scheme.getBeneficiariesRaw()));
+        scheme.setBeneficiariesSi(stripCitations(scheme.getBeneficiariesSi()));
+        scheme.setBeneficiariesTa(stripCitations(scheme.getBeneficiariesTa()));
+        scheme.setRequirements(stripCitations(scheme.getRequirementsRaw()));
+        scheme.setRequirementsSi(stripCitations(scheme.getRequirementsSi()));
+        scheme.setRequirementsTa(stripCitations(scheme.getRequirementsTa()));
+        scheme.setParticipatingBanks(stripCitations(scheme.getParticipatingBanksRaw()));
+        scheme.setParticipatingBanksSi(stripCitations(scheme.getParticipatingBanksSi()));
+        scheme.setParticipatingBanksTa(stripCitations(scheme.getParticipatingBanksTa()));
+        scheme.setMaxAmount(stripCitations(scheme.getMaxAmountRaw()));
+        scheme.setMaxAmountSi(stripCitations(scheme.getMaxAmountSi()));
+        scheme.setMaxAmountTa(stripCitations(scheme.getMaxAmountTa()));
+        scheme.setMaxLoanSubtext(stripCitations(scheme.getMaxLoanSubtextRaw()));
+        scheme.setMaxLoanSubtextSi(stripCitations(scheme.getMaxLoanSubtextSi()));
+        scheme.setMaxLoanSubtextTa(stripCitations(scheme.getMaxLoanSubtextTa()));
+        scheme.setInterestRate(stripCitations(scheme.getInterestRateRaw()));
+        scheme.setInterestRateSi(stripCitations(scheme.getInterestRateSi()));
+        scheme.setInterestRateTa(stripCitations(scheme.getInterestRateTa()));
+        scheme.setInterestSubtext(stripCitations(scheme.getInterestSubtextRaw()));
+        scheme.setInterestSubtextSi(stripCitations(scheme.getInterestSubtextSi()));
+        scheme.setInterestSubtextTa(stripCitations(scheme.getInterestSubtextTa()));
+        scheme.setSubsidyBadge(stripCitations(scheme.getSubsidyBadgeRaw()));
+        scheme.setSubsidyBadgeSi(stripCitations(scheme.getSubsidyBadgeSi()));
+        scheme.setSubsidyBadgeTa(stripCitations(scheme.getSubsidyBadgeTa()));
+        scheme.setRateFootnote(stripCitations(scheme.getRateFootnoteRaw()));
+        scheme.setRateFootnoteSi(stripCitations(scheme.getRateFootnoteSi()));
+        scheme.setRateFootnoteTa(stripCitations(scheme.getRateFootnoteTa()));
+        scheme.setRepaymentPeriod(stripCitations(scheme.getRepaymentPeriodRaw()));
+        scheme.setRepaymentPeriodSi(stripCitations(scheme.getRepaymentPeriodSi()));
+        scheme.setRepaymentPeriodTa(stripCitations(scheme.getRepaymentPeriodTa()));
+        scheme.setRepaymentSubtext(stripCitations(scheme.getRepaymentSubtextRaw()));
+        scheme.setRepaymentSubtextSi(stripCitations(scheme.getRepaymentSubtextSi()));
+        scheme.setRepaymentSubtextTa(stripCitations(scheme.getRepaymentSubtextTa()));
+        scheme.setGracePeriod(stripCitations(scheme.getGracePeriodRaw()));
+        scheme.setGracePeriodSi(stripCitations(scheme.getGracePeriodSi()));
+        scheme.setGracePeriodTa(stripCitations(scheme.getGracePeriodTa()));
+        scheme.setGraceSubtext(stripCitations(scheme.getGraceSubtextRaw()));
+        scheme.setGraceSubtextSi(stripCitations(scheme.getGraceSubtextSi()));
+        scheme.setGraceSubtextTa(stripCitations(scheme.getGraceSubtextTa()));
+        scheme.setGracePeriodLabel(stripCitations(scheme.getGracePeriodLabelRaw()));
+        scheme.setGracePeriodLabelSi(stripCitations(scheme.getGracePeriodLabelSi()));
+        scheme.setGracePeriodLabelTa(stripCitations(scheme.getGracePeriodLabelTa()));
+        scheme.setNatureOfLoan(stripCitations(scheme.getNatureOfLoanRaw()));
+        scheme.setNatureOfLoanSi(stripCitations(scheme.getNatureOfLoanSi()));
+        scheme.setNatureOfLoanTa(stripCitations(scheme.getNatureOfLoanTa()));
+        scheme.setSubsidyDetails(stripCitations(scheme.getSubsidyDetailsRaw()));
+        scheme.setSubsidyDetailsSi(stripCitations(scheme.getSubsidyDetailsSi()));
+        scheme.setSubsidyDetailsTa(stripCitations(scheme.getSubsidyDetailsTa()));
+        scheme.setImplementationArrangements(stripCitations(scheme.getImplementationArrangementsRaw()));
+        scheme.setImplementationArrangementsSi(stripCitations(scheme.getImplementationArrangementsSi()));
+        scheme.setImplementationArrangementsTa(stripCitations(scheme.getImplementationArrangementsTa()));
         scheme.setOperationalArrangements(stripCitations(scheme.getOperationalArrangements()));
         scheme.setOperationalCostNote(stripCitations(scheme.getOperationalCostNote()));
-        scheme.setOtherInitiatives(stripCitations(scheme.getOtherInitiatives()));
-        scheme.setContactInfo(stripCitations(scheme.getContactInfo()));
+        scheme.setOtherInitiatives(stripCitations(scheme.getOtherInitiativesRaw()));
+        scheme.setOtherInitiativesSi(stripCitations(scheme.getOtherInitiativesSi()));
+        scheme.setOtherInitiativesTa(stripCitations(scheme.getOtherInitiativesTa()));
+        scheme.setContactInfo(stripCitations(scheme.getContactInfoRaw()));
+        scheme.setContactInfoSi(stripCitations(scheme.getContactInfoSi()));
+        scheme.setContactInfoTa(stripCitations(scheme.getContactInfoTa()));
     }
 
     @PostMapping
@@ -109,11 +201,21 @@ public class SchemeController {
         if (scheme.getShowOtherBadge() == null) {
             scheme.setShowOtherBadge(false);
         }
-        // Ensure subsidyBadge and legacy subsidyDetails are synchronized
-        if (scheme.getSubsidyBadge() != null) {
-            scheme.setSubsidyDetails(scheme.getSubsidyBadge());
-        } else if (scheme.getSubsidyDetails() != null) {
-            scheme.setSubsidyBadge(scheme.getSubsidyDetails());
+        // Ensure subsidyBadge and legacy subsidyDetails are synchronized (EN, SI, TA)
+        if (scheme.getSubsidyBadgeRaw() != null) {
+            scheme.setSubsidyDetails(scheme.getSubsidyBadgeRaw());
+        } else if (scheme.getSubsidyDetailsRaw() != null) {
+            scheme.setSubsidyBadge(scheme.getSubsidyDetailsRaw());
+        }
+        if (scheme.getSubsidyBadgeSi() != null) {
+            scheme.setSubsidyDetailsSi(scheme.getSubsidyBadgeSi());
+        } else if (scheme.getSubsidyDetailsSi() != null) {
+            scheme.setSubsidyBadgeSi(scheme.getSubsidyDetailsSi());
+        }
+        if (scheme.getSubsidyBadgeTa() != null) {
+            scheme.setSubsidyDetailsTa(scheme.getSubsidyBadgeTa());
+        } else if (scheme.getSubsidyDetailsTa() != null) {
+            scheme.setSubsidyBadgeTa(scheme.getSubsidyDetailsTa());
         }
         sanitizeScheme(scheme);
         Scheme savedScheme = schemeRepository.save(scheme);
@@ -128,54 +230,115 @@ public class SchemeController {
     public ResponseEntity<Scheme> updateScheme(@PathVariable Long id, @RequestBody Scheme schemeDetails) {
         return schemeRepository.findById(id)
                 .map(existingScheme -> {
-                    existingScheme.setTitle(schemeDetails.getTitle());
-                    existingScheme.setCategory(schemeDetails.getCategory());
+                    existingScheme.setTitle(schemeDetails.getTitleRaw());
+                    if (schemeDetails.getTitleSi() != null) existingScheme.setTitleSi(schemeDetails.getTitleSi());
+                    if (schemeDetails.getTitleTa() != null) existingScheme.setTitleTa(schemeDetails.getTitleTa());
+                    existingScheme.setCategory(schemeDetails.getCategoryRaw());
+                    if (schemeDetails.getCategorySi() != null) existingScheme.setCategorySi(schemeDetails.getCategorySi());
+                    if (schemeDetails.getCategoryTa() != null) existingScheme.setCategoryTa(schemeDetails.getCategoryTa());
                     existingScheme.setSchemeType(schemeDetails.getSchemeType() != null ? schemeDetails.getSchemeType() : "LOAN");
-                    existingScheme.setMaxAmount(schemeDetails.getMaxAmount());
-                    existingScheme.setMaxLoanSubtext(schemeDetails.getMaxLoanSubtext());
-                    existingScheme.setInterestRate(schemeDetails.getInterestRate());
-                    existingScheme.setInterestSubtext(schemeDetails.getInterestSubtext());
-                    // Keep subsidyBadge and legacy subsidyDetails unified and synchronized
-                    String unifiedBadge = schemeDetails.getSubsidyBadge();
+                    existingScheme.setMaxAmount(schemeDetails.getMaxAmountRaw());
+                    if (schemeDetails.getMaxAmountSi() != null) existingScheme.setMaxAmountSi(schemeDetails.getMaxAmountSi());
+                    if (schemeDetails.getMaxAmountTa() != null) existingScheme.setMaxAmountTa(schemeDetails.getMaxAmountTa());
+                    existingScheme.setMaxLoanSubtext(schemeDetails.getMaxLoanSubtextRaw());
+                    if (schemeDetails.getMaxLoanSubtextSi() != null) existingScheme.setMaxLoanSubtextSi(schemeDetails.getMaxLoanSubtextSi());
+                    if (schemeDetails.getMaxLoanSubtextTa() != null) existingScheme.setMaxLoanSubtextTa(schemeDetails.getMaxLoanSubtextTa());
+                    existingScheme.setInterestRate(schemeDetails.getInterestRateRaw());
+                    if (schemeDetails.getInterestRateSi() != null) existingScheme.setInterestRateSi(schemeDetails.getInterestRateSi());
+                    if (schemeDetails.getInterestRateTa() != null) existingScheme.setInterestRateTa(schemeDetails.getInterestRateTa());
+                    existingScheme.setInterestSubtext(schemeDetails.getInterestSubtextRaw());
+                    if (schemeDetails.getInterestSubtextSi() != null) existingScheme.setInterestSubtextSi(schemeDetails.getInterestSubtextSi());
+                    if (schemeDetails.getInterestSubtextTa() != null) existingScheme.setInterestSubtextTa(schemeDetails.getInterestSubtextTa());
+                    // Keep subsidyBadge and legacy subsidyDetails unified and synchronized (EN, SI, TA)
+                    String unifiedBadge = schemeDetails.getSubsidyBadgeRaw();
                     if (unifiedBadge != null) {
                         existingScheme.setSubsidyBadge(unifiedBadge);
                         existingScheme.setSubsidyDetails(unifiedBadge);
-                    } else if (schemeDetails.getSubsidyDetails() != null) {
-                        existingScheme.setSubsidyBadge(schemeDetails.getSubsidyDetails());
-                        existingScheme.setSubsidyDetails(schemeDetails.getSubsidyDetails());
+                    } else if (schemeDetails.getSubsidyDetailsRaw() != null) {
+                        existingScheme.setSubsidyBadge(schemeDetails.getSubsidyDetailsRaw());
+                        existingScheme.setSubsidyDetails(schemeDetails.getSubsidyDetailsRaw());
                     } else {
                         existingScheme.setSubsidyBadge(null);
                         existingScheme.setSubsidyDetails(null);
                     }
-                    existingScheme.setRateFootnote(schemeDetails.getRateFootnote());
-                    existingScheme.setNatureOfLoan(schemeDetails.getNatureOfLoan());
-                    existingScheme.setDescription(schemeDetails.getDescription());
+                    String unifiedBadgeSi = schemeDetails.getSubsidyBadgeSi() != null ? schemeDetails.getSubsidyBadgeSi() : schemeDetails.getSubsidyDetailsSi();
+                    if (unifiedBadgeSi != null) {
+                        existingScheme.setSubsidyBadgeSi(unifiedBadgeSi);
+                        existingScheme.setSubsidyDetailsSi(unifiedBadgeSi);
+                    }
+                    String unifiedBadgeTa = schemeDetails.getSubsidyBadgeTa() != null ? schemeDetails.getSubsidyBadgeTa() : schemeDetails.getSubsidyDetailsTa();
+                    if (unifiedBadgeTa != null) {
+                        existingScheme.setSubsidyBadgeTa(unifiedBadgeTa);
+                        existingScheme.setSubsidyDetailsTa(unifiedBadgeTa);
+                    }
+                    existingScheme.setRateFootnote(schemeDetails.getRateFootnoteRaw());
+                    if (schemeDetails.getRateFootnoteSi() != null) existingScheme.setRateFootnoteSi(schemeDetails.getRateFootnoteSi());
+                    if (schemeDetails.getRateFootnoteTa() != null) existingScheme.setRateFootnoteTa(schemeDetails.getRateFootnoteTa());
+                    existingScheme.setNatureOfLoan(schemeDetails.getNatureOfLoanRaw());
+                    if (schemeDetails.getNatureOfLoanSi() != null) existingScheme.setNatureOfLoanSi(schemeDetails.getNatureOfLoanSi());
+                    if (schemeDetails.getNatureOfLoanTa() != null) existingScheme.setNatureOfLoanTa(schemeDetails.getNatureOfLoanTa());
+                    existingScheme.setDescription(schemeDetails.getDescriptionRaw());
+                    if (schemeDetails.getDescriptionSi() != null) existingScheme.setDescriptionSi(schemeDetails.getDescriptionSi());
+                    if (schemeDetails.getDescriptionTa() != null) existingScheme.setDescriptionTa(schemeDetails.getDescriptionTa());
+                    if (schemeDetails.getTermsRaw() != null) existingScheme.setTerms(schemeDetails.getTermsRaw());
+                    if (schemeDetails.getTermsSi() != null) existingScheme.setTermsSi(schemeDetails.getTermsSi());
+                    if (schemeDetails.getTermsTa() != null) existingScheme.setTermsTa(schemeDetails.getTermsTa());
                     existingScheme.setIcon(schemeDetails.getIcon());
                     if (schemeDetails.getStatus() != null && !schemeDetails.getStatus().trim().isEmpty()) {
                         existingScheme.setStatus(schemeDetails.getStatus());
                     } else {
                         existingScheme.setActive(schemeDetails.isActive());
                     }
-                    existingScheme.setRepaymentPeriod(schemeDetails.getRepaymentPeriod());
-                    existingScheme.setRepaymentSubtext(schemeDetails.getRepaymentSubtext());
-                    existingScheme.setGracePeriod(schemeDetails.getGracePeriod());
-                    existingScheme.setGraceSubtext(schemeDetails.getGraceSubtext());
-                    existingScheme.setGracePeriodLabel(schemeDetails.getGracePeriodLabel());
-                    existingScheme.setPurpose(schemeDetails.getPurpose());
-                    existingScheme.setEligibility(schemeDetails.getEligibility());
-                    existingScheme.setParticipatingBanks(schemeDetails.getParticipatingBanks());
-                    existingScheme.setBeneficiaries(schemeDetails.getBeneficiaries());
-                    existingScheme.setRequirements(schemeDetails.getRequirements());
+                    existingScheme.setRepaymentPeriod(schemeDetails.getRepaymentPeriodRaw());
+                    if (schemeDetails.getRepaymentPeriodSi() != null) existingScheme.setRepaymentPeriodSi(schemeDetails.getRepaymentPeriodSi());
+                    if (schemeDetails.getRepaymentPeriodTa() != null) existingScheme.setRepaymentPeriodTa(schemeDetails.getRepaymentPeriodTa());
+                    existingScheme.setRepaymentSubtext(schemeDetails.getRepaymentSubtextRaw());
+                    if (schemeDetails.getRepaymentSubtextSi() != null) existingScheme.setRepaymentSubtextSi(schemeDetails.getRepaymentSubtextSi());
+                    if (schemeDetails.getRepaymentSubtextTa() != null) existingScheme.setRepaymentSubtextTa(schemeDetails.getRepaymentSubtextTa());
+                    existingScheme.setGracePeriod(schemeDetails.getGracePeriodRaw());
+                    if (schemeDetails.getGracePeriodSi() != null) existingScheme.setGracePeriodSi(schemeDetails.getGracePeriodSi());
+                    if (schemeDetails.getGracePeriodTa() != null) existingScheme.setGracePeriodTa(schemeDetails.getGracePeriodTa());
+                    existingScheme.setGraceSubtext(schemeDetails.getGraceSubtextRaw());
+                    if (schemeDetails.getGraceSubtextSi() != null) existingScheme.setGraceSubtextSi(schemeDetails.getGraceSubtextSi());
+                    if (schemeDetails.getGraceSubtextTa() != null) existingScheme.setGraceSubtextTa(schemeDetails.getGraceSubtextTa());
+                    existingScheme.setGracePeriodLabel(schemeDetails.getGracePeriodLabelRaw());
+                    if (schemeDetails.getGracePeriodLabelSi() != null) existingScheme.setGracePeriodLabelSi(schemeDetails.getGracePeriodLabelSi());
+                    if (schemeDetails.getGracePeriodLabelTa() != null) existingScheme.setGracePeriodLabelTa(schemeDetails.getGracePeriodLabelTa());
+                    existingScheme.setPurpose(schemeDetails.getPurposeRaw());
+                    if (schemeDetails.getPurposeSi() != null) existingScheme.setPurposeSi(schemeDetails.getPurposeSi());
+                    if (schemeDetails.getPurposeTa() != null) existingScheme.setPurposeTa(schemeDetails.getPurposeTa());
+                    existingScheme.setEligibility(schemeDetails.getEligibilityRaw());
+                    if (schemeDetails.getEligibilitySi() != null) existingScheme.setEligibilitySi(schemeDetails.getEligibilitySi());
+                    if (schemeDetails.getEligibilityTa() != null) existingScheme.setEligibilityTa(schemeDetails.getEligibilityTa());
+                    existingScheme.setParticipatingBanks(schemeDetails.getParticipatingBanksRaw());
+                    if (schemeDetails.getParticipatingBanksSi() != null) existingScheme.setParticipatingBanksSi(schemeDetails.getParticipatingBanksSi());
+                    if (schemeDetails.getParticipatingBanksTa() != null) existingScheme.setParticipatingBanksTa(schemeDetails.getParticipatingBanksTa());
+                    existingScheme.setBeneficiaries(schemeDetails.getBeneficiariesRaw());
+                    if (schemeDetails.getBeneficiariesSi() != null) existingScheme.setBeneficiariesSi(schemeDetails.getBeneficiariesSi());
+                    if (schemeDetails.getBeneficiariesTa() != null) existingScheme.setBeneficiariesTa(schemeDetails.getBeneficiariesTa());
+                    existingScheme.setRequirements(schemeDetails.getRequirementsRaw());
+                    if (schemeDetails.getRequirementsSi() != null) existingScheme.setRequirementsSi(schemeDetails.getRequirementsSi());
+                    if (schemeDetails.getRequirementsTa() != null) existingScheme.setRequirementsTa(schemeDetails.getRequirementsTa());
                     existingScheme.setLocationsRaw(schemeDetails.getLocationsRaw());
+                    if (schemeDetails.getLocationsSiRaw() != null) existingScheme.setLocationsSiRaw(schemeDetails.getLocationsSiRaw());
+                    if (schemeDetails.getLocationsTaRaw() != null) existingScheme.setLocationsTaRaw(schemeDetails.getLocationsTaRaw());
                     existingScheme.setServicesProvidedRaw(schemeDetails.getServicesProvidedRaw());
+                    if (schemeDetails.getServicesProvidedSiRaw() != null) existingScheme.setServicesProvidedSiRaw(schemeDetails.getServicesProvidedSiRaw());
+                    if (schemeDetails.getServicesProvidedTaRaw() != null) existingScheme.setServicesProvidedTaRaw(schemeDetails.getServicesProvidedTaRaw());
                     existingScheme.setCenterLocationsTableRaw(schemeDetails.getCenterLocationsTableRaw());
                     existingScheme.setLocationsTableRaw(schemeDetails.getLocationsTableRaw());
                     existingScheme.setCustomMetricsRaw(schemeDetails.getCustomMetricsRaw());
                     existingScheme.setOperationalArrangements(schemeDetails.getOperationalArrangements());
                     existingScheme.setOperationalCostNote(schemeDetails.getOperationalCostNote());
-                    existingScheme.setImplementationArrangements(schemeDetails.getImplementationArrangements());
-                    existingScheme.setOtherInitiatives(schemeDetails.getOtherInitiatives());
-                    existingScheme.setContactInfo(schemeDetails.getContactInfo());
+                    existingScheme.setImplementationArrangements(schemeDetails.getImplementationArrangementsRaw());
+                    if (schemeDetails.getImplementationArrangementsSi() != null) existingScheme.setImplementationArrangementsSi(schemeDetails.getImplementationArrangementsSi());
+                    if (schemeDetails.getImplementationArrangementsTa() != null) existingScheme.setImplementationArrangementsTa(schemeDetails.getImplementationArrangementsTa());
+                    existingScheme.setOtherInitiatives(schemeDetails.getOtherInitiativesRaw());
+                    if (schemeDetails.getOtherInitiativesSi() != null) existingScheme.setOtherInitiativesSi(schemeDetails.getOtherInitiativesSi());
+                    if (schemeDetails.getOtherInitiativesTa() != null) existingScheme.setOtherInitiativesTa(schemeDetails.getOtherInitiativesTa());
+                    existingScheme.setContactInfo(schemeDetails.getContactInfoRaw());
+                    if (schemeDetails.getContactInfoSi() != null) existingScheme.setContactInfoSi(schemeDetails.getContactInfoSi());
+                    if (schemeDetails.getContactInfoTa() != null) existingScheme.setContactInfoTa(schemeDetails.getContactInfoTa());
                     existingScheme.setOperationalGuidelineUrl(schemeDetails.getOperationalGuidelineUrl());
                     existingScheme.setOperationalGuidelineFileName(schemeDetails.getOperationalGuidelineFileName());
                     existingScheme.setShowOtherBadge(schemeDetails.getShowOtherBadge());

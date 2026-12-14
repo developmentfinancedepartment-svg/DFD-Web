@@ -19,14 +19,14 @@
             </div>
             <div class="absolute inset-0 bg-gradient-to-r from-black/85 via-black/40 to-transparent pointer-events-none z-[5] hero-gradient-overlay"></div>
             <div class="hero-overlay">
-              <p class="hero-tagline text-amber-400">{{ slides[currentSlide].tagline }}</p>
+              <p class="hero-tagline text-amber-400">{{ $t('home.heroTagline') }}</p>
               <div class="hero-title">
-                <div class="title-line-1">To Strengthen</div> 
-                <div class="title-line-1">The Economy true</div>
-                <div class="title-line-2">Financial Assistance</div>
+                <div class="title-line-1">{{ $t('home.heroTitleLine1') }}</div> 
+                <div class="title-line-1">{{ $t('home.heroTitleLine2') }}</div>
+                <div class="title-line-2">{{ $t('home.heroTitleLine3') }}</div>
               </div>
               <router-link :to="slides[currentSlide].link" class="hero-btn">
-                <i class="fas fa-file-invoice-dollar"></i> READ MORE &rarr;
+                <i class="fas fa-file-invoice-dollar"></i> {{ $t('common.readMore') }} &rarr;
               </router-link>
             </div>
           </div>
@@ -52,7 +52,7 @@
       <div class="container">
         <div class="section-header animate-fade-down">
           <h2 class="section-title">
-            Our <span class="highlight">Services</span>
+            {{ $t('home.servicesTitle') }} <span class="highlight">{{ $t('home.servicesTitleHighlight') }}</span>
           </h2>
           <div class="title-underline"></div>
         </div>
@@ -60,16 +60,16 @@
         <!-- Loading State -->
         <div v-if="isLoading" class="text-center py-5">
           <div class="spinner-border text-teal mb-3" style="color: #008e9b;" role="status">
-            <span class="visually-hidden">Loading...</span>
+            <span class="visually-hidden">{{ $t('common.loading') }}</span>
           </div>
-          <p class="text-muted">Loading financing schemes...</p>
+          <p class="text-muted">{{ $t('home.loadingSchemes') }}</p>
         </div>
 
         <!-- Error State -->
         <div v-else-if="error" class="text-center py-4">
           <p class="text-danger mb-3">{{ error }}</p>
           <button @click="fetchServices" class="outline-btn btn-sm">
-            <i class="fas fa-redo me-1"></i> Retry
+            <i class="fas fa-redo me-1"></i> {{ $t('common.retry') }}
           </button>
         </div>
 
@@ -87,13 +87,13 @@
                   v-if="isComingSoon(service)"
                   class="badge-coming-soon"
                 >
-                  COMING SOON
+                  {{ $t('common.comingSoon') }}
                 </span>
                 <span
                   v-if="hasOtherBadge(service)"
                   class="badge-other"
                 >
-                  OTHER
+                  {{ $t('common.other') }}
                 </span>
               </div>
 
@@ -101,23 +101,23 @@
                 <i :class="service.icon || (isOtherFacility(service) ? 'fas fa-warehouse' : 'fas fa-hand-holding-usd')"></i>
               </div>
               <div class="card-content">
-                <h3>{{ service.title }}</h3>
-                <p>{{ service.description || service.short_description || service.summary }}</p>
+                <h3>{{ getLocalizedField(service, 'title') }}</h3>
+                <p>{{ getLocalizedField(service, 'description') || service.short_description || service.summary }}</p>
 
                 <!-- Non-clickable for COMING_SOON, active router-link for others -->
                 <span
                   v-if="isComingSoon(service)"
                   class="read-more-btn read-more-disabled cursor-not-allowed opacity-50 pointer-events-none"
-                  title="Coming Soon - Details will be available upon launch"
+                  :title="$t('home.comingSoonTooltip')"
                 >
-                  Explore More <i class="fas fa-chevron-right"></i>
+                  {{ $t('common.exploreMore') }} <i class="fas fa-chevron-right"></i>
                 </span>
                 <router-link
                   v-else
                   :to="getSchemeLink(service)"
                   class="read-more-btn"
                 >
-                  Explore More <i class="fas fa-chevron-right"></i>
+                  {{ $t('common.viewDetails') }} <i class="fas fa-chevron-right"></i>
                 </router-link>
               </div>
             </div>
@@ -126,7 +126,7 @@
 
         <!-- Empty State -->
         <div v-else class="text-center py-4">
-          <p class="text-muted">No financing schemes available at the moment.</p>
+          <p class="text-muted">{{ $t('home.noSchemesAvailable') }}</p>
         </div>
       </div>
     </section>
@@ -154,7 +154,7 @@
 
           <!-- Label Typography -->
           <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 text-center mt-2 leading-snug min-h-[32px] flex items-center justify-center px-3 break-words max-w-full">
-            {{ stat.label }}
+            {{ $t(stat.labelKey) }}
           </div>
         </div>
       </div>
@@ -176,12 +176,12 @@
           </div>
           <div class="col-lg-6">
             <div class="about-content">
-              <h2 class="about-title">We are DFD</h2>
+              <h2 class="about-title">{{ $t('home.aboutMainTitle') }}</h2>
               <p class="about-text">
-                Empowering rural communities and driving sustainable economic development through accessible financial solutions, supporting small enterprises, and fostering inclusive growth across Sri Lanka.
+                {{ $t('home.aboutDesc') }}
               </p>
               <router-link to="/About" class="primary-btn">
-                Learn More About Us
+                {{ $t('home.learnMoreAboutUs') }}
               </router-link>
             </div>
           </div>
@@ -198,13 +198,13 @@
         <div class="text-center mb-8">
           <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-50 border border-teal-200 text-[#008795] text-xs font-semibold uppercase tracking-wider mb-2">
             <i class="fas fa-landmark text-xs"></i>
-            <span>Banking Network</span>
+            <span>{{ $t('home.bankingNetwork') }}</span>
           </span>
           <h2 class="text-2xl md:text-3xl font-extrabold text-slate-800 tracking-tight text-center">
-            Participating Financial Institutions (PFIs)
+            {{ $t('home.pfiTitle') }}
           </h2>
           <p class="text-slate-500 text-xs md:text-sm max-w-2xl mx-auto text-center mt-2 font-normal leading-relaxed">
-            Concessionary credit lines and interest subsidy schemes are disbursed through accredited state, private commercial, and specialized licensed banks.
+            {{ $t('home.pfiSubtitle') }}
           </p>
         </div>
 
@@ -233,13 +233,13 @@
         <!-- Footer Note & Call-to-Action -->
         <div class="text-center mt-8 pt-4">
           <p class="text-xs text-slate-500">
-            Registered applicants can submit required documentation directly to any accredited branch.
+            {{ $t('home.pfiFooterNote') }}
           </p>
           <router-link
             to="/contact"
             class="text-xs font-semibold text-[#008795] hover:underline cursor-pointer mt-2 inline-block transition-colors"
           >
-            View All Accredited Branches &amp; Focal Points &rarr;
+            {{ $t('home.pfiCta') }} &rarr;
           </router-link>
         </div>
       </div>
@@ -249,11 +249,15 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onBeforeUnmount } from "vue";
+import { ref, watch, onMounted, onBeforeUnmount } from "vue";
+import { useI18n } from "vue-i18n";
 import axios from "axios";
 import BaseUrl from "../../services/baseURL";
 import { servicesData } from "@/data/servicesData";
+import { getLocalizedField, getCanonicalField } from "@/utils/localize";
 import Newsline from "./Newsline.vue";
+
+const { locale } = useI18n();
 
 
 import hero1 from "@/assets/hero-1.jpg";
@@ -327,8 +331,9 @@ const isOtherFacility = (service) => {
   if (!service) return false;
   const type = (service.schemeType || '').toUpperCase();
   if (type === 'SERVICE' || type === 'OTHER') return true;
-  if (service.category === 'Preservation & Storage') return true;
-  if (typeof service.title === 'string' && service.title.toLowerCase().includes('preservation & silo')) return true;
+  if (getCanonicalField(service, 'category') === 'Preservation & Storage') return true;
+  const canonTitle = getCanonicalField(service, 'title');
+  if (typeof canonTitle === 'string' && canonTitle.toLowerCase().includes('preservation & silo')) return true;
   return false;
 };
 
@@ -362,7 +367,9 @@ const fetchServices = async () => {
   error.value = null;
   try {
     const apiBase = BaseUrl.baseUrl || 'http://localhost:8096';
-    const response = await axios.get(`${apiBase}/api/schemes/public`);
+    const response = await axios.get(`${apiBase}/api/schemes/public`, {
+      params: { lang: locale.value }
+    });
     if (Array.isArray(response.data) && response.data.length > 0) {
       services.value = response.data.filter(s => getSchemeStatus(s) !== 'DRAFT');
     } else {
@@ -406,7 +413,7 @@ const statsSectionRef = ref(null);
 const impactMetrics = ref([
   {
     id: "beneficiaries",
-    label: "Number of Refinance Beneficiaries",
+    labelKey: "home.stats.beneficiaries",
     icon: "fas fa-users",
     target: 25400,
     current: 1,
@@ -415,7 +422,7 @@ const impactMetrics = ref([
   },
   {
     id: "subsidies",
-    label: "Number of Interest Subsidies Beneficiaries",
+    labelKey: "home.stats.subsidies",
     icon: "fas fa-percentage",
     target: 18250,
     current: 1,
@@ -424,7 +431,7 @@ const impactMetrics = ref([
   },
   {
     id: "funds",
-    label: "Total Funds Disbursed",
+    labelKey: "home.stats.funds",
     icon: "fas fa-coins",
     target: 90,
     current: 1,
@@ -433,7 +440,7 @@ const impactMetrics = ref([
   },
   {
     id: "schemes",
-    label: "Active Loan Schemes",
+    labelKey: "home.stats.schemes",
     icon: "fas fa-file-invoice-dollar",
     target: 8,
     current: 1,
@@ -442,7 +449,7 @@ const impactMetrics = ref([
   },
   {
     id: "banks",
-    label: "Partner Banks",
+    labelKey: "home.stats.banks",
     icon: "fas fa-landmark",
     target: 14,
     current: 1,
@@ -515,7 +522,9 @@ const parseMetricString = (val, defaultTarget, defaultPrefix, defaultSuffix) => 
 const fetchHomeStats = async () => {
   try {
     const apiBase = BaseUrl.baseUrl || 'http://localhost:8096';
-    const res = await axios.get(`${apiBase}/api/public/home-stats`);
+    const res = await axios.get(`${apiBase}/api/public/home-stats`, {
+      params: { lang: locale.value }
+    });
     if (res?.data) {
       const data = res.data;
       if (data.refinanceBeneficiaries) {
@@ -538,7 +547,7 @@ const fetchHomeStats = async () => {
           if (hasAnimatedStats) item.current = p.target;
         }
       }
-      const fundsVal = data.totalFundsDisbursed || data.totalFundDisbursed;
+      const fundsVal = getLocalizedField(data, 'totalFundsDisbursed') || data.totalFundsDisbursed || data.totalFundDisbursed;
       if (fundsVal) {
         const effectiveFunds = (fundsVal.includes('4,850') || fundsVal.includes('4850')) ? 'Rs. 90Bn+' : fundsVal;
         const p = parseMetricString(effectiveFunds, 90, "Rs. ", "Bn+");
@@ -575,6 +584,11 @@ const fetchHomeStats = async () => {
     console.warn('Could not load dynamic homepage statistics from API, falling back to defaults:', err);
   }
 };
+
+watch(locale, () => {
+  fetchServices();
+  fetchHomeStats();
+});
 
 onMounted(() => {
   startSlider();

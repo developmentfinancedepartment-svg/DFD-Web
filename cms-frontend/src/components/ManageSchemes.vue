@@ -7,13 +7,13 @@
         <div>
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-50 border border-cyan-200/80 text-cyan-800 text-xs font-bold uppercase tracking-wider mb-2">
             <span class="h-1.5 w-1.5 rounded-full bg-[#008795]"></span>
-            DFD Credit Facilities &amp; Institutional Services
+            {{ t('schemes.badge') }}
           </div>
           <h1 class="text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight">
-            Schemes &amp; Institutional Services
+            {{ t('schemes.title') }}
           </h1>
           <p class="text-slate-500 mt-1 text-sm">
-            Configure ministry credit lines, concessional rates, and public-facing institutional programs.
+            {{ t('schemes.subtitle') }}
           </p>
         </div>
 
@@ -23,11 +23,11 @@
             <span class="text-slate-400">Total:</span>
             <span class="text-slate-800 font-extrabold">{{ schemes.length }}</span>
             <span class="text-slate-300">•</span>
-            <span class="text-emerald-600 font-extrabold">{{ activeCount }} Active</span>
+            <span class="text-emerald-600 font-extrabold">{{ activeCount }} {{ t('common.active') }}</span>
             <span class="text-slate-300">•</span>
-            <span class="text-amber-600 font-extrabold">{{ comingSoonCount }} Coming Soon</span>
+            <span class="text-amber-600 font-extrabold">{{ comingSoonCount }} {{ t('common.comingSoon') }}</span>
             <span class="text-slate-300">•</span>
-            <span class="text-slate-500 font-extrabold">{{ draftCount }} Draft</span>
+            <span class="text-slate-500 font-extrabold">{{ draftCount }} {{ t('common.draft') }}</span>
           </div>
 
           <button
@@ -37,7 +37,7 @@
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
             </svg>
-            Add New Scheme / Service
+            {{ t('schemes.addBtn') }}
           </button>
         </div>
       </div>
@@ -179,6 +179,20 @@
                           title="OTHER badge enabled on public portal"
                         >
                           OTHER BADGE
+                        </span>
+                        <span
+                          v-if="scheme.titleSi"
+                          class="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap"
+                          :title="scheme.titleSi"
+                        >
+                          සිං
+                        </span>
+                        <span
+                          v-if="scheme.titleTa"
+                          class="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-purple-50 text-purple-700 border border-purple-200 whitespace-nowrap"
+                          :title="scheme.titleTa"
+                        >
+                          தமி
                         </span>
                       </div>
                     </div>
@@ -406,8 +420,255 @@
             </button>
           </div>
 
+          <!-- Sticky Trilingual Language Tabs Bar -->
+          <div class="px-6 py-3 sm:px-7 border-b border-slate-100 bg-white shrink-0">
+            <TrilingualTabs
+              v-model="activeLang"
+              :translating="isTranslating"
+              :has-sinhala="hasSchemeSinhala"
+              :has-tamil="hasSchemeTamil"
+              :auto-fill-disabled="!form.title?.trim() && !form.description?.trim()"
+              compact
+              @auto-fill="autoFillSchemeTranslations"
+            />
+          </div>
+
           <!-- Scrollable Form Body -->
           <form id="manageSchemeForm" @submit.prevent="saveScheme" class="p-6 sm:p-7 overflow-y-auto flex-1 space-y-6 custom-scrollbar">
+          <!-- SINHALA / TAMIL TRANSLATION PANEL -->
+          <div v-if="activeLang !== 'en'" class="space-y-5">
+            <!-- Localized Basic Information -->
+            <div
+              class="rounded-2xl p-4 border space-y-4"
+              :class="activeLang === 'si' ? 'bg-emerald-50/40 border-emerald-200/80' : 'bg-purple-50/40 border-purple-200/80'"
+            >
+              <h3 class="text-xs font-bold uppercase tracking-wider flex items-center gap-2" :class="activeLang === 'si' ? 'text-emerald-800' : 'text-purple-800'">
+                <span class="w-2 h-2 rounded-full" :class="activeLang === 'si' ? 'bg-emerald-500' : 'bg-purple-500'"></span>
+                Basic Information ({{ activeLang === 'si' ? 'සිංහල' : 'தமிழ்' }})
+              </h3>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+                  {{ isOtherFacility(form) ? 'Service / Program Title' : 'Scheme Title' }} ({{ activeLang === 'si' ? 'සිංහල' : 'தமிழ்' }})
+                </label>
+                <p v-if="form.title" class="text-[11px] text-slate-400 mb-1.5 truncate">EN: {{ form.title }}</p>
+                <input
+                  v-if="activeLang === 'si'"
+                  v-model="form.titleSi"
+                  type="text"
+                  placeholder="සිංහල යෝජනා ක්‍රමයේ මාතෘකාව..."
+                  class="w-full px-4 py-2.5 text-sm bg-white border border-emerald-200 rounded-2xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition text-slate-800"
+                />
+                <input
+                  v-else
+                  v-model="form.titleTa"
+                  type="text"
+                  placeholder="தமிழ் திட்டத் தலைப்பு..."
+                  class="w-full px-4 py-2.5 text-sm bg-white border border-purple-200 rounded-2xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none transition text-slate-800"
+                />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+                  Category ({{ activeLang === 'si' ? 'සිංහල' : 'தமிழ்' }})
+                </label>
+                <p v-if="form.category" class="text-[11px] text-slate-400 mb-1.5 truncate">EN: {{ form.category }}</p>
+                <input
+                  v-if="activeLang === 'si'"
+                  v-model="form.categorySi"
+                  type="text"
+                  placeholder="සිංහල ප්‍රවර්ගය..."
+                  class="w-full px-4 py-2.5 text-sm bg-white border border-emerald-200 rounded-2xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition text-slate-800"
+                />
+                <input
+                  v-else
+                  v-model="form.categoryTa"
+                  type="text"
+                  placeholder="தமிழ் வகை..."
+                  class="w-full px-4 py-2.5 text-sm bg-white border border-purple-200 rounded-2xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none transition text-slate-800"
+                />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+                  Brief Summary Description ({{ activeLang === 'si' ? 'සිංහල' : 'தமிழ்' }})
+                </label>
+                <p v-if="form.description" class="text-[11px] text-slate-400 mb-1.5 line-clamp-2">EN: {{ form.description }}</p>
+                <textarea
+                  v-if="activeLang === 'si'"
+                  v-model="form.descriptionSi"
+                  rows="3"
+                  placeholder="සිංහල කෙටි සාරාංශ විස්තරය..."
+                  class="w-full px-4 py-2.5 text-sm bg-white border border-emerald-200 rounded-2xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition text-slate-800"
+                ></textarea>
+                <textarea
+                  v-else
+                  v-model="form.descriptionTa"
+                  rows="3"
+                  placeholder="தமிழ் சுருக்க விளக்கம்..."
+                  class="w-full px-4 py-2.5 text-sm bg-white border border-purple-200 rounded-2xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none transition text-slate-800"
+                ></textarea>
+              </div>
+            </div>
+
+            <!-- Localized Loan Terms (LOAN) -->
+            <div v-if="!isOtherFacility(form)" class="bg-slate-50/70 rounded-2xl p-4 border border-slate-200/80 space-y-4">
+              <h3 class="text-xs font-bold text-slate-600 uppercase tracking-wider flex items-center gap-2">
+                <i class="fas fa-coins text-[#008795]"></i>
+                Loan Financing Terms ({{ activeLang === 'si' ? 'සිංහල' : 'தமிழ்' }})
+              </h3>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">Max Loan Amount</label>
+                  <p v-if="form.maxAmount" class="text-[10px] text-slate-400 mb-1 truncate">EN: {{ form.maxAmount }}</p>
+                  <input v-if="activeLang === 'si'" v-model="form.maxAmountSi" type="text" placeholder="උදා: උපරිම රු. මිලියන 25" class="w-full px-3.5 py-2 text-xs bg-white border border-emerald-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none text-slate-800" />
+                  <input v-else v-model="form.maxAmountTa" type="text" placeholder="உ.ம்: அதிகபட்சம் ரூ. 25 மில்லியன்" class="w-full px-3.5 py-2 text-xs bg-white border border-purple-200 rounded-xl focus:ring-2 focus:ring-purple-500 outline-none text-slate-800" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">Max Loan Subtext</label>
+                  <p v-if="form.maxLoanSubtext" class="text-[10px] text-slate-400 mb-1 truncate">EN: {{ form.maxLoanSubtext }}</p>
+                  <input v-if="activeLang === 'si'" v-model="form.maxLoanSubtextSi" type="text" class="w-full px-3.5 py-2 text-xs bg-white border border-emerald-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none text-slate-800" />
+                  <input v-else v-model="form.maxLoanSubtextTa" type="text" class="w-full px-3.5 py-2 text-xs bg-white border border-purple-200 rounded-xl focus:ring-2 focus:ring-purple-500 outline-none text-slate-800" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">Customer Interest Rate</label>
+                  <p v-if="form.interestRate" class="text-[10px] text-slate-400 mb-1 truncate">EN: {{ form.interestRate }}</p>
+                  <input v-if="activeLang === 'si'" v-model="form.interestRateSi" type="text" placeholder="උදා: 5% වාර්ෂිකව" class="w-full px-3.5 py-2 text-xs bg-white border border-emerald-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none text-slate-800" />
+                  <input v-else v-model="form.interestRateTa" type="text" placeholder="உ.ம்: ஆண்டுக்கு 5%" class="w-full px-3.5 py-2 text-xs bg-white border border-purple-200 rounded-xl focus:ring-2 focus:ring-purple-500 outline-none text-slate-800" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">Interest Rate Subtext</label>
+                  <p v-if="form.interestSubtext" class="text-[10px] text-slate-400 mb-1 truncate">EN: {{ form.interestSubtext }}</p>
+                  <input v-if="activeLang === 'si'" v-model="form.interestSubtextSi" type="text" class="w-full px-3.5 py-2 text-xs bg-white border border-emerald-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none text-slate-800" />
+                  <input v-else v-model="form.interestSubtextTa" type="text" class="w-full px-3.5 py-2 text-xs bg-white border border-purple-200 rounded-xl focus:ring-2 focus:ring-purple-500 outline-none text-slate-800" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">Govt. Subsidy Badge</label>
+                  <p v-if="form.subsidyBadge" class="text-[10px] text-slate-400 mb-1 truncate">EN: {{ form.subsidyBadge }}</p>
+                  <input v-if="activeLang === 'si'" v-model="form.subsidyBadgeSi" type="text" class="w-full px-3.5 py-2 text-xs bg-white border border-emerald-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none text-slate-800" />
+                  <input v-else v-model="form.subsidyBadgeTa" type="text" class="w-full px-3.5 py-2 text-xs bg-white border border-purple-200 rounded-xl focus:ring-2 focus:ring-purple-500 outline-none text-slate-800" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">Rate Footnote</label>
+                  <p v-if="form.rateFootnote" class="text-[10px] text-slate-400 mb-1 truncate">EN: {{ form.rateFootnote }}</p>
+                  <input v-if="activeLang === 'si'" v-model="form.rateFootnoteSi" type="text" class="w-full px-3.5 py-2 text-xs bg-white border border-emerald-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none text-slate-800" />
+                  <input v-else v-model="form.rateFootnoteTa" type="text" class="w-full px-3.5 py-2 text-xs bg-white border border-purple-200 rounded-xl focus:ring-2 focus:ring-purple-500 outline-none text-slate-800" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">Repayment Period</label>
+                  <p v-if="form.repaymentPeriod" class="text-[10px] text-slate-400 mb-1 truncate">EN: {{ form.repaymentPeriod }}</p>
+                  <input v-if="activeLang === 'si'" v-model="form.repaymentPeriodSi" type="text" placeholder="උදා: උපරිම මාස 60" class="w-full px-3.5 py-2 text-xs bg-white border border-emerald-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none text-slate-800" />
+                  <input v-else v-model="form.repaymentPeriodTa" type="text" placeholder="உ.ம்: அதிகபட்சம் 60 மாதங்கள்" class="w-full px-3.5 py-2 text-xs bg-white border border-purple-200 rounded-xl focus:ring-2 focus:ring-purple-500 outline-none text-slate-800" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">Repayment Subtext</label>
+                  <p v-if="form.repaymentSubtext" class="text-[10px] text-slate-400 mb-1 truncate">EN: {{ form.repaymentSubtext }}</p>
+                  <input v-if="activeLang === 'si'" v-model="form.repaymentSubtextSi" type="text" class="w-full px-3.5 py-2 text-xs bg-white border border-emerald-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none text-slate-800" />
+                  <input v-else v-model="form.repaymentSubtextTa" type="text" class="w-full px-3.5 py-2 text-xs bg-white border border-purple-200 rounded-xl focus:ring-2 focus:ring-purple-500 outline-none text-slate-800" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">Grace Period Heading / Label</label>
+                  <p v-if="form.gracePeriodLabel" class="text-[10px] text-slate-400 mb-1 truncate">EN: {{ form.gracePeriodLabel }}</p>
+                  <input v-if="activeLang === 'si'" v-model="form.gracePeriodLabelSi" type="text" class="w-full px-3.5 py-2 text-xs bg-white border border-emerald-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none text-slate-800" />
+                  <input v-else v-model="form.gracePeriodLabelTa" type="text" class="w-full px-3.5 py-2 text-xs bg-white border border-purple-200 rounded-xl focus:ring-2 focus:ring-purple-500 outline-none text-slate-800" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">Grace Period Term / Value</label>
+                  <p v-if="form.gracePeriod" class="text-[10px] text-slate-400 mb-1 truncate">EN: {{ form.gracePeriod }}</p>
+                  <input v-if="activeLang === 'si'" v-model="form.gracePeriodSi" type="text" class="w-full px-3.5 py-2 text-xs bg-white border border-emerald-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none text-slate-800" />
+                  <input v-else v-model="form.gracePeriodTa" type="text" class="w-full px-3.5 py-2 text-xs bg-white border border-purple-200 rounded-xl focus:ring-2 focus:ring-purple-500 outline-none text-slate-800" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">Grace Subtext</label>
+                  <p v-if="form.graceSubtext" class="text-[10px] text-slate-400 mb-1 truncate">EN: {{ form.graceSubtext }}</p>
+                  <input v-if="activeLang === 'si'" v-model="form.graceSubtextSi" type="text" class="w-full px-3.5 py-2 text-xs bg-white border border-emerald-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none text-slate-800" />
+                  <input v-else v-model="form.graceSubtextTa" type="text" class="w-full px-3.5 py-2 text-xs bg-white border border-purple-200 rounded-xl focus:ring-2 focus:ring-purple-500 outline-none text-slate-800" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">Nature of Loan</label>
+                  <p v-if="form.natureOfLoan" class="text-[10px] text-slate-400 mb-1 truncate">EN: {{ form.natureOfLoan }}</p>
+                  <input v-if="activeLang === 'si'" v-model="form.natureOfLoanSi" type="text" class="w-full px-3.5 py-2 text-xs bg-white border border-emerald-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none text-slate-800" />
+                  <input v-else v-model="form.natureOfLoanTa" type="text" class="w-full px-3.5 py-2 text-xs bg-white border border-purple-200 rounded-xl focus:ring-2 focus:ring-purple-500 outline-none text-slate-800" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">Participating Financial Institutions (PFIs)</label>
+                <p v-if="selectedBanks.length" class="text-[10px] text-slate-400 mb-1 line-clamp-2">EN: {{ selectedBanks.join(', ') }}</p>
+                <textarea v-if="activeLang === 'si'" v-model="form.participatingBanksSi" rows="2" placeholder="සහභාගී වන මූල්‍ය ආයතන (කොමාවෙන් වෙන් කරන්න)..." class="w-full px-3.5 py-2 text-xs bg-white border border-emerald-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none text-slate-800"></textarea>
+                <textarea v-else v-model="form.participatingBanksTa" rows="2" placeholder="பங்கேற்கும் நிதி நிறுவனங்கள் (கால்புள்ளியால் பிரிக்கவும்)..." class="w-full px-3.5 py-2 text-xs bg-white border border-purple-200 rounded-xl focus:ring-2 focus:ring-purple-500 outline-none text-slate-800"></textarea>
+              </div>
+            </div>
+
+            <!-- Localized Institutional Facility Fields (OTHER) -->
+            <div v-else class="bg-amber-50/40 rounded-2xl p-4 border border-amber-200/80 space-y-4">
+              <h3 class="text-xs font-bold text-amber-900 uppercase tracking-wider flex items-center gap-2">
+                <i class="fas fa-warehouse text-amber-700"></i>
+                Institutional Facility Details ({{ activeLang === 'si' ? 'සිංහල' : 'தமிழ்' }})
+              </h3>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">Operational Locations</label>
+                <p v-if="form.locations" class="text-[10px] text-slate-400 mb-1 truncate">EN: {{ form.locations }}</p>
+                <input v-if="activeLang === 'si'" v-model="form.locationsSi" type="text" class="w-full px-3.5 py-2 text-xs bg-white border border-emerald-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none text-slate-800" />
+                <input v-else v-model="form.locationsTa" type="text" class="w-full px-3.5 py-2 text-xs bg-white border border-purple-200 rounded-xl focus:ring-2 focus:ring-purple-500 outline-none text-slate-800" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">Services &amp; Facilities Provided (one per line)</label>
+                <textarea v-if="activeLang === 'si'" v-model="form.servicesProvidedSi" rows="3" class="w-full px-3.5 py-2 text-xs bg-white border border-emerald-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none text-slate-800"></textarea>
+                <textarea v-else v-model="form.servicesProvidedTa" rows="3" class="w-full px-3.5 py-2 text-xs bg-white border border-purple-200 rounded-xl focus:ring-2 focus:ring-purple-500 outline-none text-slate-800"></textarea>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">Managing Partner &amp; Supervision</label>
+                <p v-if="form.implementationArrangements" class="text-[10px] text-slate-400 mb-1 truncate">EN: {{ form.implementationArrangements }}</p>
+                <input v-if="activeLang === 'si'" v-model="form.implementationArrangementsSi" type="text" class="w-full px-3.5 py-2 text-xs bg-white border border-emerald-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none text-slate-800" />
+                <input v-else v-model="form.implementationArrangementsTa" type="text" class="w-full px-3.5 py-2 text-xs bg-white border border-purple-200 rounded-xl focus:ring-2 focus:ring-purple-500 outline-none text-slate-800" />
+              </div>
+            </div>
+
+            <!-- Localized Guidelines & Specifications -->
+            <div class="bg-slate-50/70 rounded-2xl p-4 border border-slate-200/80 space-y-4">
+              <h3 class="text-xs font-bold text-slate-600 uppercase tracking-wider">
+                Guidelines &amp; Specifications ({{ activeLang === 'si' ? 'සිංහල' : 'தமிழ்' }} — one bullet per line)
+              </h3>
+
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">Target Beneficiaries</label>
+                <textarea v-if="activeLang === 'si'" v-model="form.beneficiariesSi" rows="3" placeholder="ඉලක්කගත ප්‍රතිලාභීන් (පේළියකට එක බැගින්)..." class="w-full px-3.5 py-2 text-xs bg-white border border-emerald-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none text-slate-800"></textarea>
+                <textarea v-else v-model="form.beneficiariesTa" rows="3" placeholder="இலக்குப் பயனாளிகள் (வரிக்கு ஒன்று)..." class="w-full px-3.5 py-2 text-xs bg-white border border-purple-200 rounded-xl focus:ring-2 focus:ring-purple-500 outline-none text-slate-800"></textarea>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">Scheme Purpose &amp; Objectives</label>
+                <textarea v-if="activeLang === 'si'" v-model="form.purposeSi" rows="3" placeholder="යෝජනා ක්‍රමයේ අරමුණු (පේළියකට එක බැගින්)..." class="w-full px-3.5 py-2 text-xs bg-white border border-emerald-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none text-slate-800"></textarea>
+                <textarea v-else v-model="form.purposeTa" rows="3" placeholder="திட்டத்தின் நோக்கங்கள் (வரிக்கு ஒன்று)..." class="w-full px-3.5 py-2 text-xs bg-white border border-purple-200 rounded-xl focus:ring-2 focus:ring-purple-500 outline-none text-slate-800"></textarea>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">Eligibility &amp; Document Requirements</label>
+                <textarea v-if="activeLang === 'si'" v-model="form.eligibilitySi" rows="3" placeholder="සුදුසුකම් සහ ලේඛන අවශ්‍යතා (පේළියකට එක බැගින්)..." class="w-full px-3.5 py-2 text-xs bg-white border border-emerald-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none text-slate-800"></textarea>
+                <textarea v-else v-model="form.eligibilityTa" rows="3" placeholder="தகுதி மற்றும் ஆவணத் தேவைகள் (வரிக்கு ஒன்று)..." class="w-full px-3.5 py-2 text-xs bg-white border border-purple-200 rounded-xl focus:ring-2 focus:ring-purple-500 outline-none text-slate-800"></textarea>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">Related Initiatives / Programs</label>
+                  <p v-if="form.otherInitiatives" class="text-[10px] text-slate-400 mb-1 truncate">EN: {{ form.otherInitiatives }}</p>
+                  <input v-if="activeLang === 'si'" v-model="form.otherInitiativesSi" type="text" class="w-full px-3.5 py-2 text-xs bg-white border border-emerald-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none text-slate-800" />
+                  <input v-else v-model="form.otherInitiativesTa" type="text" class="w-full px-3.5 py-2 text-xs bg-white border border-purple-200 rounded-xl focus:ring-2 focus:ring-purple-500 outline-none text-slate-800" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">Contact Information / Helpdesk</label>
+                  <p v-if="form.contactInfo" class="text-[10px] text-slate-400 mb-1 truncate">EN: {{ form.contactInfo }}</p>
+                  <input v-if="activeLang === 'si'" v-model="form.contactInfoSi" type="text" class="w-full px-3.5 py-2 text-xs bg-white border border-emerald-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none text-slate-800" />
+                  <input v-else v-model="form.contactInfoTa" type="text" class="w-full px-3.5 py-2 text-xs bg-white border border-purple-200 rounded-xl focus:ring-2 focus:ring-purple-500 outline-none text-slate-800" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ENGLISH PRIMARY FORM SECTIONS -->
+          <div v-show="activeLang === 'en'" class="space-y-6">
           <!-- 1. SCHEME TYPE SELECTOR (SEGMENTED CARDS) -->
           <div>
             <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
@@ -496,7 +757,7 @@
               <input
                 v-model="form.title"
                 type="text"
-                required
+                :required="activeLang === 'en'"
                 :placeholder="isOtherFacility(form) ? 'e.g. Government Grain Preservation & Silo Centers' : 'e.g. Re-MSME Plus Loan Scheme'"
                 class="w-full px-4 py-2.5 text-sm bg-white border border-slate-200 rounded-2xl focus:bg-white focus:ring-2 focus:ring-[#008795] focus:border-[#008795] outline-none transition text-slate-800"
               />
@@ -507,7 +768,7 @@
                 <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Category *</label>
                 <select
                   v-model="form.category"
-                  required
+                  :required="activeLang === 'en'"
                   class="w-full px-4 py-2.5 text-sm font-semibold bg-white border border-slate-200 rounded-2xl focus:bg-white focus:ring-2 focus:ring-[#008795] focus:border-[#008795] outline-none transition text-slate-800"
                 >
                   <option value="" disabled>Select a category</option>
@@ -533,7 +794,7 @@
                   <input
                     v-model="form.icon"
                     type="text"
-                    required
+                    :required="activeLang === 'en'"
                     :placeholder="isOtherFacility(form) ? 'fas fa-warehouse' : 'fas fa-hand-holding-usd'"
                     class="w-full px-4 py-2.5 text-sm bg-white border border-slate-200 rounded-2xl focus:bg-white focus:ring-2 focus:ring-[#008795] focus:border-[#008795] outline-none transition text-slate-800 font-mono"
                   />
@@ -564,7 +825,7 @@
                   <input
                     v-model="form.maxAmount"
                     type="text"
-                    :required="form.schemeType === 'LOAN'"
+                    :required="activeLang === 'en' && form.schemeType === 'LOAN'"
                     placeholder="e.g. Up to Rs. 25M or Up to Rs. 3M"
                     class="w-full px-3.5 py-2 text-sm bg-slate-50/50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#008795] focus:border-[#008795] outline-none transition text-slate-800"
                   />
@@ -595,7 +856,7 @@
                   <input
                     v-model="form.interestRate"
                     type="text"
-                    :required="form.schemeType === 'LOAN'"
+                    :required="activeLang === 'en' && form.schemeType === 'LOAN'"
                     placeholder="e.g. 6% (Current) * or 5% p.a."
                     class="w-full px-3.5 py-2 text-sm bg-slate-50/50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#008795] focus:border-[#008795] outline-none transition text-slate-800"
                   />
@@ -1383,7 +1644,7 @@
               <textarea
                 v-model="form.description"
                 rows="3"
-                required
+                :required="activeLang === 'en'"
                 placeholder="Enter a concise description shown on catalog cards..."
                 class="w-full px-4 py-2.5 text-sm bg-white border border-slate-200 rounded-2xl focus:bg-white focus:ring-2 focus:ring-[#008795] focus:border-[#008795] outline-none transition text-slate-800"
               ></textarea>
@@ -1827,6 +2088,7 @@
             </label>
           </div>
 
+          </div>
           </form>
 
           <!-- STICKY FOOTER ACTIONS -->
@@ -1836,14 +2098,14 @@
               @click="closeModal"
               class="flex-1 px-4 py-2.5 border border-slate-200 bg-white text-slate-600 rounded-2xl font-bold hover:bg-slate-100 transition cursor-pointer"
             >
-              Cancel
+              {{ t('common.cancel') }}
             </button>
             <button
               type="submit"
               form="manageSchemeForm"
               class="flex-1 px-4 py-2.5 bg-gradient-to-r from-[#008795] to-[#006071] hover:from-[#009fb0] hover:to-[#007c91] text-white rounded-2xl font-bold transition shadow-md shadow-cyan-900/15 cursor-pointer"
             >
-              {{ isEdit ? 'Save Changes' : (form.schemeType === 'SERVICE' ? 'Create Institutional Service' : 'Create Loan Scheme') }}
+              {{ isEdit ? t('common.saveChanges') : (form.schemeType === 'SERVICE' ? t('schemes.createServiceBtn') : t('schemes.createLoanBtn')) }}
             </button>
           </div>
         </div>
@@ -1866,11 +2128,15 @@
 
 <script setup>
 import { ref, computed, watch, onMounted } from 'vue';
+import { useI18n } from 'vue-i18n';
 import axios from '../axiosInstance';
 import { useAuthStore } from '../Stores/authStore';
 import { useToastStore } from '../Stores/toastStore';
 import ConfirmDeleteModal from './ConfirmDeleteModal.vue';
+import TrilingualTabs from './TrilingualTabs.vue';
+import { translateFieldsBatch, lookupGlossaryTerm } from '../Services/translateService';
 
+const { t } = useI18n();
 const authStore = useAuthStore();
 const toast = useToastStore();
 
@@ -1880,6 +2146,8 @@ const loading = ref(false);
 const showModal = ref(false);
 const isEdit = ref(false);
 const editingId = ref(null);
+const activeLang = ref('en');
+const isTranslating = ref(false);
 
 // Search & Filtering State
 const searchQuery = ref('');
@@ -2059,47 +2327,209 @@ const toggleServicesFieldMode = () => {
   }
 };
 
-const defaultForm = () => ({
-  schemeType: 'LOAN',
-  title: '',
-  category: 'MSME Revitalization',
-  maxAmount: '',
-  maxLoanSubtext: '',
-  interestRate: '',
-  interestSubtext: '',
-  subsidyDetails: '',
-  subsidyBadge: '',
-  rateFootnote: '',
-  natureOfLoan: '',
-  repaymentPeriod: '',
-  repaymentSubtext: '',
-  gracePeriod: '',
-  graceSubtext: '',
-  gracePeriodLabel: '',
-  beneficiaries: '',
-  requirements: '',
-  locations: '',
-  servicesProvided: '',
-  implementationArrangements: '',
-  centerLocationsTable: [],
-  locationsTable: [],
-  customMetrics: [],
-  customSections: [],
-  otherInitiatives: '',
-  contactInfo: '',
-  operationalGuidelineUrl: '',
-  operationalGuidelineFileName: '',
-  purpose: '',
-  eligibility: '',
-  participatingBanks: '',
-  description: '',
-  icon: 'fas fa-hand-holding-usd',
-  showOtherBadge: false,
-  status: 'ACTIVE',
-  active: true
-});
+const defaultForm = () => {
+  const defaultCatGlossary = lookupGlossaryTerm('MSME Revitalization') || { si: '', ta: '' };
+  return {
+    schemeType: 'LOAN',
+    title: '',
+    titleSi: '',
+    titleTa: '',
+    category: 'MSME Revitalization',
+    categorySi: defaultCatGlossary.si,
+    categoryTa: defaultCatGlossary.ta,
+    maxAmount: '',
+    maxAmountSi: '',
+    maxAmountTa: '',
+    maxLoanSubtext: '',
+    maxLoanSubtextSi: '',
+    maxLoanSubtextTa: '',
+    interestRate: '',
+    interestRateSi: '',
+    interestRateTa: '',
+    interestSubtext: '',
+    interestSubtextSi: '',
+    interestSubtextTa: '',
+    subsidyDetails: '',
+    subsidyDetailsSi: '',
+    subsidyDetailsTa: '',
+    subsidyBadge: '',
+    subsidyBadgeSi: '',
+    subsidyBadgeTa: '',
+    rateFootnote: '',
+    rateFootnoteSi: '',
+    rateFootnoteTa: '',
+    natureOfLoan: '',
+    natureOfLoanSi: '',
+    natureOfLoanTa: '',
+    repaymentPeriod: '',
+    repaymentPeriodSi: '',
+    repaymentPeriodTa: '',
+    repaymentSubtext: '',
+    repaymentSubtextSi: '',
+    repaymentSubtextTa: '',
+    gracePeriod: '',
+    gracePeriodSi: '',
+    gracePeriodTa: '',
+    graceSubtext: '',
+    graceSubtextSi: '',
+    graceSubtextTa: '',
+    gracePeriodLabel: '',
+    gracePeriodLabelSi: '',
+    gracePeriodLabelTa: '',
+    beneficiaries: '',
+    beneficiariesSi: '',
+    beneficiariesTa: '',
+    requirements: '',
+    requirementsSi: '',
+    requirementsTa: '',
+    locations: '',
+    locationsSi: '',
+    locationsTa: '',
+    servicesProvided: '',
+    servicesProvidedSi: '',
+    servicesProvidedTa: '',
+    implementationArrangements: '',
+    implementationArrangementsSi: '',
+    implementationArrangementsTa: '',
+    centerLocationsTable: [],
+    locationsTable: [],
+    customMetrics: [],
+    customSections: [],
+    otherInitiatives: '',
+    otherInitiativesSi: '',
+    otherInitiativesTa: '',
+    contactInfo: '',
+    contactInfoSi: '',
+    contactInfoTa: '',
+    operationalGuidelineUrl: '',
+    operationalGuidelineFileName: '',
+    purpose: '',
+    purposeSi: '',
+    purposeTa: '',
+    eligibility: '',
+    eligibilitySi: '',
+    eligibilityTa: '',
+    participatingBanks: '',
+    participatingBanksSi: '',
+    participatingBanksTa: '',
+    description: '',
+    descriptionSi: '',
+    descriptionTa: '',
+    icon: 'fas fa-hand-holding-usd',
+    showOtherBadge: false,
+    status: 'ACTIVE',
+    active: true
+  };
+};
 
 const form = ref(defaultForm());
+
+const hasSchemeSinhala = computed(() =>
+  Boolean(
+    form.value.titleSi?.trim() ||
+    form.value.descriptionSi?.trim() ||
+    form.value.beneficiariesSi?.trim() ||
+    form.value.purposeSi?.trim()
+  )
+);
+
+const hasSchemeTamil = computed(() =>
+  Boolean(
+    form.value.titleTa?.trim() ||
+    form.value.descriptionTa?.trim() ||
+    form.value.beneficiariesTa?.trim() ||
+    form.value.purposeTa?.trim()
+  )
+);
+
+watch(() => form.value.category, (newCat) => {
+  const glossary = lookupGlossaryTerm(newCat);
+  if (glossary) {
+    form.value.categorySi = glossary.si;
+    form.value.categoryTa = glossary.ta;
+  }
+});
+
+const autoFillSchemeTranslations = async () => {
+  if (isBeneficiariesListMode.value) {
+    form.value.beneficiaries = listToRaw(beneficiariesPoints.value);
+  }
+  if (isPurposeListMode.value) {
+    form.value.purpose = listToRaw(purposePoints.value);
+  }
+  if (isRequirementsListMode.value) {
+    form.value.eligibility = listToRaw(requirementsPoints.value);
+  }
+  if (isServicesListMode.value) {
+    form.value.servicesProvided = listToRaw(servicesProvidedPoints.value);
+  }
+  form.value.participatingBanks = selectedBanks.value.join(', ');
+
+  const sourceFields = {
+    title: form.value.title,
+    category: form.value.category,
+    description: form.value.description,
+    maxAmount: form.value.maxAmount,
+    maxLoanSubtext: form.value.maxLoanSubtext,
+    interestRate: form.value.interestRate,
+    interestSubtext: form.value.interestSubtext,
+    subsidyBadge: form.value.subsidyBadge,
+    rateFootnote: form.value.rateFootnote,
+    natureOfLoan: form.value.natureOfLoan,
+    repaymentPeriod: form.value.repaymentPeriod,
+    repaymentSubtext: form.value.repaymentSubtext,
+    gracePeriodLabel: form.value.gracePeriodLabel,
+    gracePeriod: form.value.gracePeriod,
+    graceSubtext: form.value.graceSubtext,
+    beneficiaries: form.value.beneficiaries,
+    purpose: form.value.purpose,
+    eligibility: form.value.eligibility,
+    otherInitiatives: form.value.otherInitiatives,
+    contactInfo: form.value.contactInfo,
+    participatingBanks: isOtherFacility(form.value) ? '' : form.value.participatingBanks,
+    locations: isOtherFacility(form.value) ? form.value.locations : '',
+    servicesProvided: isOtherFacility(form.value) ? form.value.servicesProvided : '',
+    implementationArrangements: isOtherFacility(form.value) ? form.value.implementationArrangements : ''
+  };
+
+  if (!Object.values(sourceFields).some((v) => String(v || '').trim())) {
+    toast.warning(t('trilingual.emptySourceWarning'));
+    return;
+  }
+
+  isTranslating.value = true;
+  try {
+    const res = await translateFieldsBatch(sourceFields);
+    Object.keys(sourceFields).forEach((key) => {
+      if (res.si[key]) form.value[`${key}Si`] = res.si[key];
+      if (res.ta[key]) form.value[`${key}Ta`] = res.ta[key];
+    });
+
+    const catGlossary = lookupGlossaryTerm(form.value.category);
+    if (catGlossary) {
+      form.value.categorySi = catGlossary.si;
+      form.value.categoryTa = catGlossary.ta;
+    }
+
+    form.value.subsidyDetailsSi = form.value.subsidyBadgeSi;
+    form.value.subsidyDetailsTa = form.value.subsidyBadgeTa;
+    form.value.requirementsSi = form.value.eligibilitySi;
+    form.value.requirementsTa = form.value.eligibilityTa;
+
+    if (res.failed) {
+      toast.error(res.errorMessage || t('trilingual.autoFillError'));
+    } else if (res.partial || res.offline) {
+      toast.warning(t('trilingual.autoFillPartial'));
+    } else {
+      toast.success(t('trilingual.autoFillSuccess'));
+    }
+  } catch (err) {
+    console.error('Scheme translation failed:', err);
+    toast.error(t('trilingual.autoFillError'));
+  } finally {
+    isTranslating.value = false;
+  }
+};
 
 // Structured Center Locations Repeater State
 const centerLocationRows = ref([
@@ -2315,9 +2745,18 @@ const filteredSchemes = computed(() => {
     if (!searchQuery.value.trim()) return true;
 
     const query = searchQuery.value.toLowerCase().trim();
-    const titleMatch = (scheme.title || '').toLowerCase().includes(query);
-    const descMatch = (scheme.description || '').toLowerCase().includes(query);
-    const catMatch = (scheme.category || '').toLowerCase().includes(query);
+    const titleMatch =
+      (scheme.title || '').toLowerCase().includes(query) ||
+      (scheme.titleSi || '').toLowerCase().includes(query) ||
+      (scheme.titleTa || '').toLowerCase().includes(query);
+    const descMatch =
+      (scheme.description || '').toLowerCase().includes(query) ||
+      (scheme.descriptionSi || '').toLowerCase().includes(query) ||
+      (scheme.descriptionTa || '').toLowerCase().includes(query);
+    const catMatch =
+      (scheme.category || '').toLowerCase().includes(query) ||
+      (scheme.categorySi || '').toLowerCase().includes(query) ||
+      (scheme.categoryTa || '').toLowerCase().includes(query);
 
     return titleMatch || descMatch || catMatch;
   });
@@ -2365,7 +2804,7 @@ const resetFilters = () => {
 const fetchSchemes = async () => {
   loading.value = true;
   try {
-    const response = await axios.get('/api/v1/services');
+    const response = await axios.get('/api/v1/services', { params: { lang: 'en' } });
     schemes.value = response.data || [];
   } catch (error) {
     console.error('Failed to fetch schemes:', error);
@@ -2605,6 +3044,7 @@ const toggleFieldMode = (field) => {
 const openAddModal = () => {
   isEdit.value = false;
   editingId.value = null;
+  activeLang.value = 'en';
   selectedGuidelineFile.value = null;
   if (guidelineFileInput.value) guidelineFileInput.value.value = '';
   form.value = defaultForm();
@@ -2627,11 +3067,12 @@ const openAddModal = () => {
 const openEditModal = (scheme) => {
   isEdit.value = true;
   editingId.value = scheme.id;
+  activeLang.value = 'en';
   selectedGuidelineFile.value = null;
   if (guidelineFileInput.value) guidelineFileInput.value.value = '';
-  const rawBeneficiaries = scheme.beneficiaries || '';
-  const rawPurpose = scheme.purpose || '';
-  const rawRequirements = scheme.eligibility || scheme.requirements || '';
+  const rawBeneficiaries = scheme.beneficiariesEn || scheme.beneficiaries || '';
+  const rawPurpose = scheme.purposeEn || scheme.purpose || '';
+  const rawRequirements = scheme.eligibilityEn || scheme.eligibility || scheme.requirementsEn || scheme.requirements || '';
 
   const rawCenterLocations = scheme.locationsTable || scheme.locations_table || scheme.center_locations_table || scheme.centerLocationsTable;
   centerLocationRows.value = parseCenterLocations(rawCenterLocations);
@@ -2639,9 +3080,9 @@ const openEditModal = (scheme) => {
   beneficiariesPoints.value = parseRawToList(rawBeneficiaries);
   purposePoints.value = parseRawToList(rawPurpose);
   requirementsPoints.value = parseRawToList(rawRequirements);
-  servicesProvidedPoints.value = parseServicesProvided(scheme.servicesProvided || scheme.services_provided);
+  servicesProvidedPoints.value = parseServicesProvided(scheme.servicesProvidedEn || scheme.servicesProvided || scheme.services_provided);
 
-  selectedBanks.value = (scheme.participatingBanks || '')
+  selectedBanks.value = (scheme.participatingBanksEn || scheme.participatingBanks || '')
     .split(/[,;\n]/)
     .map(b => b.trim())
     .filter(Boolean);
@@ -2655,48 +3096,109 @@ const openEditModal = (scheme) => {
   isRequirementsListMode.value = true;
   isServicesListMode.value = true;
 
+  const baseCategory = scheme.categoryEn || scheme.category || 'MSME Revitalization';
+  const catGlossary = lookupGlossaryTerm(baseCategory);
+  const rawServicesSi = listToRaw(parseServicesProvided(scheme.servicesProvidedSi));
+  const rawServicesTa = listToRaw(parseServicesProvided(scheme.servicesProvidedTa));
+
   form.value = {
     schemeType: scheme.schemeType || 'LOAN',
-    title: scheme.title || '',
-    category: scheme.category || 'MSME Revitalization',
-    maxAmount: scheme.maxAmount || '',
-    maxLoanSubtext: scheme.maxLoanSubtext || scheme.max_loan_subtext || '',
-    interestRate: scheme.interestRate || '',
-    interestSubtext: scheme.interestSubtext || scheme.interest_subtext || '',
-    subsidyDetails: (scheme.subsidyBadge !== undefined && scheme.subsidyBadge !== null)
-      ? scheme.subsidyBadge
-      : (scheme.subsidy_badge !== undefined && scheme.subsidy_badge !== null
-        ? scheme.subsidy_badge
-        : (scheme.subsidyDetails || scheme.subsidy_details || '')),
-    subsidyBadge: (scheme.subsidyBadge !== undefined && scheme.subsidyBadge !== null)
-      ? scheme.subsidyBadge
-      : (scheme.subsidy_badge !== undefined && scheme.subsidy_badge !== null
-        ? scheme.subsidy_badge
-        : (scheme.subsidyDetails || scheme.subsidy_details || '')),
-    rateFootnote: scheme.rateFootnote || scheme.rate_footnote || '',
-    natureOfLoan: scheme.natureOfLoan || '',
-    repaymentPeriod: scheme.repaymentPeriod || '',
-    repaymentSubtext: scheme.repaymentSubtext || scheme.repayment_subtext || '',
-    gracePeriod: scheme.gracePeriod || '',
-    graceSubtext: scheme.graceSubtext || scheme.grace_subtext || '',
-    gracePeriodLabel: scheme.gracePeriodLabel || scheme.grace_period_label || '',
+    title: scheme.titleEn || scheme.title || '',
+    titleSi: scheme.titleSi || '',
+    titleTa: scheme.titleTa || '',
+    category: baseCategory,
+    categorySi: scheme.categorySi || catGlossary?.si || '',
+    categoryTa: scheme.categoryTa || catGlossary?.ta || '',
+    maxAmount: scheme.maxAmountEn || scheme.maxAmount || '',
+    maxAmountSi: scheme.maxAmountSi || '',
+    maxAmountTa: scheme.maxAmountTa || '',
+    maxLoanSubtext: scheme.maxLoanSubtextEn || scheme.maxLoanSubtext || scheme.max_loan_subtext || '',
+    maxLoanSubtextSi: scheme.maxLoanSubtextSi || '',
+    maxLoanSubtextTa: scheme.maxLoanSubtextTa || '',
+    interestRate: scheme.interestRateEn || scheme.interestRate || '',
+    interestRateSi: scheme.interestRateSi || '',
+    interestRateTa: scheme.interestRateTa || '',
+    interestSubtext: scheme.interestSubtextEn || scheme.interestSubtext || scheme.interest_subtext || '',
+    interestSubtextSi: scheme.interestSubtextSi || '',
+    interestSubtextTa: scheme.interestSubtextTa || '',
+    subsidyDetails: (scheme.subsidyBadgeEn !== undefined && scheme.subsidyBadgeEn !== null)
+      ? scheme.subsidyBadgeEn
+      : ((scheme.subsidyBadge !== undefined && scheme.subsidyBadge !== null)
+        ? scheme.subsidyBadge
+        : (scheme.subsidy_badge !== undefined && scheme.subsidy_badge !== null
+          ? scheme.subsidy_badge
+          : (scheme.subsidyDetailsEn || scheme.subsidyDetails || scheme.subsidy_details || ''))),
+    subsidyDetailsSi: scheme.subsidyBadgeSi || scheme.subsidyDetailsSi || '',
+    subsidyDetailsTa: scheme.subsidyBadgeTa || scheme.subsidyDetailsTa || '',
+    subsidyBadge: (scheme.subsidyBadgeEn !== undefined && scheme.subsidyBadgeEn !== null)
+      ? scheme.subsidyBadgeEn
+      : ((scheme.subsidyBadge !== undefined && scheme.subsidyBadge !== null)
+        ? scheme.subsidyBadge
+        : (scheme.subsidy_badge !== undefined && scheme.subsidy_badge !== null
+          ? scheme.subsidy_badge
+          : (scheme.subsidyDetailsEn || scheme.subsidyDetails || scheme.subsidy_details || ''))),
+    subsidyBadgeSi: scheme.subsidyBadgeSi || scheme.subsidyDetailsSi || '',
+    subsidyBadgeTa: scheme.subsidyBadgeTa || scheme.subsidyDetailsTa || '',
+    rateFootnote: scheme.rateFootnoteEn || scheme.rateFootnote || scheme.rate_footnote || '',
+    rateFootnoteSi: scheme.rateFootnoteSi || '',
+    rateFootnoteTa: scheme.rateFootnoteTa || '',
+    natureOfLoan: scheme.natureOfLoanEn || scheme.natureOfLoan || '',
+    natureOfLoanSi: scheme.natureOfLoanSi || '',
+    natureOfLoanTa: scheme.natureOfLoanTa || '',
+    repaymentPeriod: scheme.repaymentPeriodEn || scheme.repaymentPeriod || '',
+    repaymentPeriodSi: scheme.repaymentPeriodSi || '',
+    repaymentPeriodTa: scheme.repaymentPeriodTa || '',
+    repaymentSubtext: scheme.repaymentSubtextEn || scheme.repaymentSubtext || scheme.repayment_subtext || '',
+    repaymentSubtextSi: scheme.repaymentSubtextSi || '',
+    repaymentSubtextTa: scheme.repaymentSubtextTa || '',
+    gracePeriod: scheme.gracePeriodEn || scheme.gracePeriod || '',
+    gracePeriodSi: scheme.gracePeriodSi || '',
+    gracePeriodTa: scheme.gracePeriodTa || '',
+    graceSubtext: scheme.graceSubtextEn || scheme.graceSubtext || scheme.grace_subtext || '',
+    graceSubtextSi: scheme.graceSubtextSi || '',
+    graceSubtextTa: scheme.graceSubtextTa || '',
+    gracePeriodLabel: scheme.gracePeriodLabelEn || scheme.gracePeriodLabel || scheme.grace_period_label || '',
+    gracePeriodLabelSi: scheme.gracePeriodLabelSi || '',
+    gracePeriodLabelTa: scheme.gracePeriodLabelTa || '',
     beneficiaries: rawBeneficiaries,
+    beneficiariesSi: scheme.beneficiariesSi || '',
+    beneficiariesTa: scheme.beneficiariesTa || '',
     requirements: rawRequirements,
-    locations: formatArrayField(scheme.locations),
+    requirementsSi: scheme.eligibilitySi || scheme.requirementsSi || '',
+    requirementsTa: scheme.eligibilityTa || scheme.requirementsTa || '',
+    locations: formatArrayField(scheme.locationsEn || scheme.locations),
+    locationsSi: formatArrayField(scheme.locationsSi),
+    locationsTa: formatArrayField(scheme.locationsTa),
     servicesProvided: listToRaw(servicesProvidedPoints.value),
-    implementationArrangements: scheme.implementationArrangements || '',
+    servicesProvidedSi: rawServicesSi,
+    servicesProvidedTa: rawServicesTa,
+    implementationArrangements: scheme.implementationArrangementsEn || scheme.implementationArrangements || '',
+    implementationArrangementsSi: scheme.implementationArrangementsSi || '',
+    implementationArrangementsTa: scheme.implementationArrangementsTa || '',
     centerLocationsTable: rawCenterLocations || [],
     locationsTable: rawCenterLocations || [],
     customMetrics: scheme.customMetrics || scheme.custom_metrics || [],
     customSections: scheme.customSections || scheme.custom_sections || [],
-    otherInitiatives: scheme.otherInitiatives || '',
-    contactInfo: scheme.contactInfo || '',
+    otherInitiatives: scheme.otherInitiativesEn || scheme.otherInitiatives || '',
+    otherInitiativesSi: scheme.otherInitiativesSi || '',
+    otherInitiativesTa: scheme.otherInitiativesTa || '',
+    contactInfo: scheme.contactInfoEn || scheme.contactInfo || '',
+    contactInfoSi: scheme.contactInfoSi || '',
+    contactInfoTa: scheme.contactInfoTa || '',
     operationalGuidelineUrl: scheme.operationalGuidelineUrl || scheme.guidelineFileUrl || '',
     operationalGuidelineFileName: scheme.operationalGuidelineFileName || scheme.guidelineFileName || '',
     purpose: rawPurpose,
+    purposeSi: scheme.purposeSi || '',
+    purposeTa: scheme.purposeTa || '',
     eligibility: rawRequirements,
-    participatingBanks: isOtherFacility(scheme) ? '' : (scheme.participatingBanks || ''),
-    description: scheme.description || '',
+    eligibilitySi: scheme.eligibilitySi || scheme.requirementsSi || '',
+    eligibilityTa: scheme.eligibilityTa || scheme.requirementsTa || '',
+    participatingBanks: isOtherFacility(scheme) ? '' : (scheme.participatingBanksEn || scheme.participatingBanks || ''),
+    participatingBanksSi: isOtherFacility(scheme) ? '' : (scheme.participatingBanksSi || ''),
+    participatingBanksTa: isOtherFacility(scheme) ? '' : (scheme.participatingBanksTa || ''),
+    description: scheme.descriptionEn || scheme.description || '',
+    descriptionSi: scheme.descriptionSi || '',
+    descriptionTa: scheme.descriptionTa || '',
     icon: scheme.icon || (isOtherFacility(scheme) ? 'fas fa-warehouse' : 'fas fa-hand-holding-usd'),
     showOtherBadge: Boolean(scheme.showOtherBadge || scheme.show_other_badge),
     status: getSchemeStatus(scheme),
@@ -2711,6 +3213,17 @@ const closeModal = () => {
 };
 
 const saveScheme = async () => {
+  if (!form.value.title?.trim() || !form.value.description?.trim()) {
+    activeLang.value = 'en';
+    toast.warning('Please enter the required English title and summary description.');
+    return;
+  }
+  if (!isOtherFacility(form.value) && (!form.value.maxAmount?.trim() || !form.value.interestRate?.trim())) {
+    activeLang.value = 'en';
+    toast.warning('Please enter the required English Max Loan Amount and Interest Rate.');
+    return;
+  }
+
   try {
     // Synchronize dynamic list builders to form properties
     if (isBeneficiariesListMode.value) {
@@ -2739,36 +3252,39 @@ const saveScheme = async () => {
     const payload = { ...form.value };
     payload.showOtherBadge = Boolean(form.value.showOtherBadge);
 
-    // Sanitize citation artifacts from all text inputs
-    payload.title = cleanCitations(payload.title);
-    payload.category = cleanCitations(payload.category);
-    payload.maxAmount = cleanCitations(payload.maxAmount);
-    payload.maxLoanSubtext = cleanCitations(payload.maxLoanSubtext);
-    payload.interestRate = cleanCitations(payload.interestRate);
-    payload.interestSubtext = cleanCitations(payload.interestSubtext);
+    // Sanitize citation artifacts from all text inputs (EN, SI, TA)
+    const trilingualCleanFields = [
+      'title', 'category', 'maxAmount', 'maxLoanSubtext', 'interestRate',
+      'interestSubtext', 'rateFootnote', 'natureOfLoan', 'repaymentPeriod',
+      'repaymentSubtext', 'gracePeriod', 'graceSubtext', 'gracePeriodLabel',
+      'description', 'purpose', 'beneficiaries', 'eligibility',
+      'implementationArrangements', 'otherInitiatives', 'contactInfo',
+      'participatingBanks'
+    ];
+    for (const f of trilingualCleanFields) {
+      payload[f] = cleanCitations(payload[f] || '');
+      payload[`${f}Si`] = cleanCitations(payload[`${f}Si`] || '');
+      payload[`${f}Ta`] = cleanCitations(payload[`${f}Ta`] || '');
+    }
+
+    payload.requirements = payload.eligibility;
+    payload.requirementsSi = payload.eligibilitySi;
+    payload.requirementsTa = payload.eligibilityTa;
+
     const cleanedSubsidyBadge = cleanCitations(payload.subsidyBadge || '').trim();
+    const cleanedSubsidyBadgeSi = cleanCitations(payload.subsidyBadgeSi || '').trim();
+    const cleanedSubsidyBadgeTa = cleanCitations(payload.subsidyBadgeTa || '').trim();
     payload.subsidyBadge = cleanedSubsidyBadge;
+    payload.subsidyBadgeSi = cleanedSubsidyBadgeSi;
+    payload.subsidyBadgeTa = cleanedSubsidyBadgeTa;
     payload.subsidy_badge = cleanedSubsidyBadge;
     payload.subsidyDetails = cleanedSubsidyBadge;
+    payload.subsidyDetailsSi = cleanedSubsidyBadgeSi;
+    payload.subsidyDetailsTa = cleanedSubsidyBadgeTa;
     payload.subsidy_details = cleanedSubsidyBadge;
-    payload.rateFootnote = cleanCitations(payload.rateFootnote);
-    payload.natureOfLoan = cleanCitations(payload.natureOfLoan);
-    payload.repaymentPeriod = cleanCitations(payload.repaymentPeriod);
-    payload.repaymentSubtext = cleanCitations(payload.repaymentSubtext);
-    payload.gracePeriod = cleanCitations(payload.gracePeriod);
-    payload.graceSubtext = cleanCitations(payload.graceSubtext);
-    payload.gracePeriodLabel = cleanCitations(payload.gracePeriodLabel);
-    payload.description = cleanCitations(payload.description);
-    payload.purpose = cleanCitations(payload.purpose);
-    payload.beneficiaries = cleanCitations(payload.beneficiaries);
-    payload.requirements = cleanCitations(payload.requirements);
-    payload.eligibility = cleanCitations(payload.eligibility);
-    payload.implementationArrangements = cleanCitations(payload.implementationArrangements);
     payload.operationalCostNote = '';
     payload.operationalArrangements = '';
     payload.operational_arrangements = '';
-    payload.otherInitiatives = cleanCitations(payload.otherInitiatives);
-    payload.contactInfo = cleanCitations(payload.contactInfo);
 
     // Handle Operational Guideline PDF file upload if a new file was chosen
     if (selectedGuidelineFile.value) {
@@ -2790,19 +3306,41 @@ const saveScheme = async () => {
       payload.operationalGuidelineFileName = form.value.operationalGuidelineFileName || null;
     }
 
-    // Format locations as JSON array string
+    // Format locations as JSON array string (EN, SI, TA)
     if (payload.locations && typeof payload.locations === 'string') {
       const locArray = payload.locations.split(',').map(s => cleanCitations(s)).filter(Boolean);
       payload.locations = locArray.length > 0 ? JSON.stringify(locArray) : null;
     }
+    if (payload.locationsSi && typeof payload.locationsSi === 'string') {
+      const locArraySi = payload.locationsSi.split(',').map(s => cleanCitations(s)).filter(Boolean);
+      payload.locationsSi = locArraySi.length > 0 ? JSON.stringify(locArraySi) : null;
+    } else {
+      payload.locationsSi = null;
+    }
+    if (payload.locationsTa && typeof payload.locationsTa === 'string') {
+      const locArrayTa = payload.locationsTa.split(',').map(s => cleanCitations(s)).filter(Boolean);
+      payload.locationsTa = locArrayTa.length > 0 ? JSON.stringify(locArrayTa) : null;
+    } else {
+      payload.locationsTa = null;
+    }
 
-    // Format servicesProvided as clean array items (preserves commas inside parentheses)
+    // Format servicesProvided as clean array items (EN, SI, TA)
     const rawServices = isServicesListMode.value ? servicesProvidedPoints.value : form.value.servicesProvided;
     const srvArray = parseServicesProvided(rawServices)
       .map(s => cleanCitations(s).trim())
       .filter(Boolean);
     payload.servicesProvided = srvArray.length > 0 ? JSON.stringify(srvArray) : null;
     payload.services_provided = payload.servicesProvided;
+
+    const srvArraySi = parseServicesProvided(form.value.servicesProvidedSi)
+      .map(s => cleanCitations(s).trim())
+      .filter(Boolean);
+    payload.servicesProvidedSi = srvArraySi.length > 0 ? JSON.stringify(srvArraySi) : null;
+
+    const srvArrayTa = parseServicesProvided(form.value.servicesProvidedTa)
+      .map(s => cleanCitations(s).trim())
+      .filter(Boolean);
+    payload.servicesProvidedTa = srvArrayTa.length > 0 ? JSON.stringify(srvArrayTa) : null;
 
     // Serialize custom sections
     const validSections = customSectionRows.value

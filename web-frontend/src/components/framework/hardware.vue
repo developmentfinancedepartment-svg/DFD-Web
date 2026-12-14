@@ -15,7 +15,7 @@
           <!-- Image Column -->
           <div class="image-col">
             <div class="img-wrapper">
-              <img src="../../assets/service.png" alt="Hardware Troubleshooting" />
+              <img src="../../assets/national-emblem.svg" alt="Hardware Troubleshooting" />
             </div>
           </div>
 

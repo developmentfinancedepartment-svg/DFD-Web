@@ -1,5 +1,8 @@
 package com.logic.springjwt.models;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.logic.springjwt.utils.LanguageUtils;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
@@ -14,6 +17,12 @@ public class Publication {
     @Column(nullable = false)
     private String title;
 
+    @Column(name = "title_si")
+    private String titleSi;
+
+    @Column(name = "title_ta")
+    private String titleTa;
+
     @Column(nullable = false)
     private String year;
 
@@ -22,6 +31,15 @@ public class Publication {
 
     @Column(columnDefinition = "TEXT")
     private String description;
+
+    @Column(name = "description_si", columnDefinition = "TEXT")
+    private String descriptionSi;
+
+    @Column(name = "description_ta", columnDefinition = "TEXT")
+    private String descriptionTa;
+
+    @Transient
+    private String activeLang;
 
     private String releaseDate;
 
@@ -154,12 +172,55 @@ public class Publication {
         this.id = id;
     }
 
+    public Publication applyLanguage(String lang) {
+        this.activeLang = LanguageUtils.effectiveLanguage(lang);
+        return this;
+    }
+
+    @JsonProperty("lang")
+    public String getLang() {
+        return LanguageUtils.effectiveLanguage(this.activeLang);
+    }
+
     public String getTitle() {
-        return title;
+        return LanguageUtils.pickLocalized(this.activeLang, this.title, this.titleSi, this.titleTa);
     }
 
     public void setTitle(String title) {
         this.title = title;
+    }
+
+    @JsonIgnore
+    public String getTitleRaw() {
+        return this.title;
+    }
+
+    @JsonProperty("titleEn")
+    public String getTitleEn() {
+        return this.title;
+    }
+
+    @JsonProperty("titleEn")
+    public void setTitleEn(String titleEn) {
+        if (this.title == null || this.title.isEmpty()) {
+            this.title = titleEn;
+        }
+    }
+
+    public String getTitleSi() {
+        return titleSi;
+    }
+
+    public void setTitleSi(String titleSi) {
+        this.titleSi = titleSi;
+    }
+
+    public String getTitleTa() {
+        return titleTa;
+    }
+
+    public void setTitleTa(String titleTa) {
+        this.titleTa = titleTa;
     }
 
     public String getYear() {
@@ -188,11 +249,56 @@ public class Publication {
     }
 
     public String getDescription() {
-        return description;
+        return LanguageUtils.pickLocalized(this.activeLang, this.description, this.descriptionSi, this.descriptionTa);
     }
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    @JsonIgnore
+    public String getDescriptionRaw() {
+        return this.description;
+    }
+
+    @JsonProperty("descriptionEn")
+    public String getDescriptionEn() {
+        return this.description;
+    }
+
+    @JsonProperty("descriptionEn")
+    public void setDescriptionEn(String descriptionEn) {
+        if (this.description == null || this.description.isEmpty()) {
+            this.description = descriptionEn;
+        }
+    }
+
+    public String getDescriptionSi() {
+        return descriptionSi;
+    }
+
+    public void setDescriptionSi(String descriptionSi) {
+        this.descriptionSi = descriptionSi;
+    }
+
+    public String getDescriptionTa() {
+        return descriptionTa;
+    }
+
+    public void setDescriptionTa(String descriptionTa) {
+        this.descriptionTa = descriptionTa;
+    }
+
+    @JsonProperty("localizedPdfUrl")
+    public String getLocalizedPdfUrl() {
+        String resolved = LanguageUtils.pickLocalized(this.activeLang, this.pdfEnglishUrl, this.pdfSinhalaUrl, this.pdfTamilUrl);
+        if (LanguageUtils.hasText(resolved)) {
+            return resolved;
+        }
+        if (LanguageUtils.hasText(this.pdfEnglishUrl)) return this.pdfEnglishUrl;
+        if (LanguageUtils.hasText(this.pdfSinhalaUrl)) return this.pdfSinhalaUrl;
+        if (LanguageUtils.hasText(this.pdfTamilUrl)) return this.pdfTamilUrl;
+        return this.fileUrl;
     }
 
     public String getReleaseDate() {

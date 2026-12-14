@@ -23,7 +23,7 @@
               <a href="https://www.facebook.com" target="_blank" class="social-icon" title="Facebook">
                 <i class="fab fa-facebook-f"></i>
               </a>
-              <a href="tel:1819" class="hotline-link" title="Government Hotline 1819">
+              <a href="tel:1819" class="hotline-link" :title="$t('header.hotlineTitle')">
                 <i class="fas fa-phone-alt"></i>
                 <span class="hotline-number">1819</span>
               </a>
@@ -86,7 +86,7 @@
         <button
           class="navbar-toggler custom-toggler"
           type="button"
-          aria-label="Toggle navigation"
+          :aria-label="$t('header.toggleNavigation')"
           @click="toggleNavbar"
         >
           <div class="hamburger" :class="{ 'is-active': !isCollapsed }">
@@ -155,8 +155,8 @@
                 type="button"
                 class="search-clear-btn"
                 @click.stop="clearSearch"
-                title="Clear search"
-                aria-label="Clear search"
+                :title="$t('header.clearSearch')"
+                :aria-label="$t('header.clearSearch')"
               >
                 <i class="fas fa-times"></i>
               </button>
@@ -189,7 +189,7 @@
                         @mousedown.prevent="activeCategoryTab = cat.key"
                       >
                         <i :class="[cat.icon, 'pill-icon']"></i>
-                        <span>{{ cat.label }}</span>
+                        <span>{{ $t(`header.searchCategories.${cat.key}`) }}</span>
                         <span class="pill-count">({{ categoryCounts[cat.key] || 0 }})</span>
                       </button>
                     </div>
@@ -198,7 +198,8 @@
                       type="button" 
                       class="close-search-btn text-slate-400 hover:text-slate-700 ml-2"
                       @click="closeSearch"
-                      title="Close search"
+                      :title="$t('header.closeSearch')"
+                      :aria-label="$t('header.closeSearch')"
                     >
                       <i class="fas fa-times"></i>
                     </button>
@@ -216,7 +217,7 @@
                         <!-- Category Header -->
                         <div class="category-header-title px-2 py-1 text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5 border-b border-slate-100/70 mb-1">
                           <i :class="[group.icon, 'text-[#008795] text-xs']"></i>
-                          <span>{{ group.label }}</span>
+                          <span>{{ $t(`header.searchCategories.${group.key}`) }}</span>
                           <span class="text-[10px] text-slate-400 font-normal">({{ group.items.length }})</span>
                         </div>
 
@@ -254,10 +255,10 @@
                         <i class="fas fa-search-minus"></i>
                       </div>
                       <div class="text-xs font-bold text-slate-700 mb-0.5">
-                        No results found for "{{ searchQuery }}"
+                        {{ $t('header.noResultsFor', { query: searchQuery }) }}
                       </div>
                       <div class="text-[11px] text-slate-400 mb-3">
-                        Try searching for MSME, Director General, Action Plan, or Dairy.
+                        {{ $t('header.trySearchingFor') }}
                       </div>
                       <div class="flex flex-wrap gap-1.5 justify-center">
                         <button
@@ -276,14 +277,14 @@
                   <!-- Dropdown Footer -->
                   <div class="search-dropdown-footer p-2.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-xs">
                     <span class="text-slate-400 text-[11px]">
-                      Press <kbd class="px-1.5 py-0.5 bg-white border border-slate-200 rounded text-[10px] font-mono">Enter</kbd> to search
+                      {{ $t('header.pressEnterHint') }} <kbd class="px-1.5 py-0.5 bg-white border border-slate-200 rounded text-[10px] font-mono">{{ $t('header.enterKey') }}</kbd> {{ $t('header.toSearch') }}
                     </span>
                     <button
                       type="button"
                       class="text-xs font-bold text-[#008795] hover:underline flex items-center gap-1 cursor-pointer"
                       @mousedown.prevent="handleSearch"
                     >
-                      <span>View All ({{ searchResults.length }})</span>
+                      <span>{{ $t('header.viewAllCount', { count: searchResults.length }) }}</span>
                       <i class="fas fa-arrow-right text-[10px]"></i>
                     </button>
                   </div>
@@ -375,14 +376,15 @@ import {
   performGlobalSearch,
   groupResultsByCategory,
   getCategoryCounts,
-  SEARCH_CATEGORIES
+  SEARCH_CATEGORIES,
+  syncLiveBackendData
 } from '@/services/searchService';
 import {
   navbarSearchState,
   clearNavbarSearch,
   setNavbarSearchQuery
 } from '@/services/navbarSearchState';
-import { setLocale, getCurrentLocale } from '@/i18n';
+import { setLocale, getCurrentLocale, getIntlLocale } from '@/i18n';
 
 export default {
   data() {
@@ -538,12 +540,15 @@ export default {
   methods: {
     switchLanguage(lang) {
       setLocale(lang);
+      this.updateDateTime();
+      syncLiveBackendData(lang);
     },
     updateDateTime() {
       const now = new Date();
-      const dayName = now.toLocaleDateString('en-US', { weekday: 'short' });
+      const intlLocale = getIntlLocale(this.currentLocale);
+      const dayName = now.toLocaleDateString(intlLocale, { weekday: 'short' });
       const dayNum = String(now.getDate()).padStart(2, '0');
-      const monthName = now.toLocaleDateString('en-US', { month: 'short' });
+      const monthName = now.toLocaleDateString(intlLocale, { month: 'short' });
       const year = now.getFullYear();
       this.currentDate = `${dayName}, ${dayNum} ${monthName} ${year}`;
       

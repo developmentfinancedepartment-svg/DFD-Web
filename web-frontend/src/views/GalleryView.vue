@@ -104,9 +104,9 @@
         <!-- Loading State -->
         <div v-if="loading" class="text-center py-5">
           <div class="spinner-border text-teal mb-3" role="status">
-            <span class="visually-hidden">Loading...</span>
+            <span class="visually-hidden">{{ $t('common.loading') }}</span>
           </div>
-          <h5 class="text-muted">Loading gallery photographs...</h5>
+          <h5 class="text-muted">{{ $t('gallery.loadingPhotos') }}</h5>
         </div>
 
         <!-- Empty State -->
@@ -134,7 +134,7 @@
               <img
                 v-if="(item.imageUrl || (getAlbumPhotos(item).length > 0)) && !item.hasImageError"
                 :src="resolveImageUrl(item.imageUrl || getAlbumPhotos(item)[0])"
-                :alt="item.title"
+                :alt="getLocalizedField(item, 'title')"
                 class="gallery-img"
                 @error="item.hasImageError = true"
               />
@@ -147,10 +147,10 @@
               <div
                 v-if="getAlbumPhotos(item).length > 1"
                 class="album-count-badge"
-                title="Multi-photo event album"
+                :title="$t('gallery.multiPhotoAlbum')"
               >
                 <i class="fas fa-images me-1.5 text-teal"></i>
-                <span>{{ getAlbumPhotos(item).length }} Photos</span>
+                <span>{{ $t('gallery.photosCount', { count: getAlbumPhotos(item).length }) }}</span>
               </div>
 
               <!-- Hover Overlay -->
@@ -161,13 +161,13 @@
 
             <!-- Card Info -->
             <div class="card-info">
-              <span class="category-tag" :class="getCategoryTagClass(item.category)">
-                {{ item.category }}
+              <span class="category-tag" :class="getCategoryTagClass(getCanonicalField(item, 'category'))">
+                {{ getCategoryLabel(item) }}
               </span>
-              <h4>{{ item.title }}</h4>
+              <h4>{{ getLocalizedField(item, 'title') }}</h4>
               <p>
                 <i class="far fa-calendar-alt me-1 text-teal"></i>
-                {{ item.eventDate || item.date || 'Official Event' }}
+                {{ item.eventDate || item.date || $t('gallery.officialEvent') }}
               </p>
             </div>
           </div>
@@ -183,7 +183,7 @@
     >
       <div class="lightbox-card">
         <!-- Close Button -->
-        <button class="lightbox-close" @click="closeLightbox" title="Close Preview (Esc)">
+        <button class="lightbox-close" @click="closeLightbox" :title="$t('gallery.closePreview')" :aria-label="$t('common.close')">
           <i class="fas fa-times"></i>
         </button>
 
@@ -194,7 +194,8 @@
             v-if="currentAlbumPhotos.length > 1"
             class="lightbox-nav-btn prev-btn"
             @click.stop="prevPhoto"
-            title="Previous Photo (←)"
+            :title="$t('gallery.prevPhoto')"
+            :aria-label="$t('gallery.prevPhoto')"
           >
             <i class="fas fa-chevron-left"></i>
           </button>
@@ -203,7 +204,7 @@
           <img
             v-if="currentPhotoUrl"
             :src="resolveImageUrl(currentPhotoUrl)"
-            :alt="`${activeItem.title} - Photo ${currentPhotoIndex + 1}`"
+            :alt="`${getLocalizedField(activeItem, 'title')} - ${currentPhotoIndex + 1}`"
             class="lightbox-img"
           />
           <div v-else class="lightbox-placeholder">
@@ -215,7 +216,8 @@
             v-if="currentAlbumPhotos.length > 1"
             class="lightbox-nav-btn next-btn"
             @click.stop="nextPhoto"
-            title="Next Photo (→)"
+            :title="$t('gallery.nextPhoto')"
+            :aria-label="$t('gallery.nextPhoto')"
           >
             <i class="fas fa-chevron-right"></i>
           </button>
@@ -235,7 +237,7 @@
             class="thumb-item"
             :class="{ active: idx === currentPhotoIndex }"
             @click.stop="selectPhotoIndex(idx)"
-            :title="`Jump to photo ${idx + 1}`"
+            :title="$t('gallery.jumpToPhoto', { index: idx + 1 })"
           >
             <img :src="resolveImageUrl(photo)" :alt="`Thumb ${idx + 1}`" />
             <span class="thumb-number">{{ idx + 1 }}</span>
@@ -246,20 +248,20 @@
         <div class="lightbox-details">
           <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
             <div class="d-flex align-items-center gap-2">
-              <span class="category-tag" :class="getCategoryTagClass(activeItem.category)">
-                {{ activeItem.category }}
+              <span class="category-tag" :class="getCategoryTagClass(getCanonicalField(activeItem, 'category'))">
+                {{ getCategoryLabel(activeItem) }}
               </span>
               <span class="album-badge-inline" v-if="currentAlbumPhotos.length > 1">
                 <i class="fas fa-images me-1.5 text-teal"></i>
-                {{ currentAlbumPhotos.length }} Photos Album
+                {{ $t('gallery.photosAlbum', { count: currentAlbumPhotos.length }) }}
               </span>
             </div>
             <span class="text-muted small">
               <i class="far fa-calendar-alt me-1 text-teal"></i>
-              {{ activeItem.eventDate || activeItem.date || 'Official Event' }}
+              {{ activeItem.eventDate || activeItem.date || $t('gallery.officialEvent') }}
             </span>
           </div>
-          <h3>{{ activeItem.title }}</h3>
+          <h3>{{ getLocalizedField(activeItem, 'title') }}</h3>
         </div>
       </div>
     </div>
@@ -267,15 +269,16 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from 'vue';
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 import axios from 'axios';
 import BaseUrl from '@/services/baseURL';
+import { getLocalizedField, getCanonicalField } from '@/utils/localize';
 import { navbarSearchState, clearNavbarSearch, setNavbarSearchQuery } from '@/services/navbarSearchState';
 
 const route = useRoute();
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const searchQuery = computed({
   get() {
     return navbarSearchState.query;
@@ -287,10 +290,26 @@ const searchQuery = computed({
 
 const categoryOptions = computed(() => [
   { label: t('gallery.allPhotos'), value: 'ALL' },
-  { label: 'Workshops', value: 'Workshops' },
-  { label: 'Field Visits', value: 'Field Visits' },
-  { label: 'Institutional', value: 'Institutional' }
+  { label: t('gallery.categories.workshops'), value: 'Workshops' },
+  { label: t('gallery.categories.fieldVisits'), value: 'Field Visits' },
+  { label: t('gallery.categories.institutional'), value: 'Institutional' }
 ]);
+
+const getCategoryLabel = (itemOrCat) => {
+  if (itemOrCat && typeof itemOrCat === 'object') {
+    const localized = getLocalizedField(itemOrCat, 'category');
+    const canonical = getCanonicalField(itemOrCat, 'category');
+    if (locale.value !== 'en' && localized && localized !== canonical) return localized;
+    if (canonical === 'Workshops') return t('gallery.categories.workshops');
+    if (canonical === 'Field Visits') return t('gallery.categories.fieldVisits');
+    if (canonical === 'Institutional') return t('gallery.categories.institutional');
+    return localized || canonical;
+  }
+  if (itemOrCat === 'Workshops') return t('gallery.categories.workshops');
+  if (itemOrCat === 'Field Visits') return t('gallery.categories.fieldVisits');
+  if (itemOrCat === 'Institutional') return t('gallery.categories.institutional');
+  return itemOrCat;
+};
 
 const activeCategory = ref('ALL');
 const isCategoryDropdownOpen = ref(false);
@@ -358,8 +377,18 @@ const fetchGallery = async () => {
   loading.value = true;
   try {
     const apiBase = BaseUrl.baseUrl || 'http://localhost:8096';
-    const response = await axios.get(`${apiBase}/api/v1/gallery`);
-    if (Array.isArray(response.data) && response.data.length > 0) {
+    const lang = locale.value;
+    let response = null;
+    try {
+      response = await axios.get(`${apiBase}/api/v1/gallery`, {
+        params: { lang }
+      });
+    } catch {
+      response = await axios.get(`${apiBase}/api/gallery`, {
+        params: { lang }
+      });
+    }
+    if (Array.isArray(response?.data) && response.data.length > 0) {
       galleryItems.value = response.data.map(item => ({ ...item, hasImageError: false }));
     } else {
       galleryItems.value = fallbackItems;
@@ -375,14 +404,14 @@ const fetchGallery = async () => {
 const filteredGallery = computed(() => {
   let list = galleryItems.value;
   if (activeCategory.value && activeCategory.value !== 'ALL' && activeCategory.value !== 'All' && activeCategory.value !== 'All Photos') {
-    list = list.filter(item => item.category === activeCategory.value);
+    list = list.filter(item => getCanonicalField(item, 'category') === activeCategory.value);
   }
   const query = (searchQuery.value || '').trim().toLowerCase();
   if (!query) return list;
 
   return list.filter(item => {
-    const title = (item.title || '').toLowerCase();
-    const category = (item.category || '').toLowerCase();
+    const title = [getLocalizedField(item, 'title'), item.title, item.titleEn, item.titleSi, item.titleTa].filter(Boolean).join(' ').toLowerCase();
+    const category = [getLocalizedField(item, 'category'), item.category, item.categoryEn, item.categorySi, item.categoryTa].filter(Boolean).join(' ').toLowerCase();
     const date = (item.eventDate || item.date || '').toLowerCase();
     return title.includes(query) || category.includes(query) || date.includes(query);
   });
@@ -456,6 +485,10 @@ const handleKeyDown = (e) => {
     prevPhoto();
   }
 };
+
+watch(locale, () => {
+  fetchGallery();
+});
 
 onMounted(() => {
   if (route?.query?.q) {

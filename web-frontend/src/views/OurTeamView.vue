@@ -110,19 +110,19 @@
               <div class="spotlight-col-left lg:col-span-7 w-full max-w-full overflow-hidden">
                 <div class="spotlight-title-group">
                   <span class="spotlight-eyebrow">{{ $t('team.headOfDept') }}</span>
-                  <h2 class="spotlight-name break-words">{{ directorGeneral.name }}</h2>
-                  <p class="spotlight-designation break-words">{{ directorGeneral.designation }}</p>
+                  <h2 class="spotlight-name break-words">{{ getLocalizedField(directorGeneral, 'name') }}</h2>
+                  <p class="spotlight-designation break-words">{{ getLocalizedField(directorGeneral, 'designation') }}</p>
                 </div>
 
                 <p class="spotlight-mandate text-base leading-relaxed break-words">
-                  {{ directorGeneral.description || 'Leading the Department of Development Finance in coordinating national concessionary credit schemes, interest subsidy mechanisms, and financial inclusion frameworks across Sri Lanka.' }}
+                  {{ getLocalizedField(directorGeneral, 'description') || getLocalizedField(directorGeneral, 'responsibilitySubject') || $t('team.dgDefaultMandate') }}
                 </p>
 
-                <div class="spotlight-location text-sm flex items-start sm:items-center gap-2 break-words" v-if="directorGeneral.room">
+                <div class="spotlight-location text-sm flex items-start sm:items-center gap-2 break-words" v-if="getLocalizedField(directorGeneral, 'room')">
                   <svg class="loc-icon mt-0.5 sm:mt-0 flex-shrink-0" viewBox="0 0 20 20" fill="currentColor">
                     <path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd" />
                   </svg>
-                  <span class="break-words leading-snug">{{ directorGeneral.room }}</span>
+                  <span class="break-words leading-snug">{{ getLocalizedField(directorGeneral, 'room') }}</span>
                 </div>
               </div>
 
@@ -137,7 +137,7 @@
                       :href="c.link"
                       class="spotlight-num-pill py-2 px-3 flex items-center flex-wrap sm:flex-nowrap gap-2 w-full"
                       :class="`pill-${c.type}`"
-                      :title="`Call ${c.label}: ${c.value}`"
+                      :title="$t('team.callLabel', { label: c.label, value: c.value })"
                     >
                       <span class="num-type-badge text-xs">{{ c.label }}</span>
                       <span class="num-val-text text-sm font-bold break-all">{{ c.value }}</span>
@@ -151,7 +151,7 @@
                       :key="email"
                       :href="'mailto:' + email"
                       class="spotlight-email-row py-2 px-3 flex items-center gap-2.5 w-full max-w-full overflow-hidden"
-                      :title="`Send email to ${email}`"
+                      :title="$t('team.sendEmailTo', { email })"
                     >
                       <!-- Compact email icon container -->
                       <div class="email-icon-box w-6 h-6 rounded-md bg-teal-50 flex items-center justify-center shrink-0">
@@ -181,11 +181,11 @@
             <!-- Clean Division Header (No DIVISION 01 pill badge) -->
             <div class="division-banner-block">
               <div class="division-banner-left">
-                <h2 class="division-heading">{{ division.title }}</h2>
+                <h2 class="division-heading">{{ $t(division.titleKey) }}</h2>
               </div>
               <div class="division-banner-right">
                 <span class="division-count-pill">
-                  {{ division.totalOfficials }} Official{{ division.totalOfficials === 1 ? '' : 's' }}
+                  {{ $t('team.officialCount', { count: division.totalOfficials }, division.totalOfficials) }}
                 </span>
               </div>
             </div>
@@ -230,9 +230,9 @@
                         <span
                           class="table-official-name whitespace-nowrap text-base font-semibold"
                           :class="{ 'font-bold text-slate-900': isAdg(officer) }"
-                          :title="officer.name"
+                          :title="getLocalizedField(officer, 'name')"
                         >
-                          {{ officer.name }}
+                          {{ getLocalizedField(officer, 'name') }}
                         </span>
                       </div>
                     </td>
@@ -242,16 +242,16 @@
                       <span
                         class="table-designation-text text-sm md:text-[15px] leading-relaxed"
                         :class="{ 'font-semibold text-teal-800': isAdg(officer) }"
-                        :title="officer.designation"
+                        :title="getLocalizedField(officer, 'designation')"
                       >
-                        {{ officer.designation }}
+                        {{ getLocalizedField(officer, 'designation') }}
                       </span>
                     </td>
 
                     <!-- Column 3: Responsibility Subject -->
                     <td class="td-room min-w-[190px] whitespace-normal break-words px-4 py-4">
-                      <div class="table-room-cell whitespace-normal break-words leading-relaxed text-sm md:text-[15px]" v-if="officer.room || officer.responsibilitySubject || officer.roomLocation">
-                        <span class="table-room-text whitespace-normal break-words leading-relaxed text-sm md:text-[15px]">{{ officer.responsibilitySubject || officer.roomLocation || officer.room }}</span>
+                      <div class="table-room-cell whitespace-normal break-words leading-relaxed text-sm md:text-[15px]" v-if="getLocalizedField(officer, 'responsibilitySubject') || getLocalizedField(officer, 'room') || officer.roomLocation">
+                        <span class="table-room-text whitespace-normal break-words leading-relaxed text-sm md:text-[15px]">{{ getLocalizedField(officer, 'responsibilitySubject') || officer.roomLocation || getLocalizedField(officer, 'room') }}</span>
                       </div>
                       <span v-else class="text-slate-300 text-sm">—</span>
                     </td>
@@ -265,7 +265,7 @@
                           :href="c.link"
                           class="table-contact-pill"
                           :class="`pill-${c.type}`"
-                          :title="`Call ${c.label}: ${c.value}`"
+                          :title="$t('team.callLabel', { label: c.label, value: c.value })"
                         >
                           <span class="pill-type-tag text-xs">{{ c.label.toUpperCase() }}</span>
                           <span class="pill-value-text text-sm">{{ c.value }}</span>
@@ -282,7 +282,7 @@
                           :key="email"
                           :href="'mailto:' + email"
                           class="table-email-link w-fit max-w-none px-3.5 py-1.5 whitespace-nowrap text-sm"
-                          :title="`Send email to ${email}`"
+                          :title="$t('team.sendEmailTo', { email })"
                         >
                           <svg viewBox="0 0 20 20" fill="currentColor" class="table-email-svg">
                             <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" />
@@ -345,13 +345,13 @@
                   class="rti-officer-name text-lg font-bold text-slate-900 text-center"
                   style="font-size: 1.15rem; font-weight: 700; color: #0f172a; margin-top: 0; margin-bottom: 0.25rem; line-height: 1.35; text-align: center;"
                 >
-                  {{ officer.name }}
+                  {{ getLocalizedField(officer, 'name') }}
                 </h3>
                 <p
                   class="rti-officer-designation text-sm font-medium text-teal-700 text-center"
                   style="font-size: 0.875rem; font-weight: 600; color: #0f766e; margin: 0; line-height: 1.4; text-align: center;"
                 >
-                  {{ officer.designation }}
+                  {{ getLocalizedField(officer, 'designation') }}
                 </p>
 
                 <!-- Location: Admin and Accounts • Room 149, 1ˢᵗ Floor, The Secretariat -->
@@ -370,9 +370,9 @@
                     <path fill-rule="evenodd" d="M4 4a2 2 0 012-2h8a2 2 0 012 2v12a1 1 0 110 2h-3a1 1 0 01-1-1v-2a1 1 0 00-1-1H9a1 1 0 00-1 1v2a1 1 0 01-1 1H4a1 1 0 110-2V4zm3 1h2v2H7V5zm2 4H7v2h2V9zm2-4h2v2h-2V5zm2 4h-2v2h2V9z" clip-rule="evenodd" />
                   </svg>
                   <div class="rti-location-text" style="flex: 1;">
-                    <span class="rti-division-name" style="font-weight: 600; color: #1e293b;">{{ officer.division }}</span>
+                    <span class="rti-division-name" style="font-weight: 600; color: #1e293b;">{{ getLocalizedField(officer, 'division') }}</span>
                     <span class="rti-location-bullet" style="margin: 0 6px; color: #94a3b8;">&bull;</span>
-                    <span class="rti-room-text" v-html="formatRoom(officer.room)"></span>
+                    <span class="rti-room-text" v-html="formatRoom(getLocalizedField(officer, 'room'))"></span>
                   </div>
                 </div>
               </div>
@@ -393,13 +393,13 @@
                     :href="'tel:' + cleanPhone(officer.contacts.office)"
                     class="rti-contact-badge"
                     style="display: flex; align-items: center; justify-content: space-between; padding: 7px 10px; border-radius: 10px; background-color: #f8fafc; border: 1px solid #e2e8f0; text-decoration: none; font-size: 0.775rem;"
-                    :title="`Call Office: ${officer.contacts.office}`"
+                    :title="$t('team.callLabel', { label: $t('team.tagOffice'), value: officer.contacts.office })"
                   >
                     <span
                       class="rti-contact-tag"
                       style="text-transform: uppercase; font-weight: 700; font-size: 0.625rem; letter-spacing: 0.05em; padding: 2px 5px; border-radius: 4px; background-color: #e2e8f0; color: #334155;"
                     >
-                      OFFICE
+                      {{ $t('team.tagOffice') }}
                     </span>
                     <span
                       class="rti-contact-value"
@@ -414,13 +414,13 @@
                     :href="'tel:' + cleanPhone(officer.contacts.mobile)"
                     class="rti-contact-badge"
                     style="display: flex; align-items: center; justify-content: space-between; padding: 7px 10px; border-radius: 10px; background-color: #f8fafc; border: 1px solid #e2e8f0; text-decoration: none; font-size: 0.775rem;"
-                    :title="`Call Mobile: ${officer.contacts.mobile}`"
+                    :title="$t('team.callLabel', { label: $t('team.tagMobile'), value: officer.contacts.mobile })"
                   >
                     <span
                       class="rti-contact-tag"
                       style="text-transform: uppercase; font-weight: 700; font-size: 0.625rem; letter-spacing: 0.05em; padding: 2px 5px; border-radius: 4px; background-color: #e2e8f0; color: #334155;"
                     >
-                      MOBILE
+                      {{ $t('team.tagMobile') }}
                     </span>
                     <span
                       class="rti-contact-value"
@@ -486,10 +486,11 @@ import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 import axios from 'axios';
 import BaseUrl from '@/services/baseURL';
+import { getLocalizedField, getCanonicalField } from '@/utils/localize';
 import { navbarSearchState, clearNavbarSearch, setNavbarSearchQuery } from '@/services/navbarSearchState';
 
 const route = useRoute();
-const { t } = useI18n();
+const { t, locale } = useI18n();
 // Reactive search query bound to Navbar Search state
 const searchQuery = computed({
   get() {
@@ -510,10 +511,10 @@ const loading = ref(false);
  */
 const divisionOptions = computed(() => [
   { label: t('team.allDivisions'), value: 'ALL' },
-  { label: 'Executive Directorate', value: 'Executive Directorate' },
-  { label: 'Financial Solution', value: 'Financial Solution' },
-  { label: 'Market Access & Development', value: 'Market Access & Development' },
-  { label: 'Admin and Accounts', value: 'Admin and Accounts' }
+  { label: t('team.divisions.executiveDirectorate'), value: 'Executive Directorate' },
+  { label: t('team.divisions.financialSolution'), value: 'Financial Solution' },
+  { label: t('team.divisions.marketAccess'), value: 'Market Access & Development' },
+  { label: t('team.divisions.adminAccounts'), value: 'Admin and Accounts' }
 ]);
 
 const selectedDivisionLabel = computed(() => {
@@ -577,6 +578,7 @@ const hierarchyStructure = [
   {
     id: 'financial-solution',
     title: 'Financial Solution Division',
+    titleKey: 'team.divisionHeadings.financialSolution',
     divisionValue: 'Financial Solution',
     subsections: [
       {
@@ -604,6 +606,7 @@ const hierarchyStructure = [
   {
     id: 'market-access',
     title: 'Market Access & Development Division',
+    titleKey: 'team.divisionHeadings.marketAccess',
     divisionValue: 'Market Access & Development',
     subsections: [
       {
@@ -627,6 +630,7 @@ const hierarchyStructure = [
   {
     id: 'admin-accounts',
     title: 'Admin and Accounts Division',
+    titleKey: 'team.divisionHeadings.adminAccounts',
     divisionValue: 'Admin and Accounts',
     subsections: [
       {
@@ -1029,14 +1033,14 @@ const officials = ref(defaultOfficials);
 const isAdg = (officer) => {
   if (!officer) return false;
   const level = (officer.hierarchyLevel || '').toUpperCase();
-  const des = (officer.designation || '').toLowerCase();
+  const des = (getCanonicalField(officer, 'designation') || officer.designation || '').toLowerCase();
   return level === 'ADG' || des.includes('additional director general') || des.includes('adg');
 };
 
 const isDirector = (officer) => {
   if (!officer || isAdg(officer)) return false;
   const level = (officer.hierarchyLevel || '').toUpperCase();
-  const des = (officer.designation || '').toLowerCase();
+  const des = (getCanonicalField(officer, 'designation') || officer.designation || '').toLowerCase();
   if (level === 'DIRECTOR') return true;
   const isDirWord = /\bdirector\b/i.test(des);
   const isSubordinateWord = /deputy|assistant|additional/i.test(des);
@@ -1068,7 +1072,8 @@ const mapHierarchyToSubsectionKey = (hierarchyLevel, division, designation = '')
 };
 
 const mapOfficial = (item) => {
-  const designation = item.designation || (item.hierarchyLevel === 'HEAD' ? 'Director General' : '');
+  const canonDesignation = getCanonicalField(item, 'designation') || (item.hierarchyLevel === 'HEAD' ? 'Director General' : '');
+  const canonDivision = getCanonicalField(item, 'division');
   const displayOrderVal = item.displayOrder != null && !isNaN(item.displayOrder) && item.displayOrder !== ''
     ? Number(item.displayOrder)
     : 999;
@@ -1076,12 +1081,31 @@ const mapOfficial = (item) => {
   return {
     id: item.id,
     name: item.name,
-    designation: designation,
+    nameEn: item.nameEn || item.name,
+    nameSi: item.nameSi,
+    nameTa: item.nameTa,
+    designation: item.designation || canonDesignation,
+    designationEn: canonDesignation,
+    designationSi: item.designationSi,
+    designationTa: item.designationTa,
     division: item.division,
+    divisionEn: canonDivision,
+    divisionSi: item.divisionSi,
+    divisionTa: item.divisionTa,
     hierarchyLevel: item.hierarchyLevel,
-    subsectionKey: mapHierarchyToSubsectionKey(item.hierarchyLevel, item.division, designation),
-    room: item.responsibilitySubject || item.roomLocation || item.room,
+    subsectionKey: mapHierarchyToSubsectionKey(item.hierarchyLevel, canonDivision, canonDesignation),
+    room: item.room || item.roomLocation,
+    roomEn: item.roomEn || item.room || item.roomLocation,
+    roomSi: item.roomSi,
+    roomTa: item.roomTa,
+    responsibilitySubject: item.responsibilitySubject || item.roomLocation || item.room,
+    responsibilitySubjectEn: item.responsibilitySubjectEn || item.responsibilitySubject || item.roomEn || item.room,
+    responsibilitySubjectSi: item.responsibilitySubjectSi || item.descriptionSi || item.roomSi,
+    responsibilitySubjectTa: item.responsibilitySubjectTa || item.descriptionTa || item.roomTa,
     description: item.description,
+    descriptionEn: item.descriptionEn || item.description,
+    descriptionSi: item.descriptionSi || item.responsibilitySubjectSi,
+    descriptionTa: item.descriptionTa || item.responsibilitySubjectTa,
     displayOrder: displayOrderVal,
     contacts: {
       office: item.officePhone,
@@ -1120,7 +1144,7 @@ const getAvailableContacts = (official) => {
   if (c.office) {
     list.push({
       type: 'office',
-      label: 'Office',
+      label: t('team.tagOffice'),
       value: c.office,
       link: 'tel:' + cleanPhone(c.office)
     });
@@ -1130,7 +1154,7 @@ const getAvailableContacts = (official) => {
   if (c.ext) {
     list.push({
       type: 'ext',
-      label: 'Ext',
+      label: t('team.tagExt'),
       value: c.ext,
       link: 'tel:' + cleanPhone(c.ext)
     });
@@ -1140,7 +1164,7 @@ const getAvailableContacts = (official) => {
   if (c.mobile) {
     list.push({
       type: 'mobile',
-      label: 'Mobile',
+      label: t('team.tagMobile'),
       value: c.mobile,
       link: 'tel:' + cleanPhone(c.mobile)
     });
@@ -1150,7 +1174,7 @@ const getAvailableContacts = (official) => {
   if (c.fax) {
     list.push({
       type: 'fax',
-      label: 'Fax',
+      label: t('team.tagFax'),
       value: c.fax,
       link: 'tel:' + cleanPhone(c.fax)
     });
@@ -1224,21 +1248,21 @@ const filteredHierarchy = computed(() => {
       return division.divisionValue === selectedDiv;
     })
     .map(division => {
-      // Find all matching officials for this division
+      // Find all matching officials for this division (compare against canonical English division so EN/SI/TA all work)
       const divisionOfficials = officials.value.filter(officer => {
-        const matchesDivision = officer.division === division.divisionValue;
+        const matchesDivision = getCanonicalField(officer, 'division') === division.divisionValue;
         if (!matchesDivision) return false;
 
         if (!query) return true;
 
-        const nameMatch = officer.name && officer.name.toLowerCase().includes(query);
-        const desigMatch = officer.designation && officer.designation.toLowerCase().includes(query);
-        const divMatch = officer.division && officer.division.toLowerCase().includes(query);
-        const roomMatch = officer.room && officer.room.toLowerCase().includes(query);
+        const nameMatch = [getLocalizedField(officer, 'name'), officer.nameEn, officer.nameSi, officer.nameTa].filter(Boolean).join(' ').toLowerCase().includes(query);
+        const desigMatch = [getLocalizedField(officer, 'designation'), officer.designationEn, officer.designationSi, officer.designationTa].filter(Boolean).join(' ').toLowerCase().includes(query);
+        const divMatch = [getLocalizedField(officer, 'division'), officer.divisionEn, officer.divisionSi, officer.divisionTa].filter(Boolean).join(' ').toLowerCase().includes(query);
+        const roomMatch = [getLocalizedField(officer, 'responsibilitySubject'), getLocalizedField(officer, 'room'), officer.roomEn, officer.roomSi, officer.roomTa].filter(Boolean).join(' ').toLowerCase().includes(query);
         const extMatch = officer.contacts?.ext && officer.contacts.ext.toLowerCase().includes(query);
         const phoneMatch = officer.contacts && Object.values(officer.contacts).some(v => typeof v === 'string' && v.toLowerCase().includes(query));
         const emailMatch = officer.emails && officer.emails.some(e => typeof e === 'string' && e.toLowerCase().includes(query));
-        const descMatch = officer.description && officer.description.toLowerCase().includes(query);
+        const descMatch = [getLocalizedField(officer, 'description'), officer.descriptionEn, officer.descriptionSi, officer.descriptionTa].filter(Boolean).join(' ').toLowerCase().includes(query);
 
         return nameMatch || desigMatch || divMatch || roomMatch || extMatch || phoneMatch || emailMatch || descMatch;
       });
@@ -1405,25 +1429,35 @@ const fetchOfficials = async () => {
   loading.value = true;
   try {
     const apiBase = BaseUrl.baseUrl || 'http://localhost:8096';
-    const res = await axios.get(`${apiBase}/api/v1/team-members`);
-    const allMembers = Array.isArray(res.data) ? res.data : (res.data?.members || []);
+    const lang = locale.value;
+    let res = null;
+    try {
+      res = await axios.get(`${apiBase}/api/v1/team-members`, {
+        params: { lang }
+      });
+    } catch {
+      res = await axios.get(`${apiBase}/api/team`, {
+        params: { lang }
+      });
+    }
+    const allMembers = Array.isArray(res?.data) ? res.data : (res?.data?.members || []);
 
     if (allMembers.length > 0) {
-      // Find Head of Department
+      // Find Head of Department (use canonical English fields so detection works in EN/SI/TA)
       const head = allMembers.find(m => m.hierarchyLevel === 'HEAD') ||
-                   allMembers.find(m => m.division === 'Executive Directorate') ||
+                   allMembers.find(m => getCanonicalField(m, 'division') === 'Executive Directorate') ||
                    allMembers.find(m => {
-                     const des = (m.designation || '').toLowerCase();
+                     const des = (getCanonicalField(m, 'designation') || '').toLowerCase();
                      return des === 'director general' || (des.includes('director general') && !des.includes('additional') && !des.includes('deputy') && !des.includes('assistant'));
                    });
       if (head) {
         directorGeneral.value = mapOfficial(head);
       }
 
-      // Check for RTI Officers in API data (designation is RTI Designated Officer, RTI Information Officer, Information Officer, or division is RTI)
+      // Check for RTI Officers in API data (compare canonical English fields so EN/SI/TA all work)
       const isRtiOfficial = (m) => {
-        const des = (m.designation || '').toLowerCase();
-        const div = (m.division || '').toLowerCase();
+        const des = (getCanonicalField(m, 'designation') || '').toLowerCase();
+        const div = (getCanonicalField(m, 'division') || '').toLowerCase();
         return (
           des === 'rti designated officer' ||
           des === 'rti information officer' ||
@@ -1443,18 +1477,33 @@ const fetchOfficials = async () => {
           const orderA = a.displayOrder != null && !isNaN(a.displayOrder) ? Number(a.displayOrder) : 999;
           const orderB = b.displayOrder != null && !isNaN(b.displayOrder) ? Number(b.displayOrder) : 999;
           if (orderA !== orderB) return orderA - orderB;
-          const aDes = (a.designation || '').toLowerCase().includes('designated') ? 0 : 1;
-          const bDes = (b.designation || '').toLowerCase().includes('designated') ? 0 : 1;
+          const aDes = (getCanonicalField(a, 'designation') || '').toLowerCase().includes('designated') ? 0 : 1;
+          const bDes = (getCanonicalField(b, 'designation') || '').toLowerCase().includes('designated') ? 0 : 1;
           return aDes - bDes;
         });
 
         rtiOfficers.value = rtiMembers.map(m => ({
           id: m.id,
           name: m.name,
+          nameEn: m.nameEn || m.name,
+          nameSi: m.nameSi,
+          nameTa: m.nameTa,
           designation: m.designation,
+          designationEn: m.designationEn || m.designation,
+          designationSi: m.designationSi,
+          designationTa: m.designationTa,
           division: m.division || 'Admin and Accounts',
+          divisionEn: m.divisionEn || m.division || 'Admin and Accounts',
+          divisionSi: m.divisionSi,
+          divisionTa: m.divisionTa,
           room: m.room,
+          roomEn: m.roomEn || m.room,
+          roomSi: m.roomSi,
+          roomTa: m.roomTa,
           description: m.description,
+          descriptionEn: m.descriptionEn || m.description,
+          descriptionSi: m.descriptionSi || m.responsibilitySubjectSi,
+          descriptionTa: m.descriptionTa || m.responsibilitySubjectTa,
           displayOrder: m.displayOrder != null && !isNaN(m.displayOrder) ? Number(m.displayOrder) : 999,
           contacts: {
             office: m.officePhone,
@@ -1484,6 +1533,10 @@ const fetchOfficials = async () => {
     loading.value = false;
   }
 };
+
+watch(locale, () => {
+  fetchOfficials();
+});
 
 onMounted(() => {
   if (route?.query?.q) {

@@ -1,5 +1,8 @@
 package com.logic.springjwt.models;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.logic.springjwt.utils.LanguageUtils;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
@@ -13,6 +16,15 @@ public class NewsItem {
 
     @Column(nullable = false, length = 500)
     private String title;
+
+    @Column(name = "title_si", length = 500)
+    private String titleSi;
+
+    @Column(name = "title_ta", length = 500)
+    private String titleTa;
+
+    @Transient
+    private String activeLang;
 
     @Column(length = 500)
     private String linkUrl;
@@ -56,12 +68,55 @@ public class NewsItem {
         this.id = id;
     }
 
+    public NewsItem applyLanguage(String lang) {
+        this.activeLang = LanguageUtils.effectiveLanguage(lang);
+        return this;
+    }
+
+    @JsonProperty("lang")
+    public String getLang() {
+        return LanguageUtils.effectiveLanguage(this.activeLang);
+    }
+
     public String getTitle() {
-        return title;
+        return LanguageUtils.pickLocalized(this.activeLang, this.title, this.titleSi, this.titleTa);
     }
 
     public void setTitle(String title) {
         this.title = title;
+    }
+
+    @JsonIgnore
+    public String getTitleRaw() {
+        return this.title;
+    }
+
+    @JsonProperty("titleEn")
+    public String getTitleEn() {
+        return this.title;
+    }
+
+    @JsonProperty("titleEn")
+    public void setTitleEn(String titleEn) {
+        if (this.title == null || this.title.isEmpty()) {
+            this.title = titleEn;
+        }
+    }
+
+    public String getTitleSi() {
+        return titleSi;
+    }
+
+    public void setTitleSi(String titleSi) {
+        this.titleSi = titleSi;
+    }
+
+    public String getTitleTa() {
+        return titleTa;
+    }
+
+    public void setTitleTa(String titleTa) {
+        this.titleTa = titleTa;
     }
 
     public String getLinkUrl() {

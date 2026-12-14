@@ -30,9 +30,9 @@
             </svg>
           </div>
 
-          <h3 class="text-xl font-extrabold text-gray-900 tracking-tight">Session Inactivity Warning</h3>
+          <h3 class="text-xl font-extrabold text-gray-900 tracking-tight">{{ t('session.warningTitle') }}</h3>
           <p class="text-sm text-gray-600 mt-2 font-medium leading-relaxed">
-            In compliance with government portal security standards, your session will automatically terminate due to inactivity in:
+            {{ t('session.warningText') }}
           </p>
 
           <!-- Countdown Badge -->
@@ -57,14 +57,14 @@
               type="button"
               class="w-full sm:flex-1 py-3 px-5 rounded-xl bg-[#008795] hover:bg-[#006f7a] text-white font-bold text-sm shadow-lg shadow-[#008795]/20 hover:shadow-xl transition-all duration-200"
             >
-              Stay Logged In
+              {{ t('session.stayLoggedIn') }}
             </button>
             <button
               @click="handleLogoutNow"
               type="button"
               class="w-full sm:w-auto py-3 px-4 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold text-sm transition-colors"
             >
-              Log Out Now
+              {{ t('session.logOutNow') }}
             </button>
           </div>
         </div>
@@ -77,9 +77,11 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from "vue";
 import { useRouter, useRoute } from "vue-router";
+import { useI18n } from "vue-i18n";
 import { useAuthStore } from "./Stores/authStore";
 import GlobalToast from "./components/GlobalToast.vue";
 
+const { t } = useI18n();
 const router = useRouter();
 const route = useRoute();
 const authStore = useAuthStore();

@@ -121,7 +121,7 @@
         <!-- Loading State -->
         <div class="text-center py-5" v-if="loading">
           <div class="spinner-border text-teal mb-3" role="status">
-            <span class="visually-hidden">Loading...</span>
+            <span class="visually-hidden">{{ $t('common.loading') }}</span>
           </div>
           <h5 class="text-muted">{{ $t('services.loading') }}</h5>
         </div>
@@ -141,7 +141,7 @@
                 <!-- Non-Loan Facility OTHER Pill Badge (Clean - no Active badge on regular active cards) -->
                 <div v-if="hasOtherBadge(service)" class="other-badge-wrapper">
                   <span class="badge-other">
-                    OTHER
+                    {{ $t('common.other') }}
                   </span>
                 </div>
 
@@ -152,12 +152,12 @@
 
                 <!-- 2. Scheme / Service Title -->
                 <h3 class="card-title text-lg font-bold text-slate-900 text-center min-h-[52px] flex items-center justify-center mt-4">
-                  {{ service.title }}
+                  {{ getLocalizedField(service, 'title') }}
                 </h3>
 
                 <!-- 3. Clean short description -->
                 <p class="card-description text-sm text-slate-500 text-center line-clamp-3 min-h-[60px] my-4 leading-relaxed">
-                  {{ service.description }}
+                  {{ getLocalizedField(service, 'description') }}
                 </p>
 
                 <!-- 4. Bottom Action Button (Active & Clickable) -->
@@ -180,7 +180,7 @@
             <!-- Section Divider & Header -->
             <div class="upcoming-header">
               <h2 class="upcoming-title">
-                Upcoming Schemes
+                {{ $t('services.upcomingSchemes') }}
               </h2>
               <div class="upcoming-title-underline"></div>
             </div>
@@ -196,10 +196,10 @@
                   <!-- Top Badges: Sleek soft-teal/amber rounded pill badge (+ OTHER if applicable) -->
                   <div class="upcoming-card-badges">
                     <span class="badge-coming-soon">
-                      COMING SOON
+                      {{ $t('common.comingSoon') }}
                     </span>
                     <span v-if="hasOtherBadge(service)" class="badge-other">
-                      OTHER
+                      {{ $t('common.other') }}
                     </span>
                   </div>
 
@@ -210,12 +210,12 @@
 
                   <!-- 2. Scheme / Service Title -->
                   <h3 class="card-title text-lg font-bold text-slate-900 text-center min-h-[52px] flex items-center justify-center mt-4">
-                    {{ service.title }}
+                    {{ getLocalizedField(service, 'title') }}
                   </h3>
 
                   <!-- 3. Clean Short Description -->
                   <p class="card-description text-sm text-slate-500 text-center line-clamp-3 min-h-[60px] my-4 leading-relaxed">
-                    {{ service.description }}
+                    {{ getLocalizedField(service, 'description') }}
                   </p>
 
                   <!-- 4. Disabled, Non-Clickable Button -->
@@ -224,7 +224,7 @@
                     disabled
                     aria-disabled="true"
                     class="scheme-action-btn-disabled mt-auto whitespace-nowrap bg-slate-100 text-slate-400 border border-slate-200 rounded-xl py-2.5 px-4 font-semibold text-sm cursor-not-allowed pointer-events-none flex items-center justify-center gap-2 mx-auto w-full max-w-[200px]"
-                    title="Scheme details will be available upon official launch"
+                    :title="$t('services.comingSoonTooltip')"
                   >
                     <span>{{ $t('services.viewDetailsBtn') }}</span>
                     <span class="btn-arrow">&rarr;</span>
@@ -254,12 +254,13 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from "vue";
+import { ref, computed, watch, onMounted, onUnmounted } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute } from "vue-router";
 import axios from "axios";
 import BaseUrl from "../../services/baseURL";
 import { servicesData } from "../../data/servicesData";
+import { getLocalizedField, getCanonicalField } from "../../utils/localize";
 import {
   navbarSearchState,
   clearNavbarSearch,
@@ -267,7 +268,7 @@ import {
 } from "../../services/navbarSearchState";
 
 const route = useRoute();
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const searchQuery = computed({
   get() {
     return navbarSearchState.query;
@@ -296,8 +297,9 @@ const isOtherFacility = (service) => {
   if (!service) return false;
   const type = (service.schemeType || '').toUpperCase();
   if (type === 'SERVICE' || type === 'OTHER') return true;
-  if (service.category === 'Preservation & Storage') return true;
-  if (typeof service.title === 'string' && service.title.toLowerCase().includes('preservation & silo')) return true;
+  if (getCanonicalField(service, 'category') === 'Preservation & Storage') return true;
+  const canonTitle = getCanonicalField(service, 'title');
+  if (typeof canonTitle === 'string' && canonTitle.toLowerCase().includes('preservation & silo')) return true;
   return false;
 };
 
@@ -310,16 +312,20 @@ const hasOtherBadge = (service) => {
 const categoryOptions = computed(() => {
   const standard = [
     { label: t("services.allSchemes"), value: "ALL" },
-    { label: "Interest Subsidy Loan Schemes", value: "Interest Subsidy Loan Schemes" },
-    { label: "MSME Revitalization", value: "MSME Revitalization" },
-    { label: "Agriculture & Livestock", value: "Agriculture & Livestock" },
-    { label: "Green Energy", value: "Green Energy" },
-    { label: "Preservation & Storage", value: "Preservation & Storage" },
+    { label: t("services.categories.interestSubsidy"), value: "Interest Subsidy Loan Schemes" },
+    { label: t("services.categories.msmeRevitalization"), value: "MSME Revitalization" },
+    { label: t("services.categories.agricultureLivestock"), value: "Agriculture & Livestock" },
+    { label: t("services.categories.greenEnergy"), value: "Green Energy" },
+    { label: t("services.categories.preservationStorage"), value: "Preservation & Storage" },
   ];
-  const dynamic = services.value
-    .map((s) => s.category)
-    .filter((c) => c && !standard.some((st) => st.value === c));
-  const uniqueDynamic = [...new Set(dynamic)].map((c) => ({ label: c, value: c }));
+  const dynamicMap = new Map();
+  services.value.forEach((s) => {
+    const canonCat = getCanonicalField(s, "category");
+    if (canonCat && !standard.some((st) => st.value === canonCat) && !dynamicMap.has(canonCat)) {
+      dynamicMap.set(canonCat, getLocalizedField(s, "category") || canonCat);
+    }
+  });
+  const uniqueDynamic = Array.from(dynamicMap.entries()).map(([value, label]) => ({ label, value }));
 
   return [...standard, ...uniqueDynamic];
 });
@@ -328,7 +334,7 @@ const selectedCategoryLabel = computed(() => {
   const match = categoryOptions.value.find(
     (opt) => opt.value === selectedCategory.value,
   );
-  return match ? match.label : "All Schemes";
+  return match ? match.label : t("services.allSchemes");
 });
 
 const toggleCategoryDropdown = () => {
@@ -363,7 +369,9 @@ const fetchActiveSchemes = async () => {
   loading.value = true;
   try {
     const apiBase = BaseUrl.baseUrl || "http://localhost:8096";
-    const response = await axios.get(`${apiBase}/api/schemes/public`);
+    const response = await axios.get(`${apiBase}/api/schemes/public`, {
+      params: { lang: locale.value }
+    });
     if (Array.isArray(response.data) && response.data.length > 0) {
       services.value = response.data;
     } else {
@@ -386,13 +394,13 @@ const filteredServices = computed(() => {
   // Exclude DRAFT schemes from public view
   list = list.filter((s) => getSchemeStatus(s) !== 'DRAFT');
 
-  // Category filter
+  // Category filter (compare against canonical English category so filtering works in EN/SI/TA)
   if (
     selectedCategory.value &&
     selectedCategory.value !== "ALL" &&
     selectedCategory.value !== "All Schemes"
   ) {
-    list = list.filter((s) => s.category === selectedCategory.value);
+    list = list.filter((s) => getCanonicalField(s, "category") === selectedCategory.value);
   }
 
   // Navbar search query filter
@@ -400,15 +408,15 @@ const filteredServices = computed(() => {
   if (!query) return list;
 
   return list.filter((s) => {
-    const title = (s.title || "").toLowerCase();
-    const desc = (s.description || "").toLowerCase();
-    const cat = (s.category || "").toLowerCase();
-    const maxAmt = (s.maxAmount || s.maxLoan || "").toLowerCase();
-    const rate = (s.interestRate || "").toLowerCase();
+    const title = [getLocalizedField(s, "title"), s.title, s.titleEn, s.titleSi, s.titleTa].filter(Boolean).join(" ").toLowerCase();
+    const desc = [getLocalizedField(s, "description"), s.description, s.descriptionEn, s.descriptionSi, s.descriptionTa].filter(Boolean).join(" ").toLowerCase();
+    const cat = [getLocalizedField(s, "category"), s.category, s.categoryEn, s.categorySi, s.categoryTa].filter(Boolean).join(" ").toLowerCase();
+    const maxAmt = (getLocalizedField(s, "maxAmount") || s.maxLoan || "").toLowerCase();
+    const rate = (getLocalizedField(s, "interestRate") || "").toLowerCase();
     const obj = (s.objective || "").toLowerCase();
     const banks = Array.isArray(s.participatingBanks)
       ? s.participatingBanks.join(" ").toLowerCase()
-      : "";
+      : String(s.participatingBanks || "").toLowerCase();
 
     return (
       title.includes(query) ||
@@ -428,6 +436,10 @@ const activeSchemes = computed(() => {
 
 const comingSoonSchemes = computed(() => {
   return filteredServices.value.filter((s) => getSchemeStatus(s) === 'COMING_SOON');
+});
+
+watch(locale, () => {
+  fetchActiveSchemes();
 });
 
 onMounted(() => {

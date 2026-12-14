@@ -3,6 +3,7 @@ package com.logic.springjwt.controllers;
 import com.logic.springjwt.models.Publication;
 import com.logic.springjwt.repository.PublicationRepository;
 import com.logic.springjwt.security.services.AuditLogService;
+import com.logic.springjwt.utils.LanguageUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
@@ -25,7 +26,7 @@ import java.nio.file.StandardCopyOption;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/v1/publications")
+@RequestMapping({"/api/v1/publications", "/api/publications"})
 public class PublicationController {
 
     private final PublicationRepository publicationRepository;
@@ -85,8 +86,11 @@ public class PublicationController {
     public ResponseEntity<List<Publication>> getActivePublications(
             @RequestParam(value = "documentType", required = false) String documentType,
             @RequestParam(value = "category", required = false) String category,
-            @RequestParam(value = "year", required = false) String year
+            @RequestParam(value = "year", required = false) String year,
+            @RequestParam(value = "lang", required = false) String lang,
+            @RequestHeader(value = "Accept-Language", required = false) String acceptLanguage
     ) {
+        String resolvedLang = LanguageUtils.resolveLanguage(lang, acceptLanguage);
         String type = documentType != null ? documentType : category;
         List<Publication> list;
         if (type != null && !type.trim().isEmpty() && !type.equalsIgnoreCase("ALL")) {
@@ -96,18 +100,30 @@ public class PublicationController {
         } else {
             list = publicationRepository.findByActiveTrueOrderByYearDescReleaseDateDescIdDesc();
         }
+        list.forEach(p -> p.applyLanguage(resolvedLang));
         return ResponseEntity.ok(list);
     }
 
     @GetMapping("/all")
-    public ResponseEntity<List<Publication>> getAllPublications() {
-        return ResponseEntity.ok(publicationRepository.findAllByOrderByYearDescReleaseDateDescIdDesc());
+    public ResponseEntity<List<Publication>> getAllPublications(
+            @RequestParam(value = "lang", required = false) String lang,
+            @RequestHeader(value = "Accept-Language", required = false) String acceptLanguage
+    ) {
+        String resolvedLang = LanguageUtils.resolveLanguage(lang, acceptLanguage);
+        List<Publication> list = publicationRepository.findAllByOrderByYearDescReleaseDateDescIdDesc();
+        list.forEach(p -> p.applyLanguage(resolvedLang));
+        return ResponseEntity.ok(list);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Publication> getPublicationById(@PathVariable Long id) {
+    public ResponseEntity<Publication> getPublicationById(
+            @PathVariable Long id,
+            @RequestParam(value = "lang", required = false) String lang,
+            @RequestHeader(value = "Accept-Language", required = false) String acceptLanguage
+    ) {
+        String resolvedLang = LanguageUtils.resolveLanguage(lang, acceptLanguage);
         return publicationRepository.findById(id)
-                .map(ResponseEntity::ok)
+                .map(p -> ResponseEntity.ok(p.applyLanguage(resolvedLang)))
                 .orElse(ResponseEntity.notFound().build());
     }
 
@@ -115,9 +131,13 @@ public class PublicationController {
     @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'CONTENT_ADMIN', 'CONTENT_EDITOR')")
     public ResponseEntity<?> createPublication(
             @RequestParam("title") String title,
+            @RequestParam(value = "titleSi", required = false) String titleSi,
+            @RequestParam(value = "titleTa", required = false) String titleTa,
             @RequestParam("year") String year,
             @RequestParam("releaseDate") String releaseDate,
             @RequestParam(value = "description", required = false) String description,
+            @RequestParam(value = "descriptionSi", required = false) String descriptionSi,
+            @RequestParam(value = "descriptionTa", required = false) String descriptionTa,
             @RequestParam(value = "documentType", required = false) String documentType,
             @RequestParam(value = "category", required = false) String category,
             @RequestParam(value = "coverImage", required = false) MultipartFile coverImage,
@@ -133,8 +153,12 @@ public class PublicationController {
         try {
             Publication publication = new Publication();
             publication.setTitle(title);
+            publication.setTitleSi(titleSi);
+            publication.setTitleTa(titleTa);
             publication.setYear(year);
             publication.setDescription(description != null ? description : "");
+            publication.setDescriptionSi(descriptionSi);
+            publication.setDescriptionTa(descriptionTa);
             publication.setReleaseDate(releaseDate);
             publication.setActive(true);
 
@@ -216,9 +240,13 @@ public class PublicationController {
     public ResponseEntity<?> updatePublication(
             @PathVariable Long id,
             @RequestParam("title") String title,
+            @RequestParam(value = "titleSi", required = false) String titleSi,
+            @RequestParam(value = "titleTa", required = false) String titleTa,
             @RequestParam("year") String year,
             @RequestParam("releaseDate") String releaseDate,
             @RequestParam(value = "description", required = false) String description,
+            @RequestParam(value = "descriptionSi", required = false) String descriptionSi,
+            @RequestParam(value = "descriptionTa", required = false) String descriptionTa,
             @RequestParam(value = "documentType", required = false) String documentType,
             @RequestParam(value = "category", required = false) String category,
             @RequestParam(value = "coverImage", required = false) MultipartFile coverImage,
@@ -235,8 +263,12 @@ public class PublicationController {
                 .map(publication -> {
                     try {
                         publication.setTitle(title);
+                        if (titleSi != null) publication.setTitleSi(titleSi);
+                        if (titleTa != null) publication.setTitleTa(titleTa);
                         publication.setYear(year);
                         publication.setDescription(description != null ? description : "");
+                        if (descriptionSi != null) publication.setDescriptionSi(descriptionSi);
+                        if (descriptionTa != null) publication.setDescriptionTa(descriptionTa);
                         publication.setReleaseDate(releaseDate);
 
                         String finalDocType = documentType != null && !documentType.trim().isEmpty() ? documentType : category;

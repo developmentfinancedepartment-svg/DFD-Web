@@ -7,13 +7,13 @@
         <div>
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-50 border border-cyan-200/80 text-cyan-800 text-xs font-bold uppercase tracking-wider mb-2">
             <span class="h-1.5 w-1.5 rounded-full bg-[#008795]"></span>
-            DFD Media &amp; Institutional Memory
+            {{ t('gallery.badge') }}
           </div>
           <h1 class="text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight">
-            Manage Gallery
+            {{ t('gallery.title') }}
           </h1>
           <p class="text-slate-500 mt-1 text-sm">
-            Upload multi-photo event albums, field visit documentation, and institutional photo albums to the public portal.
+            {{ t('gallery.subtitle') }}
           </p>
         </div>
 
@@ -78,33 +78,91 @@
               <i class="fas fa-camera text-base"></i>
             </div>
             <div>
-              <h2 class="text-lg font-bold text-slate-800">Upload Event Album</h2>
+              <h2 class="text-lg font-bold text-slate-800">{{ t('gallery.uploadTitle') }}</h2>
               <p class="text-xs text-slate-400">Post event photos (up to 10 photos) to POST /api/v1/gallery</p>
             </div>
           </div>
 
           <form @submit.prevent="handleUpload" class="space-y-4">
-            <!-- Title -->
+            <!-- Trilingual Content Tabs -->
+            <TrilingualTabs
+              v-model="createLang"
+              :translating="isTranslatingCreate"
+              :has-sinhala="Boolean(form.titleSi?.trim() || form.categorySi?.trim())"
+              :has-tamil="Boolean(form.titleTa?.trim() || form.categoryTa?.trim())"
+              :auto-fill-disabled="!form.title?.trim() && !form.category?.trim()"
+              compact
+              @auto-fill="autoFillCreateTranslations"
+            />
+
+            <!-- Title (Trilingual) -->
             <div>
               <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                Event / Album Title <span class="text-rose-500">*</span>
+                <template v-if="createLang === 'en'">
+                  Event / Album Title <span class="text-rose-500">*</span>
+                </template>
+                <template v-else-if="createLang === 'si'">
+                  Event / Album Title (සිංහල)
+                </template>
+                <template v-else>
+                  Event / Album Title (தமிழ்)
+                </template>
               </label>
               <div class="relative">
                 <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                   <i class="fas fa-heading text-xs"></i>
                 </div>
                 <input
+                  v-if="createLang === 'en'"
                   v-model="form.title"
                   type="text"
                   required
                   placeholder="e.g. MSME Policy Workshop 2026"
                   class="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl hover:border-[#008795] focus:bg-white focus:ring-2 focus:ring-[#008795] focus:border-[#008795] outline-none transition text-slate-800"
                 />
+                <input
+                  v-else-if="createLang === 'si'"
+                  v-model="form.titleSi"
+                  type="text"
+                  placeholder="උදා: MSME ප්‍රතිපත්ති වැඩමුළුව 2026"
+                  class="w-full pl-10 pr-4 py-2.5 text-sm bg-emerald-50/30 border border-emerald-200 rounded-xl hover:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition text-slate-800"
+                />
+                <input
+                  v-else
+                  v-model="form.titleTa"
+                  type="text"
+                  placeholder="உ.ம்: MSME கொள்கை பயிற்சிப் பட்டறை 2026"
+                  class="w-full pl-10 pr-4 py-2.5 text-sm bg-purple-50/30 border border-purple-200 rounded-xl hover:border-purple-500 focus:bg-white focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none transition text-slate-800"
+                />
               </div>
             </div>
 
+            <!-- Category (English dropdown or Sinhala/Tamil localized label) -->
+            <div v-if="createLang === 'si'">
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                Category (සිංහල)
+              </label>
+              <input
+                v-model="form.categorySi"
+                type="text"
+                placeholder="උදා: වැඩමුළු / ක්ෂේත්‍ර චාරිකා / ආයතනික"
+                class="w-full px-4 py-2.5 text-sm bg-emerald-50/30 border border-emerald-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition text-slate-800"
+              />
+            </div>
+            <div v-else-if="createLang === 'ta'">
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                Category (தமிழ்)
+              </label>
+              <input
+                v-model="form.categoryTa"
+                type="text"
+                placeholder="உ.ம்: பயிற்சிப் பட்டறைகள் / கள விஜயங்கள் / நிறுவன நிகழ்வுகள்"
+                class="w-full px-4 py-2.5 text-sm bg-purple-50/30 border border-purple-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none transition text-slate-800"
+              />
+            </div>
+
             <!-- Category Custom Dropdown -->
-            <div>
+            <div v-else>
               <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                 Category <span class="text-rose-500">*</span>
               </label>
@@ -339,7 +397,7 @@
               </svg>
               <i v-else class="fas fa-cloud-upload-alt"></i>
               <span>
-                {{ uploading ? 'Uploading Album...' : (selectedFiles.length > 1 ? `Publish ${selectedFiles.length}-Photo Album` : 'Publish to Gallery') }}
+                {{ uploading ? t('gallery.uploadingBtn') : (selectedFiles.length > 1 ? `Publish ${selectedFiles.length}-Photo Album` : t('gallery.publishBtn')) }}
               </span>
             </button>
           </form>
@@ -480,7 +538,11 @@
 
                   <!-- Footer details -->
                   <div class="mt-3 pt-2 border-t border-slate-200/60 flex items-center justify-between text-[11px] text-slate-400">
-                    <span>ID: #{{ item.id }}</span>
+                    <div class="flex items-center gap-1.5">
+                      <span>ID: #{{ item.id }}</span>
+                      <span v-if="item.titleSi" class="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200" :title="item.titleSi">සිං</span>
+                      <span v-if="item.titleTa" class="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-purple-50 text-purple-700 border border-purple-200" :title="item.titleTa">தமி</span>
+                    </div>
                     <span class="font-semibold text-slate-600 flex items-center gap-1">
                       <i class="fas fa-layer-group text-[10px] text-[#008795]"></i>
                       <span>{{ getItemPhotos(item).length }} {{ getItemPhotos(item).length === 1 ? 'Photo' : 'Photos' }}</span>
@@ -510,7 +572,7 @@
                   <i class="fas fa-edit text-base"></i>
                 </div>
                 <div>
-                  <h3 class="text-lg font-bold text-slate-800">Edit Event Album</h3>
+                  <h3 class="text-lg font-bold text-slate-800">{{ t('gallery.editTitle') }}</h3>
                   <p class="text-xs text-slate-400">Update event title, category, date, and manage album photos</p>
                 </div>
               </div>
@@ -529,27 +591,85 @@
 
             <!-- Scrollable Form Body -->
             <form id="editGalleryAlbumForm" @submit.prevent="handleUpdate" class="p-6 sm:p-7 overflow-y-auto flex-1 space-y-4 custom-scrollbar">
-            <!-- Title -->
+            <!-- Trilingual Content Tabs (Edit Modal) -->
+            <TrilingualTabs
+              v-model="editLang"
+              :translating="isTranslatingEdit"
+              :has-sinhala="Boolean(editForm.titleSi?.trim() || editForm.categorySi?.trim())"
+              :has-tamil="Boolean(editForm.titleTa?.trim() || editForm.categoryTa?.trim())"
+              :auto-fill-disabled="!editForm.title?.trim() && !editForm.category?.trim()"
+              compact
+              @auto-fill="autoFillEditTranslations"
+            />
+
+            <!-- Title (Trilingual) -->
             <div>
               <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                Event / Album Title <span class="text-rose-500">*</span>
+                <template v-if="editLang === 'en'">
+                  Event / Album Title <span class="text-rose-500">*</span>
+                </template>
+                <template v-else-if="editLang === 'si'">
+                  Event / Album Title (සිංහල)
+                </template>
+                <template v-else>
+                  Event / Album Title (தமிழ்)
+                </template>
               </label>
               <div class="relative">
                 <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                   <i class="fas fa-heading text-xs"></i>
                 </div>
                 <input
+                  v-if="editLang === 'en'"
                   v-model="editForm.title"
                   type="text"
                   required
                   placeholder="e.g. MSME Policy Workshop 2026"
                   class="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl hover:border-[#008795] focus:bg-white focus:ring-2 focus:ring-[#008795] focus:border-[#008795] outline-none transition text-slate-800"
                 />
+                <input
+                  v-else-if="editLang === 'si'"
+                  v-model="editForm.titleSi"
+                  type="text"
+                  placeholder="සිංහල උත්සව / ඇල්බම් මාතෘකාව..."
+                  class="w-full pl-10 pr-4 py-2.5 text-sm bg-emerald-50/30 border border-emerald-200 rounded-xl hover:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition text-slate-800"
+                />
+                <input
+                  v-else
+                  v-model="editForm.titleTa"
+                  type="text"
+                  placeholder="தமிழ் நிகழ்வு / ஆல்பம் தலைப்பு..."
+                  class="w-full pl-10 pr-4 py-2.5 text-sm bg-purple-50/30 border border-purple-200 rounded-xl hover:border-purple-500 focus:bg-white focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none transition text-slate-800"
+                />
               </div>
             </div>
 
+            <!-- Localized Category inputs for SI / TA -->
+            <div v-if="editLang === 'si'">
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                Category (සිංහල)
+              </label>
+              <input
+                v-model="editForm.categorySi"
+                type="text"
+                placeholder="උදා: වැඩමුළු / ක්ෂේත්‍ර චාරිකා / ආයතනික"
+                class="w-full px-4 py-2.5 text-sm bg-emerald-50/30 border border-emerald-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition text-slate-800"
+              />
+            </div>
+            <div v-else-if="editLang === 'ta'">
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                Category (தமிழ்)
+              </label>
+              <input
+                v-model="editForm.categoryTa"
+                type="text"
+                placeholder="உ.ம்: பயிற்சிப் பட்டறைகள் / கள விஜயங்கள் / நிறுவன நிகழ்வுகள்"
+                class="w-full px-4 py-2.5 text-sm bg-purple-50/30 border border-purple-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none transition text-slate-800"
+              />
+            </div>
+
             <!-- Category Custom Dropdown -->
-            <div>
+            <div v-else>
               <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                 Category <span class="text-rose-500">*</span>
               </label>
@@ -755,7 +875,7 @@
                 @click="closeEditModal(false)"
                 class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-bold text-slate-600 hover:bg-slate-100 transition disabled:opacity-50 cursor-pointer"
               >
-                Cancel
+                {{ t('common.cancel') }}
               </button>
               <button
                 type="submit"
@@ -768,7 +888,7 @@
                   <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
                 </svg>
                 <i v-else class="fas fa-check"></i>
-                <span>{{ isUpdating ? 'Saving Album...' : 'Save Album' }}</span>
+                <span>{{ isUpdating ? t('gallery.savingAlbumBtn') : t('gallery.saveAlbumBtn') }}</span>
               </button>
             </div>
           </div>
@@ -793,15 +913,24 @@
 
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue';
+import { useI18n } from 'vue-i18n';
 import axios from '../axiosInstance';
 import { VueDatePicker } from '@vuepic/vue-datepicker';
 import '@vuepic/vue-datepicker/dist/main.css';
 import { useAuthStore } from '../Stores/authStore';
 import { useToastStore } from '../Stores/toastStore';
 import ConfirmDeleteModal from '../components/ConfirmDeleteModal.vue';
+import TrilingualTabs from '../components/TrilingualTabs.vue';
+import { translateFieldsBatch, lookupGlossaryTerm } from '../Services/translateService';
 
+const { t } = useI18n();
 const authStore = useAuthStore();
 const toast = useToastStore();
+
+const createLang = ref('en');
+const isTranslatingCreate = ref(false);
+const editLang = ref('en');
+const isTranslatingEdit = ref(false);
 
 // State
 const galleryItems = ref([]);
@@ -849,11 +978,21 @@ const editCategoryDropdownRef = ref(null);
 
 const selectUploadCategory = (value) => {
   form.value.category = value;
+  const glossary = lookupGlossaryTerm(value);
+  if (glossary) {
+    form.value.categorySi = glossary.si;
+    form.value.categoryTa = glossary.ta;
+  }
   isUploadCategoryOpen.value = false;
 };
 
 const selectEditCategory = (value) => {
   editForm.value.category = value;
+  const glossary = lookupGlossaryTerm(value);
+  if (glossary) {
+    editForm.value.categorySi = glossary.si;
+    editForm.value.categoryTa = glossary.ta;
+  }
   isEditCategoryOpen.value = false;
 };
 
@@ -872,9 +1011,14 @@ const handleClickOutside = (event) => {
   }
 };
 
+const defaultGalleryCatGlossary = lookupGlossaryTerm('Workshops') || { si: '', ta: '' };
 const form = ref({
   title: '',
+  titleSi: '',
+  titleTa: '',
   category: 'Workshops',
+  categorySi: defaultGalleryCatGlossary.si,
+  categoryTa: defaultGalleryCatGlossary.ta,
   eventDate: new Date().toISOString().split('T')[0]
 });
 const uploadForm = form;
@@ -895,10 +1039,76 @@ const editPhotos = ref([]);
 const editForm = ref({
   id: null,
   title: '',
+  titleSi: '',
+  titleTa: '',
   category: 'Workshops',
+  categorySi: '',
+  categoryTa: '',
   eventDate: '',
   imageUrl: ''
 });
+
+const autoFillCreateTranslations = async () => {
+  if (!form.value.title?.trim() && !form.value.category?.trim()) {
+    toast.warning(t('trilingual.emptySourceWarning'));
+    return;
+  }
+  isTranslatingCreate.value = true;
+  try {
+    const res = await translateFieldsBatch({
+      title: form.value.title,
+      category: form.value.category
+    });
+    if (res.si.title) form.value.titleSi = res.si.title;
+    if (res.ta.title) form.value.titleTa = res.ta.title;
+    const catGlossary = lookupGlossaryTerm(form.value.category);
+    form.value.categorySi = catGlossary?.si || res.si.category || form.value.categorySi;
+    form.value.categoryTa = catGlossary?.ta || res.ta.category || form.value.categoryTa;
+    if (res.failed) {
+      toast.error(res.errorMessage || t('trilingual.autoFillError'));
+    } else if (res.partial || res.offline) {
+      toast.warning(t('trilingual.autoFillPartial'));
+    } else {
+      toast.success(t('trilingual.autoFillSuccess'));
+    }
+  } catch (err) {
+    console.error('Gallery translation failed:', err);
+    toast.error(t('trilingual.autoFillError'));
+  } finally {
+    isTranslatingCreate.value = false;
+  }
+};
+
+const autoFillEditTranslations = async () => {
+  if (!editForm.value.title?.trim() && !editForm.value.category?.trim()) {
+    toast.warning(t('trilingual.emptySourceWarning'));
+    return;
+  }
+  isTranslatingEdit.value = true;
+  try {
+    const res = await translateFieldsBatch({
+      title: editForm.value.title,
+      category: editForm.value.category
+    });
+    if (res.si.title) editForm.value.titleSi = res.si.title;
+    if (res.ta.title) editForm.value.titleTa = res.ta.title;
+    const catGlossary = lookupGlossaryTerm(editForm.value.category);
+    editForm.value.categorySi = catGlossary?.si || res.si.category || editForm.value.categorySi;
+    editForm.value.categoryTa = catGlossary?.ta || res.ta.category || editForm.value.categoryTa;
+    if (res.failed) {
+      toast.error(res.errorMessage || t('trilingual.autoFillError'));
+    } else if (res.partial || res.offline) {
+      toast.warning(t('trilingual.autoFillPartial'));
+    } else {
+      toast.success(t('trilingual.autoFillSuccess'));
+    }
+  } catch (err) {
+    console.error('Gallery edit translation failed:', err);
+    toast.error(t('trilingual.autoFillError'));
+  } finally {
+    isTranslatingEdit.value = false;
+  }
+};
 
 // Category badge classes
 const categoryBadgeClass = (category) => {
@@ -1093,6 +1303,8 @@ const filteredItems = computed(() => {
     const q = searchQuery.value.toLowerCase().trim();
     return (
       (item.title || '').toLowerCase().includes(q) ||
+      (item.titleSi || '').toLowerCase().includes(q) ||
+      (item.titleTa || '').toLowerCase().includes(q) ||
       (item.category || '').toLowerCase().includes(q) ||
       (item.eventDate || '').toLowerCase().includes(q)
     );
@@ -1103,7 +1315,7 @@ const filteredItems = computed(() => {
 const fetchGallery = async () => {
   loading.value = true;
   try {
-    const response = await axios.get('/api/v1/gallery');
+    const response = await axios.get('/api/v1/gallery', { params: { lang: 'en' } });
     galleryItems.value = response.data || [];
   } catch (error) {
     console.error('Failed to load gallery items:', error);
@@ -1115,6 +1327,11 @@ const fetchGallery = async () => {
 
 // Upload Event Album
 const handleUpload = async () => {
+  if (!form.value.title?.trim()) {
+    createLang.value = 'en';
+    toast.warning('Please enter an event / album title in English.');
+    return;
+  }
   if (selectedFiles.value.length === 0) {
     toast.warning('Please select at least 1 image file for this event album.');
     return;
@@ -1125,7 +1342,11 @@ const handleUpload = async () => {
   try {
     const formData = new FormData();
     formData.append('title', form.value.title.trim());
+    formData.append('titleSi', (form.value.titleSi || '').trim());
+    formData.append('titleTa', (form.value.titleTa || '').trim());
     formData.append('category', form.value.category);
+    formData.append('categorySi', (form.value.categorySi || '').trim());
+    formData.append('categoryTa', (form.value.categoryTa || '').trim());
     formData.append('eventDate', form.value.eventDate);
 
     selectedFiles.value.forEach(item => {
@@ -1140,6 +1361,9 @@ const handleUpload = async () => {
 
     const count = selectedFiles.value.length;
     form.value.title = '';
+    form.value.titleSi = '';
+    form.value.titleTa = '';
+    createLang.value = 'en';
     clearAllSelectedFiles();
     await fetchGallery();
     showSuccess(`Event album with ${count} photo${count > 1 ? 's' : ''} uploaded to gallery successfully!`);
@@ -1179,10 +1403,17 @@ const openEditModal = (item) => {
     file: null
   }));
 
+  editLang.value = 'en';
+  const baseCategory = item.categoryEn || item.category || 'Workshops';
+  const catGlossary = lookupGlossaryTerm(baseCategory);
   editForm.value = {
     id: item.id,
-    title: item.title || '',
-    category: item.category || 'Workshops',
+    title: item.titleEn || item.title || '',
+    titleSi: item.titleSi || '',
+    titleTa: item.titleTa || '',
+    category: baseCategory,
+    categorySi: item.categorySi || catGlossary?.si || '',
+    categoryTa: item.categoryTa || catGlossary?.ta || '',
     eventDate: formatDateForInput(item.eventDate),
     imageUrl: item.imageUrl || ''
   };
@@ -1202,7 +1433,11 @@ const closeEditModal = (force = false) => {
   editForm.value = {
     id: null,
     title: '',
+    titleSi: '',
+    titleTa: '',
     category: 'Workshops',
+    categorySi: '',
+    categoryTa: '',
     eventDate: '',
     imageUrl: ''
   };
@@ -1210,7 +1445,8 @@ const closeEditModal = (force = false) => {
 
 const handleUpdate = async () => {
   if (!editForm.value.title?.trim()) {
-    toast.warning('Please provide an album title.');
+    editLang.value = 'en';
+    toast.warning('Please provide an album title in English.');
     return;
   }
   if (!editForm.value.category) {
@@ -1232,7 +1468,11 @@ const handleUpdate = async () => {
     const updatedTitle = editForm.value.title.trim();
     const formData = new FormData();
     formData.append('title', updatedTitle);
+    formData.append('titleSi', (editForm.value.titleSi || '').trim());
+    formData.append('titleTa', (editForm.value.titleTa || '').trim());
     formData.append('category', editForm.value.category);
+    formData.append('categorySi', (editForm.value.categorySi || '').trim());
+    formData.append('categoryTa', (editForm.value.categoryTa || '').trim());
     formData.append('eventDate', editForm.value.eventDate);
 
     // Retained existing photos (order is preserved)

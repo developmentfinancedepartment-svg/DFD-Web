@@ -1,50 +1,55 @@
 <template>
   <div class="accessibility-wrapper fixed right-6 bottom-8 z-40" :class="{ 'menu-open': isOpen }">
     <!-- Floating Button -->
-    <button class="accessibility-btn rounded-2xl" @click="toggleMenu" aria-label="Accessibility Options">
+    <button
+      class="accessibility-btn rounded-2xl"
+      @click="toggleMenu"
+      :aria-label="$t('accessibility.ariaLabel')"
+      :title="$t('accessibility.title')"
+    >
       <i class="fas fa-wheelchair"></i>
     </button>
 
     <!-- Accessibility Menu -->
     <div class="accessibility-menu" v-if="isOpen">
       <div class="menu-header">
-        <h3>Accessibility Options</h3>
-        <button class="close-btn" @click="toggleMenu">&times;</button>
+        <h3>{{ $t('accessibility.title') }}</h3>
+        <button class="close-btn" @click="toggleMenu" :aria-label="$t('common.close')">&times;</button>
       </div>
       
       <div class="menu-content">
         <div class="option-grid">
           <button @click="adjustText(1)" class="option-item">
             <i class="fas fa-text-height"></i>
-            <span>Increase Text</span>
+            <span>{{ $t('accessibility.increaseText') }}</span>
           </button>
           <button @click="adjustText(-1)" class="option-item">
             <i class="fas fa-text-width"></i>
-            <span>Decrease Text</span>
+            <span>{{ $t('accessibility.decreaseText') }}</span>
           </button>
           <button @click="toggleInvert" class="option-item" :class="{ active: isInverted }">
             <i class="fas fa-adjust"></i>
-            <span>Invert Color</span>
+            <span>{{ $t('accessibility.invertColor') }}</span>
           </button>
           <button @click="toggleGrayscale" class="option-item" :class="{ active: isGrayscale }">
             <i class="fas fa-palette"></i>
-            <span>Gray Colors</span>
+            <span>{{ $t('accessibility.grayColors') }}</span>
           </button>
           <button @click="toggleBigCursor" class="option-item" :class="{ active: isBigCursor }">
             <i class="fas fa-mouse-pointer"></i>
-            <span>Big Cursor</span>
+            <span>{{ $t('accessibility.bigCursor') }}</span>
           </button>
           <button @click="toggleReadingGuide" class="option-item" :class="{ active: isReadingGuide }">
             <i class="fas fa-grip-lines"></i>
-            <span>Reading Guide</span>
+            <span>{{ $t('accessibility.readingGuide') }}</span>
           </button>
           <button @click="toggleTextToSpeech" class="option-item" :class="{ active: isTTSActive }">
             <i class="fas fa-volume-up"></i>
-            <span>Text to Speech</span>
+            <span>{{ $t('accessibility.textToSpeech') }}</span>
           </button>
           <button @click="resetOptions" class="option-item reset-btn">
             <i class="fas fa-undo"></i>
-            <span>Reset All</span>
+            <span>{{ $t('accessibility.resetAll') }}</span>
           </button>
         </div>
       </div>
@@ -56,6 +61,8 @@
 </template>
 
 <script>
+import { getIntlLocale } from '@/i18n';
+
 export default {
   name: "Accessibility",
   data() {
@@ -134,6 +141,7 @@ export default {
       if (text && text.trim().length > 0) {
         this.speechSynthesis.cancel();
         const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = getIntlLocale(this.$i18n ? this.$i18n.locale : 'en');
         this.speechSynthesis.speak(utterance);
       }
     },

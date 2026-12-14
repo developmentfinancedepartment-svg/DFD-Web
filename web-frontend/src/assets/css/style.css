@@ -1,13 +1,73 @@
 @import url("https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Open+Sans:wght@300;400;600;700&display=swap");
 body {
-  font-family: "Open Sans", sans-serif;
+  font-family: "Inter", "Open Sans", sans-serif;
   color: #0c0c0c;
   /* background-color: #ffffff; */
-  
+
   /* overflow-x: auto; */
   max-width: 100%;
   min-height: auto;
-  font-family: 'Noto Sans Sinhala', sans-serif;
+}
+
+/* Dynamic Trilingual Typography Rules */
+html.lang-en,
+html.lang-en body,
+body.font-english {
+  font-family: "Inter", "Outfit", "Open Sans", sans-serif;
+}
+
+html.lang-si,
+html.lang-si body,
+body.font-sinhala,
+html[lang="si"] body {
+  font-family: "Noto Sans Sinhala", "Inter", "Open Sans", sans-serif !important;
+}
+
+html.lang-si .home-container,
+html.lang-si .about-page,
+html.lang-si .services-page,
+html.lang-si .service-detail-page,
+html.lang-si .publications-page,
+html.lang-si .gallery-page,
+html.lang-si .team-page,
+html.lang-si .contact-view-page,
+html.lang-si .search-view-page,
+html.lang-si .disclaimer-page,
+html.lang-si .sitemap-page,
+html.lang-si .field-visits-page,
+html.lang-si .officers-page,
+html.lang-si .hero-title,
+html.lang-si .title-line-1,
+html.lang-si .title-line-2 {
+  font-family: "Noto Sans Sinhala", "Inter", sans-serif !important;
+  font-style: normal !important;
+}
+
+html.lang-ta,
+html.lang-ta body,
+body.font-tamil,
+html[lang="ta"] body {
+  font-family: "Noto Sans Tamil", "Inter", "Open Sans", sans-serif !important;
+}
+
+html.lang-ta .home-container,
+html.lang-ta .about-page,
+html.lang-ta .services-page,
+html.lang-ta .service-detail-page,
+html.lang-ta .publications-page,
+html.lang-ta .gallery-page,
+html.lang-ta .team-page,
+html.lang-ta .contact-view-page,
+html.lang-ta .search-view-page,
+html.lang-ta .disclaimer-page,
+html.lang-ta .sitemap-page,
+html.lang-ta .field-visits-page,
+html.lang-ta .officers-page,
+html.lang-ta .hero-title,
+html.lang-ta .title-line-1,
+html.lang-ta .title-line-2 {
+  font-family: "Noto Sans Tamil", "Inter", sans-serif !important;
+  font-style: normal !important;
 }
 
 .layout_padding {

@@ -24,20 +24,30 @@ export default {
     };
   },
   mounted() {
-    setInterval(this.replaceWordsAfterTranslation, 1000); // Runs every second
+    this.intervalId = setInterval(this.replaceWordsAfterTranslation, 1000);
+  },
+  unmounted() {
+    if (this.intervalId) {
+      clearInterval(this.intervalId);
+    }
   },
   methods: {
     replaceWordsAfterTranslation() {
       document.querySelectorAll("*").forEach((element) => {
         if (element.children.length === 0) {
-          // Avoid modifying container elements
-          let content = element.innerHTML;
+          const original = element.innerHTML;
+          if (!original) return;
+          let content = original;
           Object.keys(this.wordReplacements).forEach((originalWord) => {
-            let replacementWord = this.wordReplacements[originalWord];
-            let regex = new RegExp(originalWord, "g"); // Case-sensitive replacement
-            content = content.replace(regex, replacementWord);
+            if (!originalWord) return;
+            const replacementWord = this.wordReplacements[originalWord];
+            if (content.includes(originalWord)) {
+              content = content.split(originalWord).join(replacementWord);
+            }
           });
-          element.innerHTML = content;
+          if (content !== original) {
+            element.innerHTML = content;
+          }
         }
       });
     },

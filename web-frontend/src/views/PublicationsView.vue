@@ -21,7 +21,7 @@
             class="filter-pill-btn"
             :class="{ 'filter-pill-active': selectedCategoryFilter === 'ALL' }"
           >
-            <span>All Documents</span>
+            <span>{{ $t('publications.allDocuments') }}</span>
             <span class="count-tag">{{ allCount }}</span>
           </button>
 
@@ -31,7 +31,7 @@
             class="filter-pill-btn"
             :class="{ 'filter-pill-active': selectedCategoryFilter === 'ACTION_PLAN' }"
           >
-            <span>Action Plans</span>
+            <span>{{ $t('publications.actionPlans') }}</span>
             <span class="count-tag">{{ totalActionPlansCount }}</span>
           </button>
 
@@ -41,7 +41,7 @@
             class="filter-pill-btn"
             :class="{ 'filter-pill-active': selectedCategoryFilter === 'ANNUAL_REPORT' }"
           >
-            <span>Annual Reports</span>
+            <span>{{ $t('publications.annualReports') }}</span>
             <span class="count-tag">{{ totalAnnualReportsCount }}</span>
           </button>
 
@@ -52,7 +52,7 @@
             class="filter-pill-btn"
             :class="{ 'filter-pill-active': selectedCategoryFilter === 'CIRCULAR' }"
           >
-            <span>Circulars</span>
+            <span>{{ $t('publications.circulars') }}</span>
             <span class="count-tag">{{ totalCircularsCount }}</span>
           </button>
         </div>
@@ -142,14 +142,14 @@
         <!-- Loading State -->
         <div v-if="isLoading" class="state-container">
           <div class="loader-spinner"></div>
-          <p class="state-text">Loading publications &amp; reports...</p>
+          <p class="state-text">{{ $t('publications.loadingPubs') }}</p>
         </div>
 
         <!-- Error State -->
         <div v-else-if="error" class="state-container">
           <i class="fas fa-exclamation-triangle state-icon-warning"></i>
           <h4 class="state-text">{{ error }}</h4>
-          <button class="btn-solid-teal" @click="fetchPublications">Try Again</button>
+          <button class="btn-solid-teal" @click="fetchPublications">{{ $t('common.tryAgain') }}</button>
         </div>
 
         <!-- Sectioned Layout -->
@@ -163,10 +163,10 @@
                 </div>
                 <div class="pub-section-headings">
                   <div class="pub-section-title-row">
-                    <h2 class="pub-section-title">Action Plans</h2>
+                    <h2 class="pub-section-title">{{ $t('publications.actionPlans') }}</h2>
                     <span class="pub-section-count teal">{{ actionPlans.length }}</span>
                   </div>
-                  <p class="pub-section-desc">Strategic departmental roadmaps and operational frameworks</p>
+                  <p class="pub-section-desc">{{ $t('publications.actionPlansDesc') }}</p>
                 </div>
               </div>
               <div class="pub-section-accent-line"></div>
@@ -200,14 +200,14 @@
                     </div>
 
                     <div class="cover-center-content">
-                      <p class="cover-category-tag">ACTION PLAN</p>
+                      <p class="cover-category-tag">{{ $t('publications.actionPlanBadge') }}</p>
                       <h4 class="cover-doc-title">
-                        {{ doc.title }}
+                        {{ getLocalizedField(doc, 'title') }}
                       </h4>
                     </div>
 
                     <div class="cover-footer-row">
-                      <span>Ministry of Finance</span>
+                      <span>{{ $t('publications.ministryShort') }}</span>
                       <i class="fas fa-file-pdf text-teal-300"></i>
                     </div>
                   </div>
@@ -216,7 +216,7 @@
                   <div class="pub-cover-hover-overlay">
                     <span class="pub-cover-hover-pill">
                       <i class="fas fa-file-pdf"></i>
-                      <span>View Editions</span>
+                      <span>{{ $t('publications.viewEditions') }}</span>
                     </span>
                   </div>
                 </div>
@@ -243,12 +243,12 @@
                       </div>
                     </div>
 
-                    <h3 class="pub-card-title" :title="doc.title">
-                      {{ doc.title }}
+                    <h3 class="pub-card-title" :title="getLocalizedField(doc, 'title')">
+                      {{ getLocalizedField(doc, 'title') }}
                     </h3>
 
-                    <p v-if="cleanDescription(doc.description)" class="pub-card-desc">
-                      {{ cleanDescription(doc.description) }}
+                    <p v-if="cleanDescription(getLocalizedField(doc, 'description'))" class="pub-card-desc">
+                      {{ cleanDescription(getLocalizedField(doc, 'description')) }}
                     </p>
                   </div>
 
@@ -259,7 +259,7 @@
                     class="pub-card-action-btn"
                   >
                     <i class="fas fa-file-download"></i>
-                    <span>View / Download Document</span>
+                    <span>{{ $t('publications.viewDownloadDoc') }}</span>
                   </button>
                 </div>
               </div>
@@ -275,10 +275,10 @@
                 </div>
                 <div class="pub-section-headings">
                   <div class="pub-section-title-row">
-                    <h2 class="pub-section-title">Annual Performance Reports</h2>
+                    <h2 class="pub-section-title">{{ $t('publications.annualPerformanceReports') }}</h2>
                     <span class="pub-section-count amber">{{ annualReports.length }}</span>
                   </div>
-                  <p class="pub-section-desc">Comprehensive annual evaluations, credit disbursements, and institutional metrics</p>
+                  <p class="pub-section-desc">{{ $t('publications.annualReportsDesc') }}</p>
                 </div>
               </div>
               <div class="pub-section-accent-line amber-line"></div>
@@ -312,14 +312,14 @@
                     </div>
 
                     <div class="cover-center-content">
-                      <p class="cover-category-tag tag-amber">ANNUAL REPORT</p>
+                      <p class="cover-category-tag tag-amber">{{ $t('publications.annualReportBadge') }}</p>
                       <h4 class="cover-doc-title">
-                        {{ doc.title }}
+                        {{ getLocalizedField(doc, 'title') }}
                       </h4>
                     </div>
 
                     <div class="cover-footer-row">
-                      <span>Ministry of Finance</span>
+                      <span>{{ $t('publications.ministryShort') }}</span>
                       <i class="fas fa-file-pdf text-amber-300"></i>
                     </div>
                   </div>
@@ -328,7 +328,7 @@
                   <div class="pub-cover-hover-overlay">
                     <span class="pub-cover-hover-pill">
                       <i class="fas fa-file-pdf"></i>
-                      <span>View Editions</span>
+                      <span>{{ $t('publications.viewEditions') }}</span>
                     </span>
                   </div>
                 </div>
@@ -355,12 +355,12 @@
                       </div>
                     </div>
 
-                    <h3 class="pub-card-title" :title="doc.title">
-                      {{ doc.title }}
+                    <h3 class="pub-card-title" :title="getLocalizedField(doc, 'title')">
+                      {{ getLocalizedField(doc, 'title') }}
                     </h3>
 
-                    <p v-if="cleanDescription(doc.description)" class="pub-card-desc">
-                      {{ cleanDescription(doc.description) }}
+                    <p v-if="cleanDescription(getLocalizedField(doc, 'description'))" class="pub-card-desc">
+                      {{ cleanDescription(getLocalizedField(doc, 'description')) }}
                     </p>
                   </div>
 
@@ -371,7 +371,7 @@
                     class="pub-card-action-btn"
                   >
                     <i class="fas fa-file-download"></i>
-                    <span>View / Download Document</span>
+                    <span>{{ $t('publications.viewDownloadDoc') }}</span>
                   </button>
                 </div>
               </div>
@@ -387,10 +387,10 @@
                 </div>
                 <div class="pub-section-headings">
                   <div class="pub-section-title-row">
-                    <h2 class="pub-section-title">Circulars &amp; Policy Papers</h2>
+                    <h2 class="pub-section-title">{{ $t('publications.circularsPolicyPapers') }}</h2>
                     <span class="pub-section-count indigo">{{ circulars.length }}</span>
                   </div>
-                  <p class="pub-section-desc">Statutory instructions, lending guidelines, and credit frameworks</p>
+                  <p class="pub-section-desc">{{ $t('publications.circularsDesc') }}</p>
                 </div>
               </div>
               <div class="pub-section-accent-line indigo-line"></div>
@@ -424,14 +424,14 @@
                     </div>
 
                     <div class="cover-center-content">
-                      <p class="cover-category-tag tag-indigo">CIRCULAR / POLICY</p>
+                      <p class="cover-category-tag tag-indigo">{{ $t('publications.circularPolicyBadge') }}</p>
                       <h4 class="cover-doc-title">
-                        {{ doc.title }}
+                        {{ getLocalizedField(doc, 'title') }}
                       </h4>
                     </div>
 
                     <div class="cover-footer-row">
-                      <span>Ministry of Finance</span>
+                      <span>{{ $t('publications.ministryShort') }}</span>
                       <i class="fas fa-file-pdf text-indigo-300"></i>
                     </div>
                   </div>
@@ -440,7 +440,7 @@
                   <div class="pub-cover-hover-overlay">
                     <span class="pub-cover-hover-pill">
                       <i class="fas fa-file-pdf"></i>
-                      <span>View Editions</span>
+                      <span>{{ $t('publications.viewEditions') }}</span>
                     </span>
                   </div>
                 </div>
@@ -467,12 +467,12 @@
                       </div>
                     </div>
 
-                    <h3 class="pub-card-title" :title="doc.title">
-                      {{ doc.title }}
+                    <h3 class="pub-card-title" :title="getLocalizedField(doc, 'title')">
+                      {{ getLocalizedField(doc, 'title') }}
                     </h3>
 
-                    <p v-if="cleanDescription(doc.description)" class="pub-card-desc">
-                      {{ cleanDescription(doc.description) }}
+                    <p v-if="cleanDescription(getLocalizedField(doc, 'description'))" class="pub-card-desc">
+                      {{ cleanDescription(getLocalizedField(doc, 'description')) }}
                     </p>
                   </div>
 
@@ -483,7 +483,7 @@
                     class="pub-card-action-btn"
                   >
                     <i class="fas fa-file-download"></i>
-                    <span>View / Download Document</span>
+                    <span>{{ $t('publications.viewDownloadDoc') }}</span>
                   </button>
                 </div>
               </div>
@@ -523,36 +523,37 @@
                 {{ formatCategoryLabel(selectedDoc.documentType || selectedDoc.category) }}
               </span>
               <span class="pub-modal-year-badge">
-                FY {{ selectedDoc.year }}
+                {{ $t('publications.fyPrefix', { year: selectedDoc.year }) }}
               </span>
             </div>
             <h3 class="pub-modal-title">
-              {{ selectedDoc.title }}
+              {{ getLocalizedField(selectedDoc, 'title') }}
             </h3>
             <p class="pub-modal-date">
               <i class="far fa-calendar-alt"></i>
-              <span>Published: {{ formatDateDisplay(selectedDoc.releaseDate, selectedDoc.year) }}</span>
+              <span>{{ $t('publications.publishedLabel', { date: formatDateDisplay(selectedDoc.releaseDate, selectedDoc.year) }) }}</span>
             </p>
           </div>
           <button
             type="button"
             @click="closeLanguageModal"
             class="pub-modal-close-btn"
-            title="Close modal"
+            :title="$t('publications.closeModal')"
+            :aria-label="$t('publications.closeModal')"
           >
             <i class="fas fa-times"></i>
           </button>
         </div>
 
         <!-- Description if available -->
-        <div v-if="cleanDescription(selectedDoc.description)" class="pub-modal-desc-box">
-          {{ cleanDescription(selectedDoc.description) }}
+        <div v-if="cleanDescription(getLocalizedField(selectedDoc, 'description'))" class="pub-modal-desc-box">
+          {{ cleanDescription(getLocalizedField(selectedDoc, 'description')) }}
         </div>
 
         <!-- Language Editions List (Shows ONLY uploaded languages) -->
         <div class="pub-modal-languages-wrap">
           <p class="pub-modal-lang-heading">
-            Available Language Editions ({{ modalLanguages.length }})
+            {{ $t('publications.availableEditions', { count: modalLanguages.length }) }}
           </p>
 
           <div class="pub-modal-lang-list">
@@ -587,10 +588,10 @@
                   target="_blank"
                   rel="noopener noreferrer"
                   class="pub-btn-view"
-                  title="View document in new tab"
+                  :title="$t('publications.viewPdfTitle')"
                 >
                   <i class="fas fa-eye"></i>
-                  <span>View PDF</span>
+                  <span>{{ $t('publications.viewPdf') }}</span>
                 </a>
 
                 <!-- Download Button -->
@@ -598,10 +599,10 @@
                   :href="getDownloadUrl(lang.url)"
                   :download="getFilenameForDownload(selectedDoc, lang)"
                   class="pub-btn-download"
-                  title="Download PDF"
+                  :title="$t('publications.downloadPdf')"
                 >
                   <i class="fas fa-download"></i>
-                  <span>Download</span>
+                  <span>{{ $t('publications.download') }}</span>
                 </a>
               </div>
             </div>
@@ -615,7 +616,7 @@
             @click="closeLanguageModal"
             class="pub-modal-btn-close"
           >
-            Close
+            {{ $t('common.close') }}
           </button>
         </div>
       </div>
@@ -624,15 +625,17 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onBeforeUnmount } from 'vue';
+import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 import axios from 'axios';
 import BaseUrl from '@/services/baseURL';
+import { getIntlLocale } from '@/i18n';
+import { getLocalizedField, getCanonicalField } from '@/utils/localize';
 import { navbarSearchState, clearNavbarSearch, setNavbarSearchQuery } from '@/services/navbarSearchState';
 
 const route = useRoute();
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const publications = ref([]);
 const isLoading = ref(true);
 const error = ref(null);
@@ -764,8 +767,18 @@ const fetchPublications = async () => {
   error.value = null;
   try {
     const apiBase = BaseUrl.baseUrl || 'http://localhost:8096';
-    const response = await axios.get(`${apiBase}/api/v1/publications`);
-    if (Array.isArray(response.data) && response.data.length > 0) {
+    const lang = locale.value;
+    let response = null;
+    try {
+      response = await axios.get(`${apiBase}/api/v1/publications`, {
+        params: { lang }
+      });
+    } catch {
+      response = await axios.get(`${apiBase}/api/publications`, {
+        params: { lang }
+      });
+    }
+    if (Array.isArray(response?.data) && response.data.length > 0) {
       publications.value = response.data;
     } else {
       publications.value = fallbackPublications;
@@ -825,9 +838,11 @@ const filteredPublications = computed(() => {
   return publications.value.filter(doc => {
     const matchesYear = selectedYear.value === 'All' || String(doc.year) === selectedYear.value;
     const query = searchQuery.value.trim().toLowerCase();
+    const titleHaystack = [getLocalizedField(doc, 'title'), doc.title, doc.titleEn, doc.titleSi, doc.titleTa].filter(Boolean).join(' ').toLowerCase();
+    const descHaystack = [getLocalizedField(doc, 'description'), doc.description, doc.descriptionEn, doc.descriptionSi, doc.descriptionTa].filter(Boolean).join(' ').toLowerCase();
     const matchesSearch = !query || 
-      (doc.title && doc.title.toLowerCase().includes(query)) || 
-      (doc.description && doc.description.toLowerCase().includes(query)) ||
+      titleHaystack.includes(query) || 
+      descHaystack.includes(query) ||
       (doc.year && String(doc.year).includes(query));
     
     return matchesYear && matchesSearch;
@@ -906,7 +921,7 @@ const getAvailableLanguages = (doc) => {
       key: 'en',
       code: 'EN',
       badgeLabel: 'EN',
-      label: 'English Edition',
+      label: t('publications.englishEdition'),
       nativeLabel: 'English',
       size: doc.pdfEnglishSize || doc.fileSize || 'PDF',
       url: doc.pdfEnglishUrl || doc.fileUrl
@@ -917,7 +932,7 @@ const getAvailableLanguages = (doc) => {
       key: 'si',
       code: 'SI',
       badgeLabel: 'සිංහල',
-      label: 'Sinhala Edition',
+      label: t('publications.sinhalaEdition'),
       nativeLabel: 'සිංහල පිටපත',
       size: doc.pdfSinhalaSize || 'PDF',
       url: doc.pdfSinhalaUrl
@@ -928,7 +943,7 @@ const getAvailableLanguages = (doc) => {
       key: 'ta',
       code: 'TA',
       badgeLabel: 'தமிழ்',
-      label: 'Tamil Edition',
+      label: t('publications.tamilEdition'),
       nativeLabel: 'தமிழ் பதிப்பு',
       size: doc.pdfTamilSize || 'PDF',
       url: doc.pdfTamilUrl
@@ -941,7 +956,7 @@ const getAvailableLanguages = (doc) => {
       key: 'en',
       code: 'EN',
       badgeLabel: 'EN',
-      label: 'Official PDF Document',
+      label: t('publications.officialPdfDoc'),
       nativeLabel: 'PDF',
       size: doc.fileSize || 'PDF',
       url: doc.url
@@ -985,17 +1000,17 @@ const getFilenameForDownload = (doc, lang) => {
 };
 
 const formatDateDisplay = (dateStr, fallbackYear) => {
-  if (!dateStr) return fallbackYear || 'N/A';
+  if (!dateStr) return fallbackYear || t('common.na');
   const d = new Date(dateStr);
   if (isNaN(d.getTime())) return dateStr;
-  return d.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' });
+  return d.toLocaleDateString(getIntlLocale(locale.value), { day: 'numeric', month: 'short', year: 'numeric' });
 };
 
 const formatCategoryLabel = (category) => {
   const cat = (category || 'ACTION_PLAN').toUpperCase();
-  if (cat === 'ANNUAL_REPORT') return 'Annual Performance Report';
-  if (cat === 'CIRCULAR') return 'Circular / Policy';
-  return 'Action Plan';
+  if (cat === 'ANNUAL_REPORT') return t('publications.annualReportLabel');
+  if (cat === 'CIRCULAR') return t('publications.circularPolicyLabel');
+  return t('publications.actionPlanLabel');
 };
 
 const getCategoryBadgeClass = (category) => {
@@ -1011,6 +1026,10 @@ const resetFilters = () => {
   selectedCategoryFilter.value = 'ALL';
   isOpen.value = false;
 };
+
+watch(locale, () => {
+  fetchPublications();
+});
 
 onMounted(() => {
   if (route?.query?.q) {

@@ -9,15 +9,15 @@
           <div class="space-y-1.5">
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-800 text-xs font-semibold tracking-wide">
               <span class="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
-              <span>System Active • {{ authStore.roleDisplayName }}</span>
+              <span>{{ t('home.systemActive') }} • {{ authStore.roleDisplayName }}</span>
             </div>
 
             <h1 class="text-2xl font-bold text-slate-900 tracking-tight">
-              Welcome back, {{ authStore.fullName || authStore.username || 'Administrator' }}
+              {{ t('home.welcomeBack') }} {{ authStore.fullName || authStore.username || 'Administrator' }}
             </h1>
 
             <p class="text-sm text-slate-500">
-              Department of Development Finance — Content Management Portal
+              {{ t('brand.portalSubtitle') }}
             </p>
           </div>
 
@@ -29,7 +29,7 @@
               class="inline-flex items-center gap-2 bg-teal-600 hover:bg-teal-700 text-white rounded-xl px-4 py-2.5 text-sm font-medium shadow-sm transition-all hover:shadow cursor-pointer"
             >
               <i class="fas fa-plus text-xs"></i>
-              <span>Upload Publication</span>
+              <span>{{ t('home.uploadPublication') }}</span>
             </router-link>
 
             <router-link
@@ -38,7 +38,7 @@
               class="inline-flex items-center gap-2 bg-teal-600 hover:bg-teal-700 text-white rounded-xl px-4 py-2.5 text-sm font-medium shadow-sm transition-all hover:shadow cursor-pointer"
             >
               <i class="fas fa-bullhorn text-xs"></i>
-              <span>Manage News Ticker</span>
+              <span>{{ t('home.manageNewsTicker') }}</span>
             </router-link>
 
             <router-link
@@ -47,7 +47,7 @@
               class="inline-flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl px-4 py-2.5 text-sm font-medium transition-all cursor-pointer"
             >
               <i class="fas fa-users text-xs text-slate-500"></i>
-              <span>Manage Officials</span>
+              <span>{{ t('home.manageOfficials') }}</span>
             </router-link>
 
             <router-link
@@ -56,7 +56,7 @@
               class="inline-flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl px-4 py-2.5 text-sm font-medium transition-all cursor-pointer"
             >
               <i class="fas fa-images text-xs text-slate-500"></i>
-              <span>Manage Gallery</span>
+              <span>{{ t('home.manageGallery') }}</span>
             </router-link>
           </div>
         </div>
@@ -82,12 +82,12 @@
             </span>
           </div>
           <div class="mt-4">
-            <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Total Publications</p>
+            <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">{{ t('home.totalPublications') }}</p>
             <div class="flex items-baseline gap-2 mt-1">
               <span v-if="!isLoadingStats" class="text-2xl font-extrabold text-slate-900">{{ stats.publicationsCount }}</span>
               <div v-else class="h-8 w-14 bg-slate-100 animate-pulse rounded-lg"></div>
             </div>
-            <p class="text-xs text-slate-400 mt-1">Published reports &amp; circulars</p>
+            <p class="text-xs text-slate-400 mt-1">{{ t('home.publishedReportsSub') }}</p>
           </div>
         </component>
 
@@ -109,12 +109,12 @@
             </span>
           </div>
           <div class="mt-4">
-            <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Department Officials</p>
+            <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">{{ t('home.departmentOfficials') }}</p>
             <div class="flex items-baseline gap-2 mt-1">
               <span v-if="!isLoadingStats" class="text-2xl font-extrabold text-slate-900">{{ stats.officialsCount }}</span>
               <div v-else class="h-8 w-14 bg-slate-100 animate-pulse rounded-lg"></div>
             </div>
-            <p class="text-xs text-slate-400 mt-1">Active directory members</p>
+            <p class="text-xs text-slate-400 mt-1">{{ t('home.activeDirectorySub') }}</p>
           </div>
         </component>
 
@@ -136,12 +136,12 @@
             </span>
           </div>
           <div class="mt-4">
-            <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Financing Schemes</p>
+            <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">{{ t('home.financingSchemes') }}</p>
             <div class="flex items-baseline gap-2 mt-1">
               <span v-if="!isLoadingStats" class="text-2xl font-extrabold text-slate-900">{{ stats.schemesCount }}</span>
               <div v-else class="h-8 w-14 bg-slate-100 animate-pulse rounded-lg"></div>
             </div>
-            <p class="text-xs text-slate-400 mt-1">Active credit facilities</p>
+            <p class="text-xs text-slate-400 mt-1">{{ t('home.activeCreditSub') }}</p>
           </div>
         </component>
 
@@ -159,12 +159,12 @@
             </span>
           </div>
           <div class="mt-4">
-            <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">News &amp; Gallery</p>
+            <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">{{ t('home.newsAndGallery') }}</p>
             <div class="flex items-baseline gap-2 mt-1">
               <span v-if="!isLoadingStats" class="text-2xl font-extrabold text-slate-900">{{ stats.mediaCount }}</span>
               <div v-else class="h-8 w-14 bg-slate-100 animate-pulse rounded-lg"></div>
             </div>
-            <p class="text-xs text-slate-400 mt-1">Public bulletins &amp; media</p>
+            <p class="text-xs text-slate-400 mt-1">{{ t('home.publicBulletinsSub') }}</p>
           </div>
         </router-link>
       </section>
@@ -179,11 +179,11 @@
             </div>
             <div>
               <h2 class="text-lg font-bold text-slate-900 tracking-tight flex items-center gap-2">
-                Homepage Key Metrics
-                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200/80">Public Banner</span>
+                {{ t('home.homepageMetricsTitle') }}
+                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200/80">{{ t('home.publicBannerBadge') }}</span>
               </h2>
               <p class="text-xs text-slate-400 mt-0.5">
-                Configure the 5 impact statistics displayed live on the public landing page banner
+                {{ t('home.homepageMetricsSubtitle') }}
               </p>
             </div>
           </div>
@@ -197,10 +197,20 @@
             >
               <i v-if="isSavingMetrics" class="fas fa-circle-notch fa-spin text-xs"></i>
               <i v-else class="fas fa-save text-xs"></i>
-              <span>{{ isSavingMetrics ? 'Saving Changes...' : 'Update Homepage Metrics' }}</span>
+              <span>{{ isSavingMetrics ? t('common.savingChanges') : t('home.updateHomepageMetrics') }}</span>
             </button>
           </div>
         </div>
+
+        <!-- Trilingual Language Tabs for Homepage Metrics -->
+        <TrilingualTabs
+          v-model="metricsLang"
+          :translating="isTranslatingMetrics"
+          :has-sinhala="hasMetricsSinhala"
+          :has-tamil="hasMetricsTamil"
+          compact
+          @auto-fill="autoFillHomeMetrics"
+        />
 
         <!-- 5-Column Metrics Inputs Grid -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
@@ -215,10 +225,25 @@
               </label>
             </div>
             <input
+              v-if="metricsLang === 'en'"
               v-model="homeMetrics.refinanceBeneficiaries"
               type="text"
               placeholder="e.g. 25,400+"
               class="w-full px-3 py-2 text-sm font-bold text-slate-800 bg-white border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition"
+            />
+            <input
+              v-else-if="metricsLang === 'si'"
+              v-model="homeMetrics.refinanceBeneficiariesSi"
+              type="text"
+              placeholder="උදා: 25,400+"
+              class="w-full px-3 py-2 text-sm font-bold text-slate-800 bg-white border border-emerald-200 rounded-lg outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition"
+            />
+            <input
+              v-else
+              v-model="homeMetrics.refinanceBeneficiariesTa"
+              type="text"
+              placeholder="உ.ம்: 25,400+"
+              class="w-full px-3 py-2 text-sm font-bold text-slate-800 bg-white border border-purple-200 rounded-lg outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 transition"
             />
             <p class="text-[10px] text-slate-400">Position 1 • Refinance Beneficiaries</p>
           </div>
@@ -234,10 +259,25 @@
               </label>
             </div>
             <input
+              v-if="metricsLang === 'en'"
               v-model="homeMetrics.interestSubsidies"
               type="text"
               placeholder="e.g. 18,250+"
               class="w-full px-3 py-2 text-sm font-bold text-slate-800 bg-white border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition"
+            />
+            <input
+              v-else-if="metricsLang === 'si'"
+              v-model="homeMetrics.interestSubsidiesSi"
+              type="text"
+              placeholder="උදා: 18,250+"
+              class="w-full px-3 py-2 text-sm font-bold text-slate-800 bg-white border border-emerald-200 rounded-lg outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition"
+            />
+            <input
+              v-else
+              v-model="homeMetrics.interestSubsidiesTa"
+              type="text"
+              placeholder="உ.ம்: 18,250+"
+              class="w-full px-3 py-2 text-sm font-bold text-slate-800 bg-white border border-purple-200 rounded-lg outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 transition"
             />
             <p class="text-[10px] text-slate-400">Position 2 • Interest Subsidies</p>
           </div>
@@ -253,10 +293,25 @@
               </label>
             </div>
             <input
+              v-if="metricsLang === 'en'"
               v-model="homeMetrics.partnerBanks"
               type="text"
               placeholder="e.g. 14+"
               class="w-full px-3 py-2 text-sm font-bold text-slate-800 bg-white border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition"
+            />
+            <input
+              v-else-if="metricsLang === 'si'"
+              v-model="homeMetrics.partnerBanksSi"
+              type="text"
+              placeholder="උදා: 14+"
+              class="w-full px-3 py-2 text-sm font-bold text-slate-800 bg-white border border-emerald-200 rounded-lg outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition"
+            />
+            <input
+              v-else
+              v-model="homeMetrics.partnerBanksTa"
+              type="text"
+              placeholder="உ.ம்: 14+"
+              class="w-full px-3 py-2 text-sm font-bold text-slate-800 bg-white border border-purple-200 rounded-lg outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 transition"
             />
             <p class="text-[10px] text-slate-400">Position 3 • Partner Banks</p>
           </div>
@@ -272,10 +327,25 @@
               </label>
             </div>
             <input
+              v-if="metricsLang === 'en'"
               v-model="homeMetrics.activeLoanSchemes"
               type="text"
               placeholder="e.g. 8+"
               class="w-full px-3 py-2 text-sm font-bold text-slate-800 bg-white border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition"
+            />
+            <input
+              v-else-if="metricsLang === 'si'"
+              v-model="homeMetrics.activeLoanSchemesSi"
+              type="text"
+              placeholder="උදා: 8+"
+              class="w-full px-3 py-2 text-sm font-bold text-slate-800 bg-white border border-emerald-200 rounded-lg outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition"
+            />
+            <input
+              v-else
+              v-model="homeMetrics.activeLoanSchemesTa"
+              type="text"
+              placeholder="உ.ம்: 8+"
+              class="w-full px-3 py-2 text-sm font-bold text-slate-800 bg-white border border-purple-200 rounded-lg outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 transition"
             />
             <p class="text-[10px] text-slate-400">Position 4 • Active Schemes</p>
           </div>
@@ -291,10 +361,25 @@
               </label>
             </div>
             <input
+              v-if="metricsLang === 'en'"
               v-model="homeMetrics.totalFundsDisbursed"
               type="text"
               placeholder="e.g. Rs. 4,850M+"
               class="w-full px-3 py-2 text-sm font-bold text-slate-800 bg-white border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition"
+            />
+            <input
+              v-else-if="metricsLang === 'si'"
+              v-model="homeMetrics.totalFundsDisbursedSi"
+              type="text"
+              placeholder="උදා: රු. 4,850 මිලියන+"
+              class="w-full px-3 py-2 text-sm font-bold text-slate-800 bg-white border border-emerald-200 rounded-lg outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition"
+            />
+            <input
+              v-else
+              v-model="homeMetrics.totalFundsDisbursedTa"
+              type="text"
+              placeholder="உ.ம்: ரூ. 4,850 மில்லியன்+"
+              class="w-full px-3 py-2 text-sm font-bold text-slate-800 bg-white border border-purple-200 rounded-lg outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 transition"
             />
             <p class="text-[10px] text-slate-400">Position 5 • Funds Disbursed</p>
           </div>
@@ -309,15 +394,15 @@
           <!-- Card Header -->
           <div class="p-5 sm:px-6 sm:py-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
-              <h2 class="text-lg font-bold text-slate-900 tracking-tight">Recent Publications</h2>
-              <p class="text-xs text-slate-400 mt-0.5">Latest published official reports, action plans, and circulars</p>
+              <h2 class="text-lg font-bold text-slate-900 tracking-tight">{{ t('home.recentPublications') }}</h2>
+              <p class="text-xs text-slate-400 mt-0.5">{{ t('home.recentPublicationsSub') }}</p>
             </div>
             <router-link
               v-if="authStore.canManagePublications"
               :to="{ name: 'admin-publications' }"
               class="text-xs font-bold text-teal-600 hover:text-teal-700 flex items-center gap-1.5 transition-colors group self-start sm:self-auto cursor-pointer"
             >
-              <span>View All</span>
+              <span>{{ t('common.viewAll') }}</span>
               <i class="fas fa-arrow-right text-[11px] group-hover:translate-x-0.5 transition-transform"></i>
             </router-link>
           </div>
@@ -458,8 +543,8 @@
         <!-- Right Column: Quick Publishing Shortcuts (4 cols on lg) -->
         <div class="lg:col-span-4 bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm space-y-4">
           <div>
-            <h2 class="text-lg font-bold text-slate-900 tracking-tight">Quick Actions</h2>
-            <p class="text-xs text-slate-400 mt-0.5">Jump directly to content workflows</p>
+            <h2 class="text-lg font-bold text-slate-900 tracking-tight">{{ t('home.quickActions') }}</h2>
+            <p class="text-xs text-slate-400 mt-0.5">{{ t('home.quickActionsSub') }}</p>
           </div>
 
           <div class="space-y-2.5">
@@ -592,11 +677,15 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted } from 'vue';
+import { ref, reactive, computed, onMounted } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '../Stores/authStore';
 import { useToastStore } from '../Stores/toastStore';
 import axios from '../axiosInstance';
+import TrilingualTabs from './TrilingualTabs.vue';
+import { translateFieldsBatch } from '../Services/translateService';
 
+const { t } = useI18n();
 const authStore = useAuthStore();
 const toast = useToastStore();
 
@@ -612,14 +701,90 @@ const isLoadingStats = ref(true);
 const isLoadingPublications = ref(true);
 const recentPublications = ref([]);
 
-// Homepage Key Metrics Configuration State
+// Homepage Key Metrics Configuration State (Trilingual)
+const metricsLang = ref('en');
+const isTranslatingMetrics = ref(false);
+
 const homeMetrics = reactive({
   refinanceBeneficiaries: '25,400+',
+  refinanceBeneficiariesSi: '',
+  refinanceBeneficiariesTa: '',
   interestSubsidies: '18,250+',
+  interestSubsidiesSi: '',
+  interestSubsidiesTa: '',
   partnerBanks: '14+',
+  partnerBanksSi: '',
+  partnerBanksTa: '',
   activeLoanSchemes: '8+',
-  totalFundsDisbursed: 'Rs. 4,850M+'
+  activeLoanSchemesSi: '',
+  activeLoanSchemesTa: '',
+  totalFundsDisbursed: 'Rs. 4,850M+',
+  totalFundsDisbursedSi: '',
+  totalFundsDisbursedTa: ''
 });
+
+const hasMetricsSinhala = computed(() =>
+  Boolean(
+    homeMetrics.refinanceBeneficiariesSi?.trim() ||
+    homeMetrics.interestSubsidiesSi?.trim() ||
+    homeMetrics.partnerBanksSi?.trim() ||
+    homeMetrics.activeLoanSchemesSi?.trim() ||
+    homeMetrics.totalFundsDisbursedSi?.trim()
+  )
+);
+
+const hasMetricsTamil = computed(() =>
+  Boolean(
+    homeMetrics.refinanceBeneficiariesTa?.trim() ||
+    homeMetrics.interestSubsidiesTa?.trim() ||
+    homeMetrics.partnerBanksTa?.trim() ||
+    homeMetrics.activeLoanSchemesTa?.trim() ||
+    homeMetrics.totalFundsDisbursedTa?.trim()
+  )
+);
+
+const autoFillHomeMetrics = async () => {
+  const sourceFields = {
+    refinanceBeneficiaries: homeMetrics.refinanceBeneficiaries,
+    interestSubsidies: homeMetrics.interestSubsidies,
+    partnerBanks: homeMetrics.partnerBanks,
+    activeLoanSchemes: homeMetrics.activeLoanSchemes,
+    totalFundsDisbursed: homeMetrics.totalFundsDisbursed
+  };
+  const hasAnyEnglish = Object.values(sourceFields).some((v) => String(v || '').trim().length > 0);
+  if (!hasAnyEnglish) {
+    toast.warning(t('trilingual.emptySourceWarning'));
+    return;
+  }
+
+  isTranslatingMetrics.value = true;
+  try {
+    const res = await translateFieldsBatch(sourceFields);
+    if (res.si.refinanceBeneficiaries) homeMetrics.refinanceBeneficiariesSi = res.si.refinanceBeneficiaries;
+    if (res.ta.refinanceBeneficiaries) homeMetrics.refinanceBeneficiariesTa = res.ta.refinanceBeneficiaries;
+    if (res.si.interestSubsidies) homeMetrics.interestSubsidiesSi = res.si.interestSubsidies;
+    if (res.ta.interestSubsidies) homeMetrics.interestSubsidiesTa = res.ta.interestSubsidies;
+    if (res.si.partnerBanks) homeMetrics.partnerBanksSi = res.si.partnerBanks;
+    if (res.ta.partnerBanks) homeMetrics.partnerBanksTa = res.ta.partnerBanks;
+    if (res.si.activeLoanSchemes) homeMetrics.activeLoanSchemesSi = res.si.activeLoanSchemes;
+    if (res.ta.activeLoanSchemes) homeMetrics.activeLoanSchemesTa = res.ta.activeLoanSchemes;
+    if (res.si.totalFundsDisbursed) homeMetrics.totalFundsDisbursedSi = res.si.totalFundsDisbursed;
+    if (res.ta.totalFundsDisbursed) homeMetrics.totalFundsDisbursedTa = res.ta.totalFundsDisbursed;
+
+    if (res.failed) {
+      toast.error(res.errorMessage || t('trilingual.autoFillError'));
+    } else if (res.partial || res.offline) {
+      toast.warning(t('trilingual.autoFillPartial'));
+    } else {
+      toast.success(t('trilingual.autoFillSuccess'));
+    }
+  } catch (err) {
+    console.error('Metrics translation failed:', err);
+    toast.error(t('trilingual.autoFillError'));
+  } finally {
+    isTranslatingMetrics.value = false;
+  }
+};
 
 const isLoadingMetrics = ref(false);
 const isSavingMetrics = ref(false);
@@ -634,14 +799,28 @@ const formatDocType = (type) => {
 const fetchHomeMetrics = async () => {
   isLoadingMetrics.value = true;
   try {
-    const res = await axios.get('/api/public/home-stats');
+    const res = await axios.get('/api/public/home-stats', { params: { lang: 'en' } });
     if (res?.data) {
-      if (res.data.refinanceBeneficiaries) homeMetrics.refinanceBeneficiaries = res.data.refinanceBeneficiaries;
-      if (res.data.interestSubsidies) homeMetrics.interestSubsidies = res.data.interestSubsidies;
-      if (res.data.partnerBanks) homeMetrics.partnerBanks = res.data.partnerBanks;
-      if (res.data.activeLoanSchemes) homeMetrics.activeLoanSchemes = res.data.activeLoanSchemes;
-      const funds = res.data.totalFundsDisbursed || res.data.totalFundDisbursed;
+      if (res.data.refinanceBeneficiariesEn || res.data.refinanceBeneficiaries) homeMetrics.refinanceBeneficiaries = res.data.refinanceBeneficiariesEn || res.data.refinanceBeneficiaries;
+      homeMetrics.refinanceBeneficiariesSi = res.data.refinanceBeneficiariesSi || '';
+      homeMetrics.refinanceBeneficiariesTa = res.data.refinanceBeneficiariesTa || '';
+
+      if (res.data.interestSubsidiesEn || res.data.interestSubsidies) homeMetrics.interestSubsidies = res.data.interestSubsidiesEn || res.data.interestSubsidies;
+      homeMetrics.interestSubsidiesSi = res.data.interestSubsidiesSi || '';
+      homeMetrics.interestSubsidiesTa = res.data.interestSubsidiesTa || '';
+
+      if (res.data.partnerBanksEn || res.data.partnerBanks) homeMetrics.partnerBanks = res.data.partnerBanksEn || res.data.partnerBanks;
+      homeMetrics.partnerBanksSi = res.data.partnerBanksSi || '';
+      homeMetrics.partnerBanksTa = res.data.partnerBanksTa || '';
+
+      if (res.data.activeLoanSchemesEn || res.data.activeLoanSchemes) homeMetrics.activeLoanSchemes = res.data.activeLoanSchemesEn || res.data.activeLoanSchemes;
+      homeMetrics.activeLoanSchemesSi = res.data.activeLoanSchemesSi || '';
+      homeMetrics.activeLoanSchemesTa = res.data.activeLoanSchemesTa || '';
+
+      const funds = res.data.totalFundsDisbursedEn || res.data.totalFundsDisbursed || res.data.totalFundDisbursed;
       if (funds) homeMetrics.totalFundsDisbursed = funds;
+      homeMetrics.totalFundsDisbursedSi = res.data.totalFundsDisbursedSi || res.data.totalFundDisbursedSi || '';
+      homeMetrics.totalFundsDisbursedTa = res.data.totalFundsDisbursedTa || res.data.totalFundDisbursedTa || '';
     }
   } catch (error) {
     console.warn('Could not fetch home stats from backend, keeping default metrics:', error);
@@ -655,19 +834,41 @@ const saveHomeMetrics = async () => {
   try {
     const payload = {
       refinanceBeneficiaries: homeMetrics.refinanceBeneficiaries,
+      refinanceBeneficiariesSi: homeMetrics.refinanceBeneficiariesSi || '',
+      refinanceBeneficiariesTa: homeMetrics.refinanceBeneficiariesTa || '',
       interestSubsidies: homeMetrics.interestSubsidies,
+      interestSubsidiesSi: homeMetrics.interestSubsidiesSi || '',
+      interestSubsidiesTa: homeMetrics.interestSubsidiesTa || '',
       partnerBanks: homeMetrics.partnerBanks,
+      partnerBanksSi: homeMetrics.partnerBanksSi || '',
+      partnerBanksTa: homeMetrics.partnerBanksTa || '',
       activeLoanSchemes: homeMetrics.activeLoanSchemes,
+      activeLoanSchemesSi: homeMetrics.activeLoanSchemesSi || '',
+      activeLoanSchemesTa: homeMetrics.activeLoanSchemesTa || '',
       totalFundsDisbursed: homeMetrics.totalFundsDisbursed,
-      totalFundDisbursed: homeMetrics.totalFundsDisbursed
+      totalFundsDisbursedSi: homeMetrics.totalFundsDisbursedSi || '',
+      totalFundsDisbursedTa: homeMetrics.totalFundsDisbursedTa || '',
+      totalFundDisbursed: homeMetrics.totalFundsDisbursed,
+      totalFundDisbursedSi: homeMetrics.totalFundsDisbursedSi || '',
+      totalFundDisbursedTa: homeMetrics.totalFundsDisbursedTa || ''
     };
     const res = await axios.put('/api/admin/home-stats', payload);
     if (res?.data) {
-      homeMetrics.refinanceBeneficiaries = res.data.refinanceBeneficiaries;
-      homeMetrics.interestSubsidies = res.data.interestSubsidies;
-      homeMetrics.partnerBanks = res.data.partnerBanks;
-      homeMetrics.activeLoanSchemes = res.data.activeLoanSchemes;
-      homeMetrics.totalFundsDisbursed = res.data.totalFundsDisbursed || res.data.totalFundDisbursed;
+      homeMetrics.refinanceBeneficiaries = res.data.refinanceBeneficiaries ?? homeMetrics.refinanceBeneficiaries;
+      homeMetrics.refinanceBeneficiariesSi = res.data.refinanceBeneficiariesSi ?? homeMetrics.refinanceBeneficiariesSi;
+      homeMetrics.refinanceBeneficiariesTa = res.data.refinanceBeneficiariesTa ?? homeMetrics.refinanceBeneficiariesTa;
+      homeMetrics.interestSubsidies = res.data.interestSubsidies ?? homeMetrics.interestSubsidies;
+      homeMetrics.interestSubsidiesSi = res.data.interestSubsidiesSi ?? homeMetrics.interestSubsidiesSi;
+      homeMetrics.interestSubsidiesTa = res.data.interestSubsidiesTa ?? homeMetrics.interestSubsidiesTa;
+      homeMetrics.partnerBanks = res.data.partnerBanks ?? homeMetrics.partnerBanks;
+      homeMetrics.partnerBanksSi = res.data.partnerBanksSi ?? homeMetrics.partnerBanksSi;
+      homeMetrics.partnerBanksTa = res.data.partnerBanksTa ?? homeMetrics.partnerBanksTa;
+      homeMetrics.activeLoanSchemes = res.data.activeLoanSchemes ?? homeMetrics.activeLoanSchemes;
+      homeMetrics.activeLoanSchemesSi = res.data.activeLoanSchemesSi ?? homeMetrics.activeLoanSchemesSi;
+      homeMetrics.activeLoanSchemesTa = res.data.activeLoanSchemesTa ?? homeMetrics.activeLoanSchemesTa;
+      homeMetrics.totalFundsDisbursed = res.data.totalFundsDisbursed || res.data.totalFundDisbursed || homeMetrics.totalFundsDisbursed;
+      homeMetrics.totalFundsDisbursedSi = res.data.totalFundsDisbursedSi ?? res.data.totalFundDisbursedSi ?? homeMetrics.totalFundsDisbursedSi;
+      homeMetrics.totalFundsDisbursedTa = res.data.totalFundsDisbursedTa ?? res.data.totalFundDisbursedTa ?? homeMetrics.totalFundsDisbursedTa;
     }
     toast.success('Homepage Key Metrics successfully updated and saved!');
   } catch (error) {

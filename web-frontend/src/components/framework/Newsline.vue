@@ -2,7 +2,7 @@
   <div class="news-ticker-bar">
     <div class="ticker-label border-r-0">
       <i class="fas fa-bullhorn"></i>
-      <span>LATEST NEWS</span>
+      <span>{{ $t('home.latestNews') }}</span>
     </div>
     <div class="ticker-content">
       <div class="ticker-track">
@@ -14,7 +14,7 @@
           :style="{ cursor: news.newsLink ? 'pointer' : 'default' }"
         >
           <div class="news-text">
-            <span class="news-content" :class="{ 'has-link': news.newsLink }">{{ news.content }}</span>
+            <span class="news-content" :class="{ 'has-link': news.newsLink }">{{ getLocalizedField(news, 'content') || getLocalizedField(news, 'title') }}</span>
           </div>
           <span v-if="index < newsList.length - 1" class="news-separator">|</span>
         </div>
@@ -33,13 +33,19 @@ export default {
       newsList: [],
     };
   },
+  watch: {
+    '$i18n.locale'() {
+      this.fetchNews();
+    }
+  },
   mounted() {
     this.fetchNews();
   },
   methods: {
     fetchNews() {
+      const lang = this.$i18n ? this.$i18n.locale : 'en';
       axios
-        .get(`${BaseUrl.baseUrl}/api/public/latestnews`)
+        .get(`${BaseUrl.baseUrl}/api/public/latestnews`, { params: { lang } })
         .then((res) => {
           // this.newsList = res.data;
 

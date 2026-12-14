@@ -7,13 +7,13 @@
         <div>
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-50 border border-cyan-200/80 text-cyan-800 text-xs font-bold uppercase tracking-wider mb-2">
             <span class="h-1.5 w-1.5 rounded-full bg-[#008795]"></span>
-            DFD Department Directory &amp; Administration
+            {{ t('team.badge') }}
           </div>
           <h1 class="text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight">
-            Manage Our Team
+            {{ t('team.title') }}
           </h1>
           <p class="text-slate-500 mt-1 text-sm">
-            Maintain leadership records, divisional assignment, responsibility subjects, intercom extensions, and contact channels.
+            {{ t('team.subtitle') }}
           </p>
         </div>
 
@@ -76,34 +76,110 @@
                 <i class="fas fa-user-plus text-sm"></i>
               </div>
               <div>
-                <h2 class="text-lg font-bold text-slate-800">Add Official</h2>
-                <p class="text-xs text-slate-400">Add a new official to the department directory</p>
+                <h2 class="text-lg font-bold text-slate-800">{{ t('team.addTitle') }}</h2>
+                <p class="text-xs text-slate-400">{{ t('team.addSubtitle') }}</p>
               </div>
             </div>
           </div>
 
           <form @submit.prevent="handleCreate" class="space-y-4">
-            <!-- Full Name -->
+            <!-- Trilingual Language Tabs -->
+            <TrilingualTabs
+              v-model="createLang"
+              :translating="isTranslatingCreate"
+              :has-sinhala="Boolean(form.nameSi?.trim() || form.designationSi?.trim() || form.divisionSi?.trim() || form.roomSi?.trim())"
+              :has-tamil="Boolean(form.nameTa?.trim() || form.designationTa?.trim() || form.divisionTa?.trim() || form.roomTa?.trim())"
+              :auto-fill-disabled="!form.name?.trim() && !form.designation?.trim() && !form.division?.trim()"
+              compact
+              @auto-fill="autoFillCreateTranslations"
+            />
+
+            <!-- Full Name (Trilingual) -->
             <div>
               <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                Full Name <span class="text-rose-500">*</span>
+                <template v-if="createLang === 'en'">
+                  Full Name <span class="text-rose-500">*</span>
+                </template>
+                <template v-else-if="createLang === 'si'">
+                  Full Name (සිංහල)
+                </template>
+                <template v-else>
+                  Full Name (தமிழ்)
+                </template>
               </label>
               <div class="relative">
                 <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                   <i class="fas fa-user text-xs"></i>
                 </div>
                 <input
+                  v-if="createLang === 'en'"
                   v-model="form.name"
                   type="text"
                   required
                   placeholder="e.g. Mr. P.M.K. Hettiarachchi"
                   class="w-full pl-10 pr-4 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl hover:border-[#008795] focus:bg-white focus:ring-2 focus:ring-[#008795]/20 focus:border-[#008795] outline-none transition text-slate-800 font-medium"
                 />
+                <input
+                  v-else-if="createLang === 'si'"
+                  v-model="form.nameSi"
+                  type="text"
+                  placeholder="උදා: පී.එම්.කේ. හෙට්ටිආරච්චි මහතා"
+                  class="w-full pl-10 pr-4 py-2.5 text-xs bg-emerald-50/30 border border-emerald-200 rounded-xl hover:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none transition text-slate-800 font-medium"
+                />
+                <input
+                  v-else
+                  v-model="form.nameTa"
+                  type="text"
+                  placeholder="உ.ம்: திரு. பி.எம்.கே. ஹெட்டியாரச்சி"
+                  class="w-full pl-10 pr-4 py-2.5 text-xs bg-purple-50/30 border border-purple-200 rounded-xl hover:border-purple-500 focus:bg-white focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 outline-none transition text-slate-800 font-medium"
+                />
               </div>
             </div>
 
-            <!-- Designation & Division (Side-by-Side 2 Columns) -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Designation & Division (Localized inputs for SI / TA) -->
+            <div v-if="createLang !== 'en'" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                  {{ createLang === 'si' ? 'Designation (සිංහල)' : 'Designation (தமிழ்)' }}
+                </label>
+                <input
+                  v-if="createLang === 'si'"
+                  v-model="form.designationSi"
+                  type="text"
+                  placeholder="උදා: අධ්‍යක්ෂ ජනරාල්"
+                  class="w-full px-3.5 py-2.5 text-xs bg-emerald-50/30 border border-emerald-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none transition text-slate-800 font-medium"
+                />
+                <input
+                  v-else
+                  v-model="form.designationTa"
+                  type="text"
+                  placeholder="உ.ம்: பணிப்பாளர் நாயகம்"
+                  class="w-full px-3.5 py-2.5 text-xs bg-purple-50/30 border border-purple-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 outline-none transition text-slate-800 font-medium"
+                />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                  {{ createLang === 'si' ? 'Division (සිංහල)' : 'Division (தமிழ்)' }}
+                </label>
+                <input
+                  v-if="createLang === 'si'"
+                  v-model="form.divisionSi"
+                  type="text"
+                  placeholder="උදා: මූල්‍ය විසඳුම් අංශය"
+                  class="w-full px-3.5 py-2.5 text-xs bg-emerald-50/30 border border-emerald-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none transition text-slate-800 font-medium"
+                />
+                <input
+                  v-else
+                  v-model="form.divisionTa"
+                  type="text"
+                  placeholder="உ.ம்: நிதித் தீர்வுப் பிரிவு"
+                  class="w-full px-3.5 py-2.5 text-xs bg-purple-50/30 border border-purple-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 outline-none transition text-slate-800 font-medium"
+                />
+              </div>
+            </div>
+
+            <!-- Designation & Division (Side-by-Side 2 Columns - English) -->
+            <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <!-- Designation Dropdown -->
               <div class="relative" ref="designationDropdownRef">
                 <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
@@ -245,17 +321,34 @@
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
               <div class="sm:col-span-2">
                 <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                  Responsibility Subject
+                  <template v-if="createLang === 'en'">Responsibility Subject</template>
+                  <template v-else-if="createLang === 'si'">Responsibility Subject (සිංහල)</template>
+                  <template v-else>Responsibility Subject (தமிழ்)</template>
                 </label>
                 <div class="relative">
                   <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                     <i class="fas fa-briefcase text-xs"></i>
                   </div>
                   <input
+                    v-if="createLang === 'en'"
                     v-model="form.room"
                     type="text"
                     placeholder="e.g. Agricultural Credit & Refinance Schemes"
                     class="w-full pl-10 pr-4 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl hover:border-[#008795] focus:bg-white focus:ring-2 focus:ring-[#008795]/20 focus:border-[#008795] outline-none transition text-slate-800 font-medium"
+                  />
+                  <input
+                    v-else-if="createLang === 'si'"
+                    v-model="form.roomSi"
+                    type="text"
+                    placeholder="උදා: කෘෂිකාර්මික ණය සහ ප්‍රතිමූල්‍යකරණ යෝජනා ක්‍රම"
+                    class="w-full pl-10 pr-4 py-2.5 text-xs bg-emerald-50/30 border border-emerald-200 rounded-xl hover:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none transition text-slate-800 font-medium"
+                  />
+                  <input
+                    v-else
+                    v-model="form.roomTa"
+                    type="text"
+                    placeholder="உ.ம்: விவசாயக் கடன் மற்றும் மீள்நிதித் திட்டங்கள்"
+                    class="w-full pl-10 pr-4 py-2.5 text-xs bg-purple-50/30 border border-purple-200 rounded-xl hover:border-purple-500 focus:bg-white focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 outline-none transition text-slate-800 font-medium"
                   />
                 </div>
               </div>
@@ -401,21 +494,42 @@
               </div>
             </div>
 
-            <!-- Description / Mandate -->
+            <!-- Description / Mandate (Trilingual) -->
             <div>
               <div class="flex items-center justify-between mb-1.5">
                 <label class="block text-xs font-bold uppercase tracking-wider" :class="isDgSelectedInAddForm ? 'text-slate-700' : 'text-slate-400'">
-                  Role Description / Mandate
+                  <template v-if="createLang === 'en'">Role Description / Mandate</template>
+                  <template v-else-if="createLang === 'si'">Role Description / Mandate (සිංහල)</template>
+                  <template v-else>Role Description / Mandate (தமிழ்)</template>
                 </label>
                 <span v-if="!isDgSelectedInAddForm" class="text-[10px] font-semibold text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded">DG Only</span>
               </div>
               <textarea
+                v-if="createLang === 'en'"
                 v-model="form.description"
                 rows="2"
                 :disabled="!isDgSelectedInAddForm"
                 :placeholder="isDgSelectedInAddForm ? 'Brief summary of official responsibilities or executive mandate...' : 'Applies to Director General only'"
                 class="w-full p-3 text-xs rounded-xl outline-none transition font-medium resize-none border"
                 :class="isDgSelectedInAddForm ? 'bg-slate-50 border-slate-200 hover:border-[#008795] focus:bg-white focus:ring-2 focus:ring-[#008795]/20 focus:border-[#008795] text-slate-800' : 'bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed select-none opacity-75'"
+              ></textarea>
+              <textarea
+                v-else-if="createLang === 'si'"
+                v-model="form.descriptionSi"
+                rows="2"
+                :disabled="!isDgSelectedInAddForm"
+                :placeholder="isDgSelectedInAddForm ? 'නිල වගකීම් හෝ විධායක බලතල පිළිබඳ කෙටි සාරාංශය...' : 'අධ්‍යක්ෂ ජනරාල් සඳහා පමණි'"
+                class="w-full p-3 text-xs rounded-xl outline-none transition font-medium resize-none border"
+                :class="isDgSelectedInAddForm ? 'bg-emerald-50/30 border-emerald-200 hover:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 text-slate-800' : 'bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed select-none opacity-75'"
+              ></textarea>
+              <textarea
+                v-else
+                v-model="form.descriptionTa"
+                rows="2"
+                :disabled="!isDgSelectedInAddForm"
+                :placeholder="isDgSelectedInAddForm ? 'அதிகாரப்பூர்வ பொறுப்புகள் அல்லது நிறைவேற்றுப் பணி பற்றிய சுருக்கம்...' : 'பணிப்பாளர் நாயகத்திற்கு மட்டுமே'"
+                class="w-full p-3 text-xs rounded-xl outline-none transition font-medium resize-none border"
+                :class="isDgSelectedInAddForm ? 'bg-purple-50/30 border-purple-200 hover:border-purple-500 focus:bg-white focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 text-slate-800' : 'bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed select-none opacity-75'"
               ></textarea>
             </div>
 
@@ -429,7 +543,7 @@
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
               </svg>
-              <span>{{ isSubmitting ? 'Saving Official...' : 'Save Official to Directory' }}</span>
+              <span>{{ isSubmitting ? t('team.savingBtn') : t('team.saveBtn') }}</span>
             </button>
           </form>
         </div>
@@ -537,8 +651,10 @@
                   </div>
 
                   <!-- Name & Designation -->
-                  <h3 class="text-sm font-bold text-slate-900 group-hover:text-[#008795] transition-colors truncate">
-                    {{ member.name }}
+                  <h3 class="text-sm font-bold text-slate-900 group-hover:text-[#008795] transition-colors truncate flex items-center gap-1.5">
+                    <span class="truncate">{{ member.name }}</span>
+                    <span v-if="member.nameSi || member.designationSi" class="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0" :title="member.nameSi || member.designationSi">සිං</span>
+                    <span v-if="member.nameTa || member.designationTa" class="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-purple-50 text-purple-700 border border-purple-200 shrink-0" :title="member.nameTa || member.designationTa">தமி</span>
                   </h3>
                   <p class="text-xs text-slate-600 font-medium">
                     {{ member.designation }}
@@ -621,8 +737,8 @@
                 <i class="fas fa-user-edit text-xs"></i>
               </div>
               <div>
-                <h3 class="text-base font-bold text-slate-800">Edit Official</h3>
-                <p class="text-[11px] text-slate-400">Update official credentials, contacts, and assignment</p>
+                <h3 class="text-base font-bold text-slate-800">{{ t('team.editTitle') }}</h3>
+                <p class="text-[11px] text-slate-400">{{ t('team.editSubtitle') }}</p>
               </div>
             </div>
             <button
@@ -638,26 +754,102 @@
           <!-- Scrollable Form Body -->
           <div class="p-5 sm:p-6 overflow-y-auto space-y-3.5 flex-1 custom-scrollbar">
             <form id="editOfficialForm" @submit.prevent="handleUpdate" class="space-y-3.5">
-              <!-- Full Name -->
+              <!-- Trilingual Language Tabs (Edit Modal) -->
+              <TrilingualTabs
+                v-model="editLang"
+                :translating="isTranslatingEdit"
+                :has-sinhala="Boolean(editForm.nameSi?.trim() || editForm.designationSi?.trim() || editForm.divisionSi?.trim() || editForm.roomSi?.trim())"
+                :has-tamil="Boolean(editForm.nameTa?.trim() || editForm.designationTa?.trim() || editForm.divisionTa?.trim() || editForm.roomTa?.trim())"
+                :auto-fill-disabled="!editForm.name?.trim() && !editForm.designation?.trim() && !editForm.division?.trim()"
+                compact
+                @auto-fill="autoFillEditTranslations"
+              />
+
+              <!-- Full Name (Trilingual) -->
               <div>
                 <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                  Full Name <span class="text-rose-500">*</span>
+                  <template v-if="editLang === 'en'">
+                    Full Name <span class="text-rose-500">*</span>
+                  </template>
+                  <template v-else-if="editLang === 'si'">
+                    Full Name (සිංහල)
+                  </template>
+                  <template v-else>
+                    Full Name (தமிழ்)
+                  </template>
                 </label>
                 <div class="relative">
                   <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                     <i class="fas fa-user text-xs"></i>
                   </div>
                   <input
+                    v-if="editLang === 'en'"
                     v-model="editForm.name"
                     type="text"
                     required
                     class="w-full pl-10 pr-4 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl hover:border-[#008795] focus:bg-white focus:ring-2 focus:ring-[#008795]/20 focus:border-[#008795] outline-none transition text-slate-800 font-medium"
                   />
+                  <input
+                    v-else-if="editLang === 'si'"
+                    v-model="editForm.nameSi"
+                    type="text"
+                    placeholder="සිංහල සම්පූර්ණ නම..."
+                    class="w-full pl-10 pr-4 py-2 text-xs bg-emerald-50/30 border border-emerald-200 rounded-xl hover:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none transition text-slate-800 font-medium"
+                  />
+                  <input
+                    v-else
+                    v-model="editForm.nameTa"
+                    type="text"
+                    placeholder="தமிழ் முழுப் பெயர்..."
+                    class="w-full pl-10 pr-4 py-2 text-xs bg-purple-50/30 border border-purple-200 rounded-xl hover:border-purple-500 focus:bg-white focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 outline-none transition text-slate-800 font-medium"
+                  />
                 </div>
               </div>
 
-              <!-- Designation & Division (Side-by-Side 2 Columns) -->
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- Designation & Division (Localized inputs for SI / TA) -->
+              <div v-if="editLang !== 'en'" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                    {{ editLang === 'si' ? 'Designation (සිංහල)' : 'Designation (தமிழ்)' }}
+                  </label>
+                  <input
+                    v-if="editLang === 'si'"
+                    v-model="editForm.designationSi"
+                    type="text"
+                    placeholder="උදා: අධ්‍යක්ෂ ජනරාල්"
+                    class="w-full px-3.5 py-2 text-xs bg-emerald-50/30 border border-emerald-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none transition text-slate-800 font-medium"
+                  />
+                  <input
+                    v-else
+                    v-model="editForm.designationTa"
+                    type="text"
+                    placeholder="உ.ம்: பணிப்பாளர் நாயகம்"
+                    class="w-full px-3.5 py-2 text-xs bg-purple-50/30 border border-purple-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 outline-none transition text-slate-800 font-medium"
+                  />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                    {{ editLang === 'si' ? 'Division (සිංහල)' : 'Division (தமிழ்)' }}
+                  </label>
+                  <input
+                    v-if="editLang === 'si'"
+                    v-model="editForm.divisionSi"
+                    type="text"
+                    placeholder="උදා: මූල්‍ය විසඳුම් අංශය"
+                    class="w-full px-3.5 py-2 text-xs bg-emerald-50/30 border border-emerald-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none transition text-slate-800 font-medium"
+                  />
+                  <input
+                    v-else
+                    v-model="editForm.divisionTa"
+                    type="text"
+                    placeholder="உ.ம்: நிதித் தீர்வுப் பிரிவு"
+                    class="w-full px-3.5 py-2 text-xs bg-purple-50/30 border border-purple-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 outline-none transition text-slate-800 font-medium"
+                  />
+                </div>
+              </div>
+
+              <!-- Designation & Division (Side-by-Side 2 Columns - English) -->
+              <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <!-- Edit Designation Dropdown -->
                 <div class="relative" ref="editDesignationDropdownRef">
                   <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
@@ -804,10 +996,25 @@
                       <i class="fas fa-briefcase text-xs"></i>
                     </div>
                     <input
+                      v-if="editLang === 'en'"
                       v-model="editForm.room"
                       type="text"
                       placeholder="e.g. Agricultural Credit & Refinance Schemes"
                       class="w-full pl-10 pr-4 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl hover:border-[#008795] focus:bg-white focus:ring-2 focus:ring-[#008795]/20 focus:border-[#008795] outline-none transition text-slate-800 font-medium"
+                    />
+                    <input
+                      v-else-if="editLang === 'si'"
+                      v-model="editForm.roomSi"
+                      type="text"
+                      placeholder="වගකීම් විෂය (සිංහල)..."
+                      class="w-full pl-10 pr-4 py-2 text-xs bg-emerald-50/30 border border-emerald-200 rounded-xl hover:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none transition text-slate-800 font-medium"
+                    />
+                    <input
+                      v-else
+                      v-model="editForm.roomTa"
+                      type="text"
+                      placeholder="பொறுப்பு விடயம் (தமிழ்)..."
+                      class="w-full pl-10 pr-4 py-2 text-xs bg-purple-50/30 border border-purple-200 rounded-xl hover:border-purple-500 focus:bg-white focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 outline-none transition text-slate-800 font-medium"
                     />
                   </div>
                 </div>
@@ -938,12 +1145,29 @@
               <!-- Description / Mandate (Applies exclusively to Director General) -->
               <div v-if="isDgSelectedInEditForm">
                 <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                  Role Description / Mandate
+                  <template v-if="editLang === 'en'">Role Description / Mandate</template>
+                  <template v-else-if="editLang === 'si'">Role Description / Mandate (සිංහල)</template>
+                  <template v-else>Role Description / Mandate (தமிழ்)</template>
                 </label>
                 <textarea
+                  v-if="editLang === 'en'"
                   v-model="editForm.description"
                   rows="2"
                   class="w-full p-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl hover:border-[#008795] focus:bg-white focus:ring-2 focus:ring-[#008795]/20 focus:border-[#008795] outline-none transition text-slate-800 font-medium resize-none"
+                ></textarea>
+                <textarea
+                  v-else-if="editLang === 'si'"
+                  v-model="editForm.descriptionSi"
+                  rows="2"
+                  placeholder="විධායක බලතල විස්තරය (සිංහල)..."
+                  class="w-full p-2.5 text-xs bg-emerald-50/30 border border-emerald-200 rounded-xl hover:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none transition text-slate-800 font-medium resize-none"
+                ></textarea>
+                <textarea
+                  v-else
+                  v-model="editForm.descriptionTa"
+                  rows="2"
+                  placeholder="நிறைவேற்றுப் பணி விளக்கம் (தமிழ்)..."
+                  class="w-full p-2.5 text-xs bg-purple-50/30 border border-purple-200 rounded-xl hover:border-purple-500 focus:bg-white focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 outline-none transition text-slate-800 font-medium resize-none"
                 ></textarea>
               </div>
             </form>
@@ -957,7 +1181,7 @@
               @click="closeEditModal(false)"
               class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-100 transition disabled:opacity-50 cursor-pointer"
             >
-              Cancel
+              {{ t('common.cancel') }}
             </button>
             <button
               type="submit"
@@ -969,7 +1193,7 @@
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
               </svg>
-              <span>{{ isUpdating ? 'Saving Changes...' : 'Save Changes' }}</span>
+              <span>{{ isUpdating ? t('common.savingChanges') : t('common.saveChanges') }}</span>
             </button>
           </div>
         </div>
@@ -994,13 +1218,23 @@
 
 <script setup>
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
+import { useI18n } from 'vue-i18n';
 import axios from '../axiosInstance';
 import { useAuthStore } from '../Stores/authStore';
 import { useToastStore } from '../Stores/toastStore';
 import ConfirmDeleteModal from '../components/ConfirmDeleteModal.vue';
+import TrilingualTabs from '../components/TrilingualTabs.vue';
+import { translateFieldsBatch, lookupGlossaryTerm } from '../Services/translateService';
 
+const { t } = useI18n();
 const authStore = useAuthStore();
 const toast = useToastStore();
+
+// Trilingual Tab States
+const createLang = ref('en');
+const isTranslatingCreate = ref(false);
+const editLang = ref('en');
+const isTranslatingEdit = ref(false);
 
 // State
 const teamMembers = ref([]);
@@ -1098,32 +1332,56 @@ const toggleEditDivisionDropdown = () => {
 // Selection Handlers
 const selectDesignation = (role) => {
   form.value.designation = role;
+  const g = lookupGlossaryTerm(role);
+  if (g) {
+    form.value.designationSi = g.si;
+    form.value.designationTa = g.ta;
+  }
   if (!isDirectorGeneralRole(role)) {
     form.value.fax = '';
     form.value.secondaryEmail = '';
     form.value.description = '';
+    form.value.descriptionSi = '';
+    form.value.descriptionTa = '';
   }
   isDesignationDropdownOpen.value = false;
 };
 
 const selectDivision = (div) => {
   form.value.division = div;
+  const g = lookupGlossaryTerm(div);
+  if (g) {
+    form.value.divisionSi = g.si;
+    form.value.divisionTa = g.ta;
+  }
   isDivisionDropdownOpen.value = false;
   handleDivisionChange();
 };
 
 const selectEditDesignation = (role) => {
   editForm.value.designation = role;
+  const g = lookupGlossaryTerm(role);
+  if (g) {
+    editForm.value.designationSi = g.si;
+    editForm.value.designationTa = g.ta;
+  }
   if (!isDirectorGeneralRole(role)) {
     editForm.value.fax = '';
     editForm.value.secondaryEmail = '';
     editForm.value.description = '';
+    editForm.value.descriptionSi = '';
+    editForm.value.descriptionTa = '';
   }
   isEditDesignationDropdownOpen.value = false;
 };
 
 const selectEditDivision = (div) => {
   editForm.value.division = div;
+  const g = lookupGlossaryTerm(div);
+  if (g) {
+    editForm.value.divisionSi = g.si;
+    editForm.value.divisionTa = g.ta;
+  }
   isEditDivisionDropdownOpen.value = false;
   handleEditDivisionChange();
 };
@@ -1173,30 +1431,53 @@ const calculateNextDisplayOrder = (division, excludeId = null) => {
 };
 
 // Form state
-const initialForm = (defaultDivision = 'Financial Solution') => ({
-  name: '',
-  designation: '',
-  division: defaultDivision,
-  room: '',
-  description: '',
-  officePhone: '',
-  extension: '',
-  mobilePhone: '',
-  fax: '',
-  primaryEmail: '',
-  secondaryEmail: '',
-  displayOrder: calculateNextDisplayOrder(defaultDivision)
-});
+const initialForm = (defaultDivision = 'Financial Solution') => {
+  const divGlossary = lookupGlossaryTerm(defaultDivision) || { si: '', ta: '' };
+  return {
+    name: '',
+    nameSi: '',
+    nameTa: '',
+    designation: '',
+    designationSi: '',
+    designationTa: '',
+    division: defaultDivision,
+    divisionSi: divGlossary.si,
+    divisionTa: divGlossary.ta,
+    room: '',
+    roomSi: '',
+    roomTa: '',
+    description: '',
+    descriptionSi: '',
+    descriptionTa: '',
+    officePhone: '',
+    extension: '',
+    mobilePhone: '',
+    fax: '',
+    primaryEmail: '',
+    secondaryEmail: '',
+    displayOrder: calculateNextDisplayOrder(defaultDivision)
+  };
+};
 
 const form = ref(initialForm());
 
 const initialEditForm = () => ({
   id: null,
   name: '',
+  nameSi: '',
+  nameTa: '',
   designation: '',
+  designationSi: '',
+  designationTa: '',
   division: 'Financial Solution',
+  divisionSi: '',
+  divisionTa: '',
   room: '',
+  roomSi: '',
+  roomTa: '',
   description: '',
+  descriptionSi: '',
+  descriptionTa: '',
   officePhone: '',
   extension: '',
   mobilePhone: '',
@@ -1207,6 +1488,94 @@ const initialEditForm = () => ({
 });
 
 const editForm = ref(initialEditForm());
+
+const autoFillCreateTranslations = async () => {
+  const fields = {
+    name: form.value.name,
+    designation: form.value.designation,
+    division: form.value.division,
+    room: form.value.room,
+    description: isDgSelectedInAddForm.value ? form.value.description : ''
+  };
+  if (!Object.values(fields).some((v) => String(v || '').trim())) {
+    toast.warning(t('trilingual.emptySourceWarning'));
+    return;
+  }
+  isTranslatingCreate.value = true;
+  try {
+    const res = await translateFieldsBatch(fields);
+    if (res.si.name) form.value.nameSi = res.si.name;
+    if (res.ta.name) form.value.nameTa = res.ta.name;
+    const desGlossary = lookupGlossaryTerm(form.value.designation);
+    form.value.designationSi = desGlossary?.si || res.si.designation || form.value.designationSi;
+    form.value.designationTa = desGlossary?.ta || res.ta.designation || form.value.designationTa;
+    const divGlossary = lookupGlossaryTerm(form.value.division);
+    form.value.divisionSi = divGlossary?.si || res.si.division || form.value.divisionSi;
+    form.value.divisionTa = divGlossary?.ta || res.ta.division || form.value.divisionTa;
+    if (res.si.room) form.value.roomSi = res.si.room;
+    if (res.ta.room) form.value.roomTa = res.ta.room;
+    if (isDgSelectedInAddForm.value) {
+      if (res.si.description) form.value.descriptionSi = res.si.description;
+      if (res.ta.description) form.value.descriptionTa = res.ta.description;
+    }
+    if (res.failed) {
+      toast.error(res.errorMessage || t('trilingual.autoFillError'));
+    } else if (res.partial || res.offline) {
+      toast.warning(t('trilingual.autoFillPartial'));
+    } else {
+      toast.success(t('trilingual.autoFillSuccess'));
+    }
+  } catch (err) {
+    console.error('Team translation failed:', err);
+    toast.error(t('trilingual.autoFillError'));
+  } finally {
+    isTranslatingCreate.value = false;
+  }
+};
+
+const autoFillEditTranslations = async () => {
+  const fields = {
+    name: editForm.value.name,
+    designation: editForm.value.designation,
+    division: editForm.value.division,
+    room: editForm.value.room,
+    description: isDgSelectedInEditForm.value ? editForm.value.description : ''
+  };
+  if (!Object.values(fields).some((v) => String(v || '').trim())) {
+    toast.warning(t('trilingual.emptySourceWarning'));
+    return;
+  }
+  isTranslatingEdit.value = true;
+  try {
+    const res = await translateFieldsBatch(fields);
+    if (res.si.name) editForm.value.nameSi = res.si.name;
+    if (res.ta.name) editForm.value.nameTa = res.ta.name;
+    const desGlossary = lookupGlossaryTerm(editForm.value.designation);
+    editForm.value.designationSi = desGlossary?.si || res.si.designation || editForm.value.designationSi;
+    editForm.value.designationTa = desGlossary?.ta || res.ta.designation || editForm.value.designationTa;
+    const divGlossary = lookupGlossaryTerm(editForm.value.division);
+    editForm.value.divisionSi = divGlossary?.si || res.si.division || editForm.value.divisionSi;
+    editForm.value.divisionTa = divGlossary?.ta || res.ta.division || editForm.value.divisionTa;
+    if (res.si.room) editForm.value.roomSi = res.si.room;
+    if (res.ta.room) editForm.value.roomTa = res.ta.room;
+    if (isDgSelectedInEditForm.value) {
+      if (res.si.description) editForm.value.descriptionSi = res.si.description;
+      if (res.ta.description) editForm.value.descriptionTa = res.ta.description;
+    }
+    if (res.failed) {
+      toast.error(res.errorMessage || t('trilingual.autoFillError'));
+    } else if (res.partial || res.offline) {
+      toast.warning(t('trilingual.autoFillPartial'));
+    } else {
+      toast.success(t('trilingual.autoFillSuccess'));
+    }
+  } catch (err) {
+    console.error('Team edit translation failed:', err);
+    toast.error(t('trilingual.autoFillError'));
+  } finally {
+    isTranslatingEdit.value = false;
+  }
+};
 
 // Backward compatibility: If an official has a legacy or custom designation, keep it available in the edit list
 const editDesignationOptions = computed(() => {
@@ -1296,10 +1665,22 @@ const filteredOfficials = computed(() => {
   const query = searchQuery.value.trim().toLowerCase();
   if (query) {
     list = list.filter(m => {
-      const matchName = m.name && m.name.toLowerCase().includes(query);
-      const matchDesig = m.designation && m.designation.toLowerCase().includes(query);
-      const matchDiv = m.division && m.division.toLowerCase().includes(query);
-      const matchRoom = m.room && m.room.toLowerCase().includes(query);
+      const matchName =
+        (m.name && m.name.toLowerCase().includes(query)) ||
+        (m.nameSi && m.nameSi.toLowerCase().includes(query)) ||
+        (m.nameTa && m.nameTa.toLowerCase().includes(query));
+      const matchDesig =
+        (m.designation && m.designation.toLowerCase().includes(query)) ||
+        (m.designationSi && m.designationSi.toLowerCase().includes(query)) ||
+        (m.designationTa && m.designationTa.toLowerCase().includes(query));
+      const matchDiv =
+        (m.division && m.division.toLowerCase().includes(query)) ||
+        (m.divisionSi && m.divisionSi.toLowerCase().includes(query)) ||
+        (m.divisionTa && m.divisionTa.toLowerCase().includes(query));
+      const matchRoom =
+        (m.room && m.room.toLowerCase().includes(query)) ||
+        (m.roomSi && m.roomSi.toLowerCase().includes(query)) ||
+        (m.roomTa && m.roomTa.toLowerCase().includes(query));
       const matchExt = m.extension && m.extension.toLowerCase().includes(query);
       const matchOffice = m.officePhone && m.officePhone.toLowerCase().includes(query);
       const matchMobile = m.mobilePhone && m.mobilePhone.toLowerCase().includes(query);
@@ -1319,7 +1700,7 @@ const fetchTeamMembers = async () => {
   loading.value = true;
   errorMessage.value = '';
   try {
-    const res = await axios.get('/api/v1/team-members');
+    const res = await axios.get('/api/v1/team-members', { params: { lang: 'en' } });
     if (Array.isArray(res.data)) {
       teamMembers.value = res.data;
     } else if (res.data && Array.isArray(res.data.members)) {
@@ -1341,7 +1722,8 @@ const fetchTeamMembers = async () => {
 
 const handleCreate = async () => {
   if (!form.value.name?.trim() || !form.value.designation?.trim()) {
-    toast.warning('Please provide official full name and designation.');
+    createLang.value = 'en';
+    toast.warning('Please provide official full name and designation in English.');
     return;
   }
 
@@ -1360,10 +1742,20 @@ const handleCreate = async () => {
 
     const payload = {
       name: form.value.name.trim(),
+      nameSi: form.value.nameSi ? form.value.nameSi.trim() : null,
+      nameTa: form.value.nameTa ? form.value.nameTa.trim() : null,
       designation: form.value.designation.trim(),
+      designationSi: form.value.designationSi ? form.value.designationSi.trim() : null,
+      designationTa: form.value.designationTa ? form.value.designationTa.trim() : null,
       division: selectedDivision,
+      divisionSi: form.value.divisionSi ? form.value.divisionSi.trim() : null,
+      divisionTa: form.value.divisionTa ? form.value.divisionTa.trim() : null,
       room: form.value.room ? form.value.room.trim() : null,
+      roomSi: form.value.roomSi ? form.value.roomSi.trim() : null,
+      roomTa: form.value.roomTa ? form.value.roomTa.trim() : null,
       description: isDg && form.value.description ? form.value.description.trim() : null,
+      descriptionSi: isDg && form.value.descriptionSi ? form.value.descriptionSi.trim() : null,
+      descriptionTa: isDg && form.value.descriptionTa ? form.value.descriptionTa.trim() : null,
       officePhone: form.value.officePhone ? form.value.officePhone.trim() : null,
       extension: form.value.extension ? form.value.extension.trim() : null,
       mobilePhone: form.value.mobilePhone ? form.value.mobilePhone.trim() : null,
@@ -1381,6 +1773,7 @@ const handleCreate = async () => {
     showSuccess(`Official "${payload.name}" added successfully.`);
     
     // Clear form inputs, preserve the currently selected division, and calculate the next displayOrder for smooth back-to-back additions
+    createLang.value = 'en';
     isDisplayOrderManuallyOverridden.value = false;
     form.value = {
       ...initialForm(selectedDivision),
@@ -1398,6 +1791,7 @@ const handleCreate = async () => {
 };
 
 const openEditModal = (member) => {
+  editLang.value = 'en';
   editErrorMessage.value = '';
   isEditDesignationDropdownOpen.value = false;
   isEditDivisionDropdownOpen.value = false;
@@ -1407,15 +1801,29 @@ const openEditModal = (member) => {
     : calculateNextDisplayOrder(originalEditDivision.value, member.id);
   originalEditDisplayOrder.value = savedOrder;
 
-  const isDg = isDirectorGeneralRole(member.designation);
+  const baseDesignation = member.designationEn || member.designation || '';
+  const baseDivision = member.divisionEn || member.division || 'Financial Solution';
+  const isDg = isDirectorGeneralRole(baseDesignation);
+  const desGlossary = lookupGlossaryTerm(baseDesignation);
+  const divGlossary = lookupGlossaryTerm(baseDivision);
 
   editForm.value = {
     id: member.id,
-    name: member.name || '',
-    designation: member.designation || '',
-    division: member.division || 'Financial Solution',
-    room: member.room || '',
-    description: isDg ? (member.description || '') : '',
+    name: member.nameEn || member.name || '',
+    nameSi: member.nameSi || '',
+    nameTa: member.nameTa || '',
+    designation: baseDesignation,
+    designationSi: member.designationSi || desGlossary?.si || '',
+    designationTa: member.designationTa || desGlossary?.ta || '',
+    division: baseDivision,
+    divisionSi: member.divisionSi || divGlossary?.si || '',
+    divisionTa: member.divisionTa || divGlossary?.ta || '',
+    room: member.roomEn || member.room || '',
+    roomSi: member.roomSi || '',
+    roomTa: member.roomTa || '',
+    description: isDg ? (member.descriptionEn || member.responsibilitySubjectEn || member.description || '') : '',
+    descriptionSi: isDg ? (member.descriptionSi || member.responsibilitySubjectSi || '') : '',
+    descriptionTa: isDg ? (member.descriptionTa || member.responsibilitySubjectTa || '') : '',
     officePhone: member.officePhone || '',
     extension: member.extension || '',
     mobilePhone: member.mobilePhone || '',
@@ -1440,7 +1848,8 @@ const closeEditModal = (force = false) => {
 
 const handleUpdate = async () => {
   if (!editForm.value.name?.trim() || !editForm.value.designation?.trim()) {
-    toast.warning('Please provide official full name and designation.');
+    editLang.value = 'en';
+    toast.warning('Please provide official full name and designation in English.');
     return;
   }
 
@@ -1458,10 +1867,20 @@ const handleUpdate = async () => {
 
     const payload = {
       name: editForm.value.name.trim(),
+      nameSi: editForm.value.nameSi ? editForm.value.nameSi.trim() : null,
+      nameTa: editForm.value.nameTa ? editForm.value.nameTa.trim() : null,
       designation: editForm.value.designation.trim(),
+      designationSi: editForm.value.designationSi ? editForm.value.designationSi.trim() : null,
+      designationTa: editForm.value.designationTa ? editForm.value.designationTa.trim() : null,
       division: editForm.value.division,
+      divisionSi: editForm.value.divisionSi ? editForm.value.divisionSi.trim() : null,
+      divisionTa: editForm.value.divisionTa ? editForm.value.divisionTa.trim() : null,
       room: editForm.value.room ? editForm.value.room.trim() : null,
+      roomSi: editForm.value.roomSi ? editForm.value.roomSi.trim() : null,
+      roomTa: editForm.value.roomTa ? editForm.value.roomTa.trim() : null,
       description: isDg && editForm.value.description ? editForm.value.description.trim() : null,
+      descriptionSi: isDg && editForm.value.descriptionSi ? editForm.value.descriptionSi.trim() : null,
+      descriptionTa: isDg && editForm.value.descriptionTa ? editForm.value.descriptionTa.trim() : null,
       officePhone: editForm.value.officePhone ? editForm.value.officePhone.trim() : null,
       extension: editForm.value.extension ? editForm.value.extension.trim() : null,
       mobilePhone: editForm.value.mobilePhone ? editForm.value.mobilePhone.trim() : null,

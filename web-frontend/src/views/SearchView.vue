@@ -3,9 +3,9 @@
     <!-- Hero Header -->
     <header class="hero-header text-center px-4">
       <div class="container text-center">
-        <h1 class="hero-title">Global Site Search</h1>
+        <h1 class="hero-title">{{ $t('search.heroTitle') }}</h1>
         <p class="hero-subtitle mb-4 leading-relaxed">
-          Search across staff directory, concessionary loan schemes, publications, gallery, and official notices.
+          {{ $t('search.heroSubtitle') }}
         </p>
 
         <!-- Search Input Box inside Hero -->
@@ -18,17 +18,17 @@
             type="text"
             v-model="query"
             @input="updateUrlQuery"
-            placeholder="Search by keywords, scheme, official, department, year..."
+            :placeholder="$t('search.placeholder')"
             class="search-hero-input"
-            aria-label="Global search query"
+            :aria-label="$t('search.ariaLabel')"
           />
           <button
             v-if="query"
             type="button"
             class="clear-btn"
             @click="clearQuery"
-            title="Clear search"
-            aria-label="Clear query"
+            :title="$t('header.clearSearch')"
+            :aria-label="$t('search.clearQuery')"
           >
             <i class="fas fa-times"></i>
           </button>
@@ -50,13 +50,13 @@
             @click="selectCategory(cat.key)"
           >
             <i :class="[cat.icon, 'mr-1.5 text-xs']"></i>
-            <span>{{ cat.label }}</span>
+            <span>{{ $t(`header.searchCategories.${cat.key}`) }}</span>
             <span class="tab-badge ml-1.5">{{ counts[cat.key] || 0 }}</span>
           </button>
         </div>
 
         <div class="results-summary text-xs text-slate-500 font-semibold" v-if="query">
-          Found <span class="text-[#008795] font-bold">{{ filteredResults.length }}</span> result{{ filteredResults.length === 1 ? '' : 's' }}
+          {{ $t('search.foundResults', { count: filteredResults.length }, filteredResults.length) }}
         </div>
       </div>
 
@@ -65,14 +65,14 @@
         <div class="w-16 h-16 rounded-2xl bg-teal-50 text-[#008795] flex items-center justify-center mx-auto mb-4 text-2xl">
           <i class="fas fa-search"></i>
         </div>
-        <h3 class="text-lg font-bold text-slate-800 mb-1">Enter a search keyword</h3>
+        <h3 class="text-lg font-bold text-slate-800 mb-1">{{ $t('search.enterKeywordTitle') }}</h3>
         <p class="text-xs text-slate-500 max-w-md mx-auto mb-6">
-          Find what you need across Department officials, concessionary credit lines, action plans, event photos, and public portals.
+          {{ $t('search.enterKeywordDesc') }}
         </p>
 
         <!-- Quick Suggestions -->
         <div class="quick-tags flex flex-wrap gap-2 justify-center max-w-lg mx-auto">
-          <span class="text-xs font-semibold text-slate-400 py-1">Quick searches:</span>
+          <span class="text-xs font-semibold text-slate-400 py-1">{{ $t('search.quickSearches') }}</span>
           <button
             v-for="tag in quickSuggestions"
             :key="tag"
@@ -90,13 +90,13 @@
         <div class="w-16 h-16 rounded-2xl bg-rose-50 text-rose-500 flex items-center justify-center mx-auto mb-4 text-2xl">
           <i class="fas fa-search-minus"></i>
         </div>
-        <h3 class="text-lg font-bold text-slate-800 mb-1">No matching results found</h3>
+        <h3 class="text-lg font-bold text-slate-800 mb-1">{{ $t('search.noMatchingTitle') }}</h3>
         <p class="text-xs text-slate-500 max-w-md mx-auto mb-6">
-          We couldn't find any results matching <strong class="text-slate-700">"{{ query }}"</strong>. Try searching with different terms or check out common topics below.
+          {{ $t('search.noMatchingDesc', { query }) }}
         </p>
 
         <div class="quick-tags flex flex-wrap gap-2 justify-center max-w-lg mx-auto">
-          <span class="text-xs font-semibold text-slate-400 py-1">Suggested terms:</span>
+          <span class="text-xs font-semibold text-slate-400 py-1">{{ $t('search.suggestedTerms') }}</span>
           <button
             v-for="tag in quickSuggestions"
             :key="tag"
@@ -124,10 +124,10 @@
               </div>
               <div>
                 <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wider mb-0.5">
-                  {{ group.label }}
+                  {{ $t(`header.searchCategories.${group.key}`) }}
                 </h2>
                 <span class="text-[11px] text-slate-400">
-                  {{ group.items.length }} match{{ group.items.length === 1 ? '' : 'es' }} in this category
+                  {{ $t('search.matchesInCategory', { count: group.items.length }, group.items.length) }}
                 </span>
               </div>
             </div>
@@ -138,7 +138,7 @@
               class="text-xs text-[#008795] font-semibold hover:underline"
               @click="selectCategory(group.key)"
             >
-              Filter this category only &rarr;
+              {{ $t('search.filterCategoryOnly') }} &rarr;
             </button>
           </div>
 
@@ -170,7 +170,7 @@
               </div>
 
               <div class="card-footer-action pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-[#008795]">
-                <span>View Details</span>
+                <span>{{ $t('common.viewDetails') }}</span>
                 <i class="fas fa-arrow-right text-[11px] transition-transform group-hover:translate-x-1"></i>
               </div>
             </article>

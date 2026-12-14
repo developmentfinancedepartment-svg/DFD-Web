@@ -10,31 +10,54 @@
           </div>
           <div class="flex flex-col">
             <div class="flex items-center gap-1.5">
-              <span class="text-xs xl:text-sm font-black text-white uppercase tracking-widest leading-none whitespace-nowrap">DFD CMS</span>
-              <span class="px-1.5 py-0.5 text-[8px] xl:text-[9px] font-extrabold uppercase tracking-wider rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-400/25 whitespace-nowrap">DFD Portal</span>
+              <span class="text-xs xl:text-sm font-black text-white uppercase tracking-widest leading-none whitespace-nowrap">{{ t('brand.cms') }}</span>
+              <span class="px-1.5 py-0.5 text-[8px] xl:text-[9px] font-extrabold uppercase tracking-wider rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-400/25 whitespace-nowrap">{{ t('brand.portal') }}</span>
             </div>
-            <span class="hidden xl:block text-[9.5px] font-semibold text-cyan-200/70 uppercase tracking-wide mt-1 whitespace-nowrap">Department of Development Finance</span>
+            <span class="hidden xl:block text-[9.5px] font-semibold text-cyan-200/70 uppercase tracking-wide mt-1 whitespace-nowrap">{{ t('brand.department') }}</span>
           </div>
         </router-link>
 
         <!-- NAVIGATION LINKS (Role-Based Visibility) -->
         <div class="hidden lg:flex items-center gap-0.5 xl:gap-1 shrink-0">
-          <router-link :to="{ name: 'view-home' }" class="nav-link">Overview</router-link>
-          <router-link v-if="authStore.canManagePublications" :to="{ name: 'admin-publications' }" class="nav-link">Publications</router-link>
-          <router-link v-if="authStore.canManageGallery" to="/admin/gallery" class="nav-link">Gallery</router-link>
-          <router-link v-if="authStore.canManageTeam" :to="{ name: 'manage-team' }" class="nav-link">Our Team</router-link>
-          <router-link v-if="authStore.canManageNews" :to="{ name: 'news-home' }" class="nav-link">News</router-link>
-          <router-link v-if="authStore.canManageSchemes" :to="{ name: 'manage-schemes' }" class="nav-link">Schemes</router-link>
+          <router-link :to="{ name: 'view-home' }" class="nav-link">{{ t('nav.overview') }}</router-link>
+          <router-link v-if="authStore.canManagePublications" :to="{ name: 'admin-publications' }" class="nav-link">{{ t('nav.publications') }}</router-link>
+          <router-link v-if="authStore.canManageGallery" to="/admin/gallery" class="nav-link">{{ t('nav.gallery') }}</router-link>
+          <router-link v-if="authStore.canManageTeam" :to="{ name: 'manage-team' }" class="nav-link">{{ t('nav.team') }}</router-link>
+          <router-link v-if="authStore.canManageNews" :to="{ name: 'news-home' }" class="nav-link">{{ t('nav.news') }}</router-link>
+          <router-link v-if="authStore.canManageSchemes" :to="{ name: 'manage-schemes' }" class="nav-link">{{ t('nav.schemes') }}</router-link>
 
           <!-- SUPER_ADMIN ONLY SECTION (Users & Audit Logs) -->
           <div v-if="authStore.isSuperAdmin" class="flex items-center gap-0.5 xl:gap-1 ml-1 pl-1.5 xl:pl-2 border-l border-cyan-500/20">
-            <router-link :to="{ name: 'users-management' }" class="nav-link-special">Users</router-link>
-            <router-link :to="{ name: 'audit-logs' }" class="nav-link">Audit Logs</router-link>
+            <router-link :to="{ name: 'users-management' }" class="nav-link-special">{{ t('nav.users') }}</router-link>
+            <router-link :to="{ name: 'audit-logs' }" class="nav-link">{{ t('nav.auditLogs') }}</router-link>
           </div>
         </div>
 
-        <!-- USER SECTION -->
+        <!-- USER SECTION + CMS UI LANGUAGE TOGGLE -->
         <div class="flex items-center gap-2 xl:gap-2.5 shrink-0">
+          <!-- Compact EN | සිං | தமி CMS UI Language Toggle -->
+          <div
+            class="inline-flex items-center rounded-xl bg-[#003842]/90 border border-cyan-500/25 p-0.5 shrink-0"
+            role="group"
+            aria-label="CMS UI Language"
+          >
+            <button
+              v-for="lang in uiLanguages"
+              :key="lang.code"
+              type="button"
+              @click="switchUiLocale(lang.code)"
+              :title="lang.name"
+              :class="[
+                'px-2 py-1 text-[10px] font-extrabold rounded-lg transition-all cursor-pointer leading-none whitespace-nowrap',
+                locale === lang.code
+                  ? 'bg-[#008795] text-white shadow-[0_0_10px_rgba(0,135,149,0.5)]'
+                  : 'text-cyan-200/75 hover:text-white hover:bg-white/5',
+              ]"
+            >
+              {{ lang.shortLabel }}
+            </button>
+          </div>
+
           <div class="hidden sm:flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-[#003842]/90 border border-cyan-500/25 shrink-0 whitespace-nowrap">
             <span class="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399] shrink-0"></span>
             <div class="flex flex-col items-end">
@@ -46,7 +69,7 @@
           </div>
           <button
             @click="showLogoutModal = true"
-            title="Terminate Session"
+            :title="t('nav.terminateSession')"
             class="p-2 bg-red-500/15 text-red-300 hover:text-white hover:bg-gradient-to-r hover:from-red-600 hover:to-rose-500 rounded-xl transition-all shadow-[0_0_15px_rgba(239,68,68,0.2)] border border-red-500/30 shrink-0 cursor-pointer"
           >
             <svg class="w-4 h-4 xl:w-5 xl:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" /></svg>
@@ -78,10 +101,10 @@
 
             <!-- Title & Subtitle -->
             <h3 class="text-xl font-extrabold tracking-tight text-white">
-              Terminate Session?
+              {{ t('nav.logoutTitle') }}
             </h3>
             <p class="mt-2 text-sm text-cyan-100/80 leading-relaxed">
-              Are you sure you want to terminate your current administrative session?
+              {{ t('nav.logoutConfirmText') }}
             </p>
 
             <!-- Actions -->
@@ -91,14 +114,14 @@
                 @click="showLogoutModal = false"
                 class="flex-1 rounded-xl border border-cyan-400/25 bg-white/5 px-4 py-2.5 text-sm font-bold text-cyan-100 hover:bg-white/10 hover:text-white transition-all cursor-pointer"
               >
-                Cancel
+                {{ t('common.cancel') }}
               </button>
               <button
                 type="button"
                 @click="confirmLogout"
                 class="flex-1 rounded-xl bg-gradient-to-r from-red-600 to-rose-500 hover:from-red-500 hover:to-rose-600 px-4 py-2.5 text-sm font-bold text-white shadow-[0_8px_20px_rgba(225,29,72,0.35)] hover:shadow-[0_10px_25px_rgba(225,29,72,0.5)] transition-all cursor-pointer"
               >
-                Terminate
+                {{ t('nav.terminate') }}
               </button>
             </div>
           </div>
@@ -110,13 +133,26 @@
 
 <script>
 import { ref } from "vue";
+import { useI18n } from "vue-i18n";
+import { setCmsUiLocale } from "../i18n";
 import { useAuthStore } from "../Stores/authStore";
 import router from "@/router";
 
 export default {
   setup() {
     const authStore = useAuthStore();
+    const { t, locale } = useI18n();
     const showLogoutModal = ref(false);
+
+    const uiLanguages = [
+      { code: "en", shortLabel: "EN", name: "English" },
+      { code: "si", shortLabel: "සිං", name: "සිංහල" },
+      { code: "ta", shortLabel: "தமி", name: "தமிழ்" },
+    ];
+
+    const switchUiLocale = (langCode) => {
+      setCmsUiLocale(langCode);
+    };
 
     const confirmLogout = async () => {
       showLogoutModal.value = false;
@@ -124,10 +160,14 @@ export default {
       router.push("/login");
     };
 
-    return { 
-      authStore, 
-      showLogoutModal, 
-      confirmLogout
+    return {
+      authStore,
+      t,
+      locale,
+      uiLanguages,
+      switchUiLocale,
+      showLogoutModal,
+      confirmLogout,
     };
   },
 };

@@ -4,7 +4,7 @@
       <div class="container">
         <!-- Section Header -->
         <div class="section-header animate-fade-down">
-          <h2 class="section-title">Top <span class="highlight">Management</span></h2>
+          <h2 class="section-title">{{ $t('team.topManagement') }} <span class="highlight">{{ $t('team.managementHighlight') }}</span></h2>
           <div class="title-underline"></div>
         </div>
 
@@ -54,7 +54,7 @@
 
         <!-- CTA -->
         <div class="cta-container">
-          <router-link to="/Teldirec#contactteam" class="outline-btn">Our Team</router-link>
+          <router-link to="/Teldirec#contactteam" class="outline-btn">{{ $t('nav.team') }}</router-link>
         </div>
       </div>
     </section>

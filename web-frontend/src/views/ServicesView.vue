@@ -3,9 +3,9 @@
     <!-- Hero Header -->
     <section class="hero-header text-center px-4">
       <div class="container text-center">
-        <h1 class="hero-title">Development Financing Schemes</h1>
+        <h1 class="hero-title">{{ $t('services.heroTitle') }}</h1>
         <p class="hero-subtitle">
-          Empowering enterprises and priority sectors through concessionary credit lines and interest subsidy schemes.
+          {{ $t('services.heroSubtitle') }}
         </p>
       </div>
     </section>
@@ -25,7 +25,7 @@
                 clip-rule="evenodd"
               />
             </svg>
-            <span>Category:</span>
+            <span>{{ $t('services.categoryLabel') }}</span>
           </div>
 
           <div
@@ -110,9 +110,9 @@
         <!-- Loading State -->
         <div class="text-center py-5" v-if="loading">
           <div class="spinner-border text-teal mb-3" role="status">
-            <span class="visually-hidden">Loading...</span>
+            <span class="visually-hidden">{{ $t('common.loading') }}</span>
           </div>
-          <h5 class="text-muted">Loading financing schemes...</h5>
+          <h5 class="text-muted">{{ $t('services.loading') }}</h5>
         </div>
 
         <template v-else>
@@ -130,7 +130,7 @@
                 <!-- Non-Loan Facility OTHER Pill Badge (Clean - no Active badge on regular active cards) -->
                 <div v-if="hasOtherBadge(service)" class="other-badge-wrapper">
                   <span class="badge-other">
-                    OTHER
+                    {{ $t('common.other') }}
                   </span>
                 </div>
 
@@ -141,12 +141,12 @@
 
                 <!-- 2. Scheme / Service Title -->
                 <h3 class="card-title text-lg font-bold text-slate-900 text-center min-h-[52px] flex items-center justify-center mt-4">
-                  {{ service.title }}
+                  {{ getLocalizedField(service, 'title') }}
                 </h3>
 
                 <!-- 3. Clean short description -->
                 <p class="card-description text-sm text-slate-500 text-center line-clamp-3 min-h-[60px] my-4 leading-relaxed">
-                  {{ service.description }}
+                  {{ getLocalizedField(service, 'description') }}
                 </p>
 
                 <!-- 4. Bottom Action Button (Active & Clickable) -->
@@ -154,7 +154,7 @@
                   :to="getSchemeLink(service)"
                   class="scheme-action-btn mt-auto whitespace-nowrap bg-teal-50 text-teal-700 hover:bg-teal-600 hover:text-white rounded-xl py-2.5 px-4 font-medium text-sm transition-all flex items-center justify-center gap-2 mx-auto w-full max-w-[200px] group/btn"
                 >
-                  <span>{{ isOtherFacility(service) ? 'View Service Details' : 'View Scheme Details' }}</span>
+                  <span>{{ isOtherFacility(service) ? $t('services.viewServiceDetailsBtn') : $t('services.viewSchemeDetailsBtn') }}</span>
                   <span class="btn-arrow transition-transform duration-200 group-hover/btn:translate-x-1.5 group-hover:translate-x-1.5">&rarr;</span>
                 </router-link>
               </div>
@@ -169,7 +169,7 @@
             <!-- Section Divider & Header -->
             <div class="upcoming-header">
               <h2 class="upcoming-title">
-                Upcoming Schemes
+                {{ $t('services.upcomingSchemes') }}
               </h2>
               <div class="upcoming-title-underline"></div>
             </div>
@@ -185,10 +185,10 @@
                   <!-- Top Badges: Sleek soft-teal/amber rounded pill badge (+ OTHER if applicable) -->
                   <div class="upcoming-card-badges">
                     <span class="badge-coming-soon">
-                      COMING SOON
+                      {{ $t('common.comingSoon') }}
                     </span>
                     <span v-if="hasOtherBadge(service)" class="badge-other">
-                      OTHER
+                      {{ $t('common.other') }}
                     </span>
                   </div>
 
@@ -199,12 +199,12 @@
 
                   <!-- 2. Scheme / Service Title -->
                   <h3 class="card-title text-lg font-bold text-slate-900 text-center min-h-[52px] flex items-center justify-center mt-4">
-                    {{ service.title }}
+                    {{ getLocalizedField(service, 'title') }}
                   </h3>
 
                   <!-- 3. Clean Short Description -->
                   <p class="card-description text-sm text-slate-500 text-center line-clamp-3 min-h-[60px] my-4 leading-relaxed">
-                    {{ service.description }}
+                    {{ getLocalizedField(service, 'description') }}
                   </p>
 
                   <!-- 4. Disabled, Non-Clickable Button -->
@@ -213,9 +213,9 @@
                     disabled
                     aria-disabled="true"
                     class="scheme-action-btn-disabled mt-auto whitespace-nowrap bg-slate-100 text-slate-400 border border-slate-200 rounded-xl py-2.5 px-4 font-semibold text-sm cursor-not-allowed pointer-events-none flex items-center justify-center gap-2 mx-auto w-full max-w-[200px]"
-                    title="Scheme details will be available upon official launch"
+                    :title="$t('services.comingSoonTooltip')"
                   >
-                    <span>{{ isOtherFacility(service) ? 'View Service Details' : 'View Scheme Details' }}</span>
+                    <span>{{ isOtherFacility(service) ? $t('services.viewServiceDetailsBtn') : $t('services.viewSchemeDetailsBtn') }}</span>
                     <span class="btn-arrow">&rarr;</span>
                   </button>
                 </div>
@@ -228,7 +228,7 @@
             <div class="mb-4">
               <i class="fas fa-folder-open fa-3x text-muted opacity-50"></i>
             </div>
-            <h4 class="text-muted">No schemes found for this category.</h4>
+            <h4 class="text-muted">{{ $t('services.noSchemesTitle') }}</h4>
           </div>
         </template>
       </div>
@@ -237,9 +237,13 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from "vue";
+import { ref, computed, watch, onMounted, onUnmounted } from "vue";
+import { useI18n } from "vue-i18n";
 import axios from "axios";
 import BaseUrl from "@/services/baseURL";
+import { getLocalizedField, getCanonicalField } from "@/utils/localize";
+
+const { t, locale } = useI18n();
 
 const selectedCategory = ref("ALL");
 const isCategoryDropdownOpen = ref(false);
@@ -260,8 +264,9 @@ const isOtherFacility = (service) => {
   if (!service) return false;
   const type = (service.schemeType || '').toUpperCase();
   if (type === 'SERVICE' || type === 'OTHER') return true;
-  if (service.category === 'Preservation & Storage') return true;
-  if (typeof service.title === 'string' && service.title.toLowerCase().includes('preservation & silo')) return true;
+  if (getCanonicalField(service, 'category') === 'Preservation & Storage') return true;
+  const canonTitle = getCanonicalField(service, 'title');
+  if (typeof canonTitle === 'string' && canonTitle.toLowerCase().includes('preservation & silo')) return true;
   return false;
 };
 
@@ -273,19 +278,23 @@ const hasOtherBadge = (service) => {
 
 const categoryOptions = computed(() => {
   const standard = [
-    { label: "Interest Subsidy Loan Schemes", value: "Interest Subsidy Loan Schemes" },
-    { label: "MSME Revitalization", value: "MSME Revitalization" },
-    { label: "Agriculture & Livestock", value: "Agriculture & Livestock" },
-    { label: "Green Energy", value: "Green Energy" },
-    { label: "Preservation & Storage", value: "Preservation & Storage" },
+    { label: t("services.categories.interestSubsidy"), value: "Interest Subsidy Loan Schemes" },
+    { label: t("services.categories.msmeRevitalization"), value: "MSME Revitalization" },
+    { label: t("services.categories.agricultureLivestock"), value: "Agriculture & Livestock" },
+    { label: t("services.categories.greenEnergy"), value: "Green Energy" },
+    { label: t("services.categories.preservationStorage"), value: "Preservation & Storage" },
   ];
-  const dynamic = services.value
-    .map((s) => s.category)
-    .filter((c) => c && !standard.some((st) => st.value === c));
-  const uniqueDynamic = [...new Set(dynamic)].map((c) => ({ label: c, value: c }));
+  const dynamicMap = new Map();
+  services.value.forEach((s) => {
+    const canonCat = getCanonicalField(s, "category");
+    if (canonCat && !standard.some((st) => st.value === canonCat) && !dynamicMap.has(canonCat)) {
+      dynamicMap.set(canonCat, getLocalizedField(s, "category") || canonCat);
+    }
+  });
+  const uniqueDynamic = Array.from(dynamicMap.entries()).map(([value, label]) => ({ label, value }));
 
   return [
-    { label: "All Schemes", value: "ALL" },
+    { label: t("services.allSchemes"), value: "ALL" },
     ...standard,
     ...uniqueDynamic,
   ];
@@ -295,7 +304,7 @@ const selectedCategoryLabel = computed(() => {
   const match = categoryOptions.value.find(
     (opt) => opt.value === selectedCategory.value,
   );
-  return match ? match.label : "All Schemes";
+  return match ? match.label : t("services.allSchemes");
 });
 
 const toggleCategoryDropdown = () => {
@@ -324,7 +333,9 @@ const fetchActiveSchemes = async () => {
   loading.value = true;
   try {
     const apiBase = BaseUrl.baseUrl || "http://localhost:8096";
-    const response = await axios.get(`${apiBase}/api/schemes/public`);
+    const response = await axios.get(`${apiBase}/api/schemes/public`, {
+      params: { lang: locale.value }
+    });
     services.value = Array.isArray(response.data) ? response.data : [];
   } catch (error) {
     console.error("Failed to fetch active schemes:", error);
@@ -344,7 +355,7 @@ const filteredServices = computed(() => {
   ) {
     return list;
   }
-  return list.filter((s) => s.category === selectedCategory.value);
+  return list.filter((s) => getCanonicalField(s, "category") === selectedCategory.value);
 });
 
 const activeSchemes = computed(() => {
@@ -353,6 +364,10 @@ const activeSchemes = computed(() => {
 
 const comingSoonSchemes = computed(() => {
   return filteredServices.value.filter((s) => getSchemeStatus(s) === 'COMING_SOON');
+});
+
+watch(locale, () => {
+  fetchActiveSchemes();
 });
 
 onMounted(() => {

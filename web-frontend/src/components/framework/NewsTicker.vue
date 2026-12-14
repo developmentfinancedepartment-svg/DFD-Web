@@ -2,7 +2,7 @@
   <div class="news-ticker-bar">
     <div class="ticker-label border-r-0">
       <i class="fas fa-bullhorn"></i>
-      <span>LATEST NEWS</span>
+      <span>{{ $t('home.latestNews') }}</span>
     </div>
     <div class="ticker-content">
       <div class="ticker-track">
@@ -15,7 +15,7 @@
         >
           <div class="news-text">
             <span class="news-content" :class="{ 'has-link': news.linkUrl || news.newsLink }">
-              {{ news.title || news.content }}
+              {{ getLocalizedField(news, 'title') || getLocalizedField(news, 'content') }}
             </span>
           </div>
           <span v-if="index < displayNews.length - 1" class="news-separator">|</span>
@@ -34,23 +34,30 @@ export default {
   data() {
     return {
       newsList: [],
-      fallbackNews: [
+    };
+  },
+  computed: {
+    fallbackNews() {
+      return [
         {
           id: 'fb-1',
-          title: "Department of Development Finance • Fostering National Economic Growth and SME Competitiveness",
+          title: this.$t('home.fallbackNews1'),
           linkUrl: "/about"
         },
         {
           id: 'fb-2',
-          title: "New Concessional Credit Facilities Available for MSME Revitalization and Green Energy Transition",
+          title: this.$t('home.fallbackNews2'),
           linkUrl: "/services"
         }
-      ]
-    };
-  },
-  computed: {
+      ];
+    },
     displayNews() {
       return this.newsList.length > 0 ? this.newsList : this.fallbackNews;
+    }
+  },
+  watch: {
+    '$i18n.locale'() {
+      this.fetchNews();
     }
   },
   mounted() {
@@ -58,11 +65,12 @@ export default {
   },
   methods: {
     fetchNews() {
+      const lang = this.$i18n ? this.$i18n.locale : 'en';
       const endpoint = BaseUrl && BaseUrl.baseUrl 
         ? `${BaseUrl.baseUrl}/api/news/public` 
         : `/api/news/public`;
       axios
-        .get(endpoint)
+        .get(endpoint, { params: { lang } })
         .then((res) => {
           if (Array.isArray(res.data) && res.data.length > 0) {
             this.newsList = res.data;

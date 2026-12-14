@@ -165,7 +165,7 @@
               class="h-72 w-full rounded-xl border border-slate-100 overflow-hidden"
             >
               <iframe
-                title="Ministry of Finance Sri Lanka Location"
+                :title="$t('contact.mapIframeTitle')"
                 src="https://www.google.com/maps?q=Ministry+of+Finance,+Lotus+Rd,+Colombo&output=embed"
                 class="w-full h-full border-0 rounded-xl"
                 allowfullscreen=""
@@ -295,7 +295,7 @@
               <button
                 type="button"
                 class="text-slate-400 hover:text-slate-600 font-bold ml-2"
-                aria-label="Close"
+                :aria-label="$t('common.close')"
                 @click="submissionStatus.message = ''"
               >
                 <i class="fas fa-times"></i>
@@ -400,7 +400,7 @@
                       ]"
                     ></i>
                     <span>{{
-                      form.category || $t('contact.selectCategory')
+                      selectedCategoryLabel || $t('contact.selectCategory')
                     }}</span>
                   </span>
                   <i
@@ -494,62 +494,69 @@
 
 <script setup>
 import { reactive, ref, computed, watch, onMounted, onBeforeUnmount } from "vue";
+import { useI18n } from "vue-i18n";
 import { useRoute } from "vue-router";
 import axios from "axios";
 import BaseUrl from "@/services/baseURL";
 
 const route = useRoute();
+const { t, locale } = useI18n();
 
 const isSubmitting = ref(false);
 const isCategoryOpen = ref(false);
 const dropdownRef = ref(null);
 
-const categories = [
+const categories = computed(() => [
   {
     value: "MSME Development & Credit Line Facilities",
-    label: "MSME Development & Credit Line Facilities",
+    label: t("contact.categories.msmeCredit"),
     icon: "fas fa-landmark",
   },
   {
     value: "Enterprise Sri Lanka Schemes",
-    label: "Enterprise Sri Lanka Schemes",
+    label: t("contact.categories.enterpriseSL"),
     icon: "fas fa-building",
   },
   {
     value: "Agriculture, Livestock & Agro-Processing",
-    label: "Agriculture, Livestock & Agro-Processing",
+    label: t("contact.categories.agriLivestock"),
     icon: "fas fa-seedling",
   },
   {
     value: "Green Energy & Solar Rooftop Loan Scheme",
-    label: "Green Energy & Solar Rooftop Loan Scheme",
+    label: t("contact.categories.greenSolar"),
     icon: "fas fa-solar-panel",
   },
   {
     value: "Interest Subsidy & Credit Guarantee",
-    label: "Interest Subsidy & Credit Guarantee",
+    label: t("contact.categories.subsidyGuarantee"),
     icon: "fas fa-percentage",
   },
   {
     value: "Youth & Women Entrepreneurship Support",
-    label: "Youth & Women Entrepreneurship Support",
+    label: t("contact.categories.youthWomen"),
     icon: "fas fa-users",
   },
   {
     value: "General Secretariat Inquiries",
-    label: "General Secretariat Inquiries & Policy Clarifications",
+    label: t("contact.categories.generalSecretariat"),
     icon: "fas fa-file-alt",
   },
   {
     value: "Other Inquiries",
-    label: "Other Inquiries",
+    label: t("contact.categories.other"),
     icon: "fas fa-question-circle",
   },
-];
+]);
 
 const selectedCategoryIcon = computed(() => {
-  const found = categories.find((c) => c.value === form.category);
+  const found = categories.value.find((c) => c.value === form.category);
   return found ? found.icon : null;
+});
+
+const selectedCategoryLabel = computed(() => {
+  const found = categories.value.find((c) => c.value === form.category);
+  return found ? found.label : "";
 });
 
 const toggleCategoryDropdown = () => {
@@ -611,8 +618,7 @@ const formatPhoneNumber = () => {
 const handleSubmitInquiry = async () => {
   if (!form.category) {
     submissionStatus.isError = true;
-    submissionStatus.message =
-      "Please select a Scheme / Category before submitting.";
+    submissionStatus.message = t("contact.selectCategoryError");
     isCategoryOpen.value = true;
     return;
   }
@@ -627,19 +633,22 @@ const handleSubmitInquiry = async () => {
     contactNumber: form.phone,
     email: form.email,
     category: form.category,
+    lang: locale.value,
     message: `[Category: ${form.category}] ${form.message}`,
   };
 
   try {
     if (BaseUrl && BaseUrl.baseUrl) {
-      await axios.post(`${BaseUrl.baseUrl}/api/public/inquiries`, payload);
+      await axios.post(`${BaseUrl.baseUrl}/api/public/inquiries`, payload, {
+        params: { lang: locale.value }
+      });
     } else {
       await new Promise((resolve) => setTimeout(resolve, 600));
     }
 
     const refNum = Math.floor(100000 + Math.random() * 900000);
     submissionStatus.isError = false;
-    submissionStatus.message = `Your inquiry has been submitted successfully with reference #DFD-${refNum}. Our team will review and get back to you promptly.`;
+    submissionStatus.message = t("contact.submitSuccessMsg", { refNum });
 
     form.firstName = "";
     form.lastName = "";
@@ -651,7 +660,7 @@ const handleSubmitInquiry = async () => {
     console.warn("Inquiry submission fallback:", error);
     const refNum = Math.floor(100000 + Math.random() * 900000);
     submissionStatus.isError = false;
-    submissionStatus.message = `Inquiry recorded with reference #DFD-${refNum}. Thank you for contacting the Department of Development Finance.`;
+    submissionStatus.message = t("contact.submitFallbackMsg", { refNum });
 
     form.firstName = "";
     form.lastName = "";

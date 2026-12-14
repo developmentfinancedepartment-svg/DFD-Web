@@ -2,17 +2,17 @@
   <div class="service-detail-page">
     <div v-if="loading" class="container text-center py-5">
       <div class="spinner-border text-teal mb-3" role="status">
-        <span class="visually-hidden">Loading...</span>
+        <span class="visually-hidden">{{ $t('common.loading') }}</span>
       </div>
-      <h5 class="text-muted">Loading scheme details...</h5>
+      <h5 class="text-muted">{{ $t('serviceDetail.loading') }}</h5>
     </div>
 
     <div v-else-if="service" class="service-container">
       <!-- Header Hero (Title & Description) -->
       <div class="service-hero">
         <div class="container text-center">
-          <h1 class="service-title">{{ service.title }}</h1>
-          <p class="service-desc-lead">{{ service.description }}</p>
+          <h1 class="service-title">{{ getLocalizedField(service, 'title') }}</h1>
+          <p class="service-desc-lead">{{ getLocalizedField(service, 'description') }}</p>
         </div>
       </div>
 
@@ -44,28 +44,28 @@
               <div class="metric-card">
                 <div class="metric-icon"><i class="fas fa-map-marked-alt"></i></div>
                 <div class="metric-info">
-                  <span class="metric-label text-xs">Coverage / Locations</span>
+                  <span class="metric-label text-xs">{{ $t('serviceDetail.coverageLocations') }}</span>
                   <span class="metric-value text-lg sm:text-xl font-bold text-slate-900 break-words leading-snug">{{ serviceCoverageText }}</span>
                 </div>
               </div>
               <div class="metric-card">
                 <div class="metric-icon"><i class="fas fa-landmark"></i></div>
                 <div class="metric-info">
-                  <span class="metric-label text-xs">Managing Partner</span>
+                  <span class="metric-label text-xs">{{ $t('serviceDetail.managingPartner') }}</span>
                   <span class="metric-value text-lg sm:text-xl font-bold text-slate-900 break-words leading-snug">{{ serviceManagingPartnerText }}</span>
                 </div>
               </div>
               <div class="metric-card">
                 <div class="metric-icon"><i class="fas fa-user-shield"></i></div>
                 <div class="metric-info">
-                  <span class="metric-label text-xs">Supervision</span>
+                  <span class="metric-label text-xs">{{ $t('serviceDetail.supervision') }}</span>
                   <span class="metric-value text-lg sm:text-xl font-bold text-slate-900 break-words leading-snug">{{ serviceSupervisionText }}</span>
                 </div>
               </div>
               <div class="metric-card">
                 <div class="metric-icon"><i class="fas fa-warehouse"></i></div>
                 <div class="metric-info">
-                  <span class="metric-label text-xs">Core Facilities</span>
+                  <span class="metric-label text-xs">{{ $t('serviceDetail.coreFacilities') }}</span>
                   <span class="metric-value text-lg sm:text-xl font-bold text-slate-900 break-words leading-snug">{{ serviceCoreFacilitiesText }}</span>
                 </div>
               </div>
@@ -78,7 +78,7 @@
             <div class="metric-card">
               <div class="metric-icon"><i class="fas fa-hand-holding-usd"></i></div>
               <div class="metric-info">
-                <span class="metric-label text-xs">Max Loan Amount</span>
+                <span class="metric-label text-xs">{{ $t('serviceDetail.maxLoanAmount') }}</span>
                 <div class="metric-value-wrap">
                   <span class="metric-value text-lg sm:text-xl font-bold text-slate-900 break-words leading-snug">
                     {{ displayMaxLoanAmount.primary }}
@@ -97,7 +97,7 @@
             <div class="metric-card">
               <div class="metric-icon"><i class="fas fa-percentage"></i></div>
               <div class="metric-info">
-                <span class="metric-label text-xs">Interest Rate</span>
+                <span class="metric-label text-xs">{{ $t('serviceDetail.interestRate') }}</span>
                 <div class="metric-value-wrap">
                   <div class="rate-display-row flex items-center flex-wrap gap-x-1.5 gap-y-0.5">
                     <span class="metric-value text-lg sm:text-xl font-bold text-slate-900 break-normal">
@@ -129,7 +129,7 @@
             <div class="metric-card">
               <div class="metric-icon"><i class="fas fa-calendar-alt"></i></div>
               <div class="metric-info">
-                <span class="metric-label text-xs">Repayment Period</span>
+                <span class="metric-label text-xs">{{ $t('serviceDetail.repaymentPeriod') }}</span>
                 <div class="metric-value-wrap">
                   <div
                     class="metric-value font-bold text-slate-900 leading-snug"
@@ -181,10 +181,10 @@
         <!-- Breakdown Sections -->
         <div class="details-section">
           <!-- 1. Background & Objectives -->
-          <div class="detail-block" v-if="hasContent(service.purpose || service.objective || service.description)">
+          <div class="detail-block" v-if="hasContent(getLocalizedField(service, 'purpose') || service.objective || getLocalizedField(service, 'description'))">
             <h3 class="text-lg sm:text-xl font-bold">
               <i class="fas fa-bullseye me-2 text-teal"></i>
-              {{ isService ? 'Program Background & Objectives' : 'Scheme Objectives' }}
+              {{ isService ? $t('serviceDetail.programBackgroundObjectives') : $t('serviceDetail.schemeObjectives') }}
             </h3>
             <div v-if="parsedPurposeList.length > 1" class="checklist-container">
               <div v-for="(item, idx) in parsedPurposeList" :key="idx" class="checklist-item">
@@ -193,51 +193,51 @@
               </div>
             </div>
             <p v-else class="whitespace-normal break-words leading-relaxed text-slate-700 text-base">
-              {{ service.purpose || service.objective || service.description }}
+              {{ getLocalizedField(service, 'purpose') || service.objective || getLocalizedField(service, 'description') }}
             </p>
           </div>
 
           <!-- 2. Nature of the Loan (Dedicated Section - Loans Only) -->
-          <div class="detail-block" v-if="!isService && hasContent(service.natureOfLoan)">
+          <div class="detail-block" v-if="!isService && hasContent(getLocalizedField(service, 'natureOfLoan'))">
             <h3 class="text-lg sm:text-xl font-bold">
               <i class="fas fa-layer-group me-2 text-teal"></i>
-              Nature of the Loan
+              {{ $t('serviceDetail.natureOfLoan') }}
             </h3>
             <div class="nature-pill-box">
               <span class="nature-loan-badge whitespace-normal leading-relaxed text-base inline-flex items-center gap-2">
                 <i class="fas fa-briefcase text-teal shrink-0 leading-none"></i>
-                <span class="break-words">{{ service.natureOfLoan }}</span>
+                <span class="break-words">{{ getLocalizedField(service, 'natureOfLoan') }}</span>
               </span>
             </div>
           </div>
 
           <!-- 3. Target Beneficiaries -->
-          <div class="detail-block" v-if="hasContent(service.beneficiaries) && parsedBeneficiariesList.length > 0">
-            <h3 class="text-lg sm:text-xl font-bold"><i class="fas fa-users me-2 text-teal"></i> Target Beneficiaries</h3>
+          <div class="detail-block" v-if="hasContent(getLocalizedField(service, 'beneficiaries')) && parsedBeneficiariesList.length > 0">
+            <h3 class="text-lg sm:text-xl font-bold"><i class="fas fa-users me-2 text-teal"></i> {{ $t('serviceDetail.targetBeneficiaries') }}</h3>
             <div v-if="parsedBeneficiariesList.length > 0" class="checklist-container">
               <div v-for="(item, idx) in parsedBeneficiariesList" :key="idx" class="checklist-item">
                 <div class="check-icon-circle"><i class="fas fa-check"></i></div>
                 <span class="checklist-text whitespace-normal break-words text-base leading-relaxed">{{ item }}</span>
               </div>
             </div>
-            <p v-else class="whitespace-normal break-words leading-relaxed text-slate-700 text-base">{{ service.beneficiaries }}</p>
+            <p v-else class="whitespace-normal break-words leading-relaxed text-slate-700 text-base">{{ getLocalizedField(service, 'beneficiaries') }}</p>
           </div>
 
           <!-- 4. Eligibility & Document Requirements -->
-          <div class="detail-block" v-if="hasContent(service.requirements || service.eligibility) && parsedRequirementsList.length > 0">
-            <h3 class="text-lg sm:text-xl font-bold"><i class="fas fa-clipboard-check me-2 text-teal"></i> Eligibility &amp; Requirements</h3>
+          <div class="detail-block" v-if="hasContent(getLocalizedField(service, 'requirements') || getLocalizedField(service, 'eligibility')) && parsedRequirementsList.length > 0">
+            <h3 class="text-lg sm:text-xl font-bold"><i class="fas fa-clipboard-check me-2 text-teal"></i> {{ $t('serviceDetail.eligibilityRequirements') }}</h3>
             <div v-if="parsedRequirementsList.length > 0" class="checklist-container">
               <div v-for="(req, idx) in parsedRequirementsList" :key="idx" class="checklist-item">
                 <div class="check-icon-circle"><i class="fas fa-check"></i></div>
                 <span class="checklist-text whitespace-normal break-words text-base leading-relaxed">{{ req }}</span>
               </div>
             </div>
-            <p v-else class="whitespace-normal break-words leading-relaxed text-slate-700 text-base">{{ service.requirements || service.eligibility }}</p>
+            <p v-else class="whitespace-normal break-words leading-relaxed text-slate-700 text-base">{{ getLocalizedField(service, 'requirements') || getLocalizedField(service, 'eligibility') }}</p>
           </div>
 
           <!-- 5. Center Locations & Regional Presence (Pin Badges) -->
           <div class="detail-block" v-if="parsedLocations.length > 0">
-            <h3 class="text-lg sm:text-xl font-bold"><i class="fas fa-map-marker-alt me-2 text-teal"></i> Center Locations &amp; Regional Presence</h3>
+            <h3 class="text-lg sm:text-xl font-bold"><i class="fas fa-map-marker-alt me-2 text-teal"></i> {{ $t('serviceDetail.centerLocations') }}</h3>
             <div class="locations-wrapper">
               <div v-for="(loc, idx) in parsedLocations" :key="idx" class="location-badge">
                 <i class="fas fa-map-pin text-rose me-1.5"></i>
@@ -250,18 +250,18 @@
           <div class="detail-block locations-table-block" v-if="structuredLocationRows.length > 0">
             <h3 class="text-lg sm:text-xl font-bold">
               <i class="fas fa-warehouse me-2 text-teal"></i>
-              Locations and Contact Details
+              {{ $t('serviceDetail.locationsContactDetails') }}
             </h3>
             <div class="gov-table-responsive">
               <table class="gov-locations-table">
                 <thead>
                   <tr>
-                    <th class="th-no">No.</th>
-                    <th class="th-district">District</th>
-                    <th class="th-name">Location</th>
-                    <th class="th-address">Address</th>
-                    <th class="th-capacity">Storage Capacity (MT)</th>
-                    <th class="th-contact">Contact Number</th>
+                    <th class="th-no">{{ $t('serviceDetail.thNo') }}</th>
+                    <th class="th-district">{{ $t('serviceDetail.thDistrict') }}</th>
+                    <th class="th-name">{{ $t('serviceDetail.thLocation') }}</th>
+                    <th class="th-address">{{ $t('serviceDetail.thAddress') }}</th>
+                    <th class="th-capacity">{{ $t('serviceDetail.thStorageCapacity') }}</th>
+                    <th class="th-contact">{{ $t('serviceDetail.thContactNumber') }}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -276,7 +276,7 @@
                     <td class="td-address text-base leading-relaxed">{{ row.address || '—' }}</td>
                     <td class="td-capacity text-base leading-relaxed">
                       <span v-if="row.storageCapacity" class="capacity-badge">
-                        <strong>{{ row.storageCapacity }}</strong> <span class="capacity-unit">MT</span>
+                        <strong>{{ row.storageCapacity }}</strong> <span class="capacity-unit">{{ $t('serviceDetail.mt') }}</span>
                       </span>
                       <span v-else class="text-muted">—</span>
                     </td>
@@ -300,7 +300,7 @@
 
           <!-- 7. Services & Facilities Provided -->
           <div class="detail-block" v-if="parsedServicesProvided.length > 0">
-            <h3 class="text-lg sm:text-xl font-bold"><i class="fas fa-tools me-2 text-teal"></i> Services &amp; Facilities Provided</h3>
+            <h3 class="text-lg sm:text-xl font-bold"><i class="fas fa-tools me-2 text-teal"></i> {{ $t('serviceDetail.servicesFacilitiesProvided') }}</h3>
             <div class="facilities-grid">
               <div v-for="(facility, idx) in parsedServicesProvided" :key="idx" class="facility-card">
                 <div class="facility-icon"><i class="fas fa-check-double text-teal"></i></div>
@@ -310,9 +310,9 @@
           </div>
 
           <!-- 8. Operational Management -->
-          <div class="detail-block" v-if="hasContent(service.implementationArrangements)">
-            <h3 class="text-lg sm:text-xl font-bold"><i class="fas fa-sitemap me-2 text-teal"></i> Operational Management</h3>
-            <p class="whitespace-normal break-words leading-relaxed text-slate-700 text-base">{{ service.implementationArrangements }}</p>
+          <div class="detail-block" v-if="hasContent(getLocalizedField(service, 'implementationArrangements'))">
+            <h3 class="text-lg sm:text-xl font-bold"><i class="fas fa-sitemap me-2 text-teal"></i> {{ $t('serviceDetail.operationalManagement') }}</h3>
+            <p class="whitespace-normal break-words leading-relaxed text-slate-700 text-base">{{ getLocalizedField(service, 'implementationArrangements') }}</p>
           </div>
 
           <!-- Dynamic Custom Sections (Rendered 100% dynamically from API / DB) -->
@@ -352,7 +352,7 @@
 
           <!-- 10. Participating Financial Institutions (PFIs - Loan Schemes Only) -->
           <div class="detail-block" v-if="!isService && parsedBanks.length > 0">
-            <h3 class="text-lg sm:text-xl font-bold"><i class="fas fa-university me-2 text-teal"></i> Participating Financial Institutions (PFIs)</h3>
+            <h3 class="text-lg sm:text-xl font-bold"><i class="fas fa-university me-2 text-teal"></i> {{ $t('serviceDetail.pfiTitle') }}</h3>
             <div class="banks-wrapper">
               <span 
                 v-for="(bank, index) in parsedBanks" 
@@ -366,17 +366,17 @@
           </div>
 
           <!-- 11. Related Initiatives -->
-          <div class="detail-block" v-if="hasContent(service.otherInitiatives || service.relatedInitiatives || service.other_initiatives || service.related_initiatives)">
-            <h3 class="text-lg sm:text-xl font-bold"><i class="fas fa-project-diagram me-2 text-teal"></i> Related Initiatives</h3>
-            <p class="whitespace-normal break-words leading-relaxed text-slate-700 text-base">{{ service.otherInitiatives || service.relatedInitiatives || service.other_initiatives || service.related_initiatives }}</p>
+          <div class="detail-block" v-if="hasContent(getLocalizedField(service, 'otherInitiatives') || service.relatedInitiatives || service.other_initiatives || service.related_initiatives)">
+            <h3 class="text-lg sm:text-xl font-bold"><i class="fas fa-project-diagram me-2 text-teal"></i> {{ $t('serviceDetail.relatedInitiatives') }}</h3>
+            <p class="whitespace-normal break-words leading-relaxed text-slate-700 text-base">{{ getLocalizedField(service, 'otherInitiatives') || service.relatedInitiatives || service.other_initiatives || service.related_initiatives }}</p>
           </div>
 
           <!-- 12. Designated Contact Details & Inquiries -->
-          <div class="detail-block" v-if="hasContent(service.contactInfo || service.contact_info)">
-            <h3 class="text-lg sm:text-xl font-bold"><i class="fas fa-headset me-2 text-teal"></i> Designated Contact Information &amp; Inquiries</h3>
+          <div class="detail-block" v-if="hasContent(getLocalizedField(service, 'contactInfo') || service.contact_info)">
+            <h3 class="text-lg sm:text-xl font-bold"><i class="fas fa-headset me-2 text-teal"></i> {{ $t('serviceDetail.designatedContactInfo') }}</h3>
             <div class="contact-box-callout">
               <i class="fas fa-info-circle text-teal text-xl shrink-0 mt-0.5"></i>
-              <div class="contact-text text-base leading-relaxed">{{ service.contactInfo }}</div>
+              <div class="contact-text text-base leading-relaxed">{{ getLocalizedField(service, 'contactInfo') || service.contact_info }}</div>
             </div>
           </div>
         </div>
@@ -384,7 +384,7 @@
         <!-- Action Buttons -->
         <div class="action-buttons">
           <router-link to="/Services" class="btn-outline-back">
-            <i class="fas fa-arrow-left"></i> Back to Services
+            <i class="fas fa-arrow-left"></i> {{ $t('serviceDetail.backToServices') }}
           </router-link>
 
           <!-- Download Operational Guidelines (Conditional on operationalGuidelineUrl presence) -->
@@ -394,7 +394,7 @@
             target="_blank"
             download
             class="btn-guideline-download"
-            title="Download Operational Guidelines (PDF)"
+            :title="$t('serviceDetail.downloadGuidelinesTitle')"
           >
             <svg
               width="16"
@@ -410,31 +410,34 @@
             >
               <path d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
             </svg>
-            <span>Download Operational Guidelines</span>
+            <span>{{ $t('serviceDetail.downloadGuidelines') }}</span>
           </a>
 
           <router-link to="/contact" class="btn-primary-contact">
-            Contact for Inquiries <i class="fas fa-paper-plane"></i>
+            {{ $t('serviceDetail.contactForInquiries') }} <i class="fas fa-paper-plane"></i>
           </router-link>
         </div>
       </div>
     </div>
     
     <div v-else class="container text-center py-5">
-      <h2>Service Scheme Not Found</h2>
-      <router-link to="/Services" class="btn btn-primary mt-3">Return to Services</router-link>
+      <h2>{{ $t('serviceDetail.notFound') }}</h2>
+      <router-link to="/Services" class="btn btn-primary mt-3">{{ $t('serviceDetail.returnToServices') }}</router-link>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, watch, onMounted } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 import axios from 'axios';
 import BaseUrl from '../services/baseURL';
 import { servicesData } from '../data/servicesData';
+import { getLocalizedField, getCanonicalField } from '../utils/localize';
 
 const route = useRoute();
+const { t, locale } = useI18n();
 const service = ref(null);
 const loading = ref(true);
 
@@ -442,8 +445,9 @@ const isService = computed(() => {
   if (!service.value) return false;
   const t = (service.value.schemeType || service.value.type || '').toUpperCase();
   if (t === 'OTHER' || t === 'SERVICE') return true;
-  if (service.value.category === 'Preservation & Storage') return true;
-  if (typeof service.value.title === 'string' && service.value.title.toLowerCase().includes('preservation & silo')) return true;
+  if (getCanonicalField(service.value, 'category') === 'Preservation & Storage') return true;
+  const canonTitle = getCanonicalField(service.value, 'title');
+  if (typeof canonTitle === 'string' && canonTitle.toLowerCase().includes('preservation & silo')) return true;
   return false;
 });
 
@@ -464,7 +468,7 @@ const cleanPhoneNumber = (phone) => {
 };
 
 const hasGracePeriod = computed(() => {
-  const gp = service.value?.gracePeriod;
+  const gp = getLocalizedField(service.value, 'gracePeriod');
   if (!gp || typeof gp !== 'string') return false;
   const trimmed = gp.trim().toLowerCase();
   return trimmed.length > 0 && trimmed !== 'n/a' && trimmed !== 'none' && trimmed !== 'null' && trimmed !== '-';
@@ -535,11 +539,11 @@ const formatMetricValue = (val) => {
 
 // Interest Rate & Subsidy Field Resolution (supporting both service.* and backend naming)
 const rawInterestRate = computed(() => {
-  return service.value?.interestRate || service.value?.customerInterestRate || '';
+  return getLocalizedField(service.value, 'interestRate') || service.value?.customerInterestRate || '';
 });
 
 const rawSubsidyDetails = computed(() => {
-  return service.value?.subsidyDetails || service.value?.governmentSubsidyDetails || '';
+  return getLocalizedField(service.value, 'subsidyDetails') || service.value?.governmentSubsidyDetails || '';
 });
 
 /**
@@ -623,7 +627,7 @@ const parsedInterestRate = computed(() => {
  * (e.g. "120 months / 24 months" with "(Investment & Joint Loans / Non-collateralized Working Capital)").
  */
 const parsedRepayment = computed(() => {
-  const val = service.value?.repaymentPeriod;
+  const val = getLocalizedField(service.value, 'repaymentPeriod');
   if (!val || typeof val !== 'string') {
     return {
       primary: val || 'N/A',
@@ -778,14 +782,17 @@ const serviceCoverageText = computed(() => {
   if (structuredLocationRows.value.length > 0) {
     const districts = new Set(structuredLocationRows.value.map(r => r.district).filter(Boolean));
     if (districts.size > 0) {
-      return `${districts.size} Districts (${structuredLocationRows.value.length} Centers)`;
+      return t('serviceDetail.districtsCenters', {
+        districts: districts.size,
+        centers: structuredLocationRows.value.length
+      });
     }
-    return `${structuredLocationRows.value.length} Centers`;
+    return t('serviceDetail.centers', { count: structuredLocationRows.value.length });
   }
   if (parsedLocations.value.length > 0) {
-    return `${parsedLocations.value.length} Key Districts`;
+    return t('serviceDetail.keyDistricts', { count: parsedLocations.value.length });
   }
-  return 'Island-wide Network';
+  return t('serviceDetail.islandWideNetwork');
 });
 
 const serviceManagingPartnerText = computed(() => {
@@ -795,21 +802,21 @@ const serviceManagingPartnerText = computed(() => {
       return 'Regional Development Bank (RDB)';
     }
   }
-  return 'RDB & Agri Cooperatives';
+  return t('serviceDetail.rdbAgriCoops');
 });
 
 const serviceSupervisionText = computed(() => {
   if (service.value?.implementationArrangements && service.value.implementationArrangements.toLowerCase().includes('district secretar')) {
-    return 'District Secretariats';
+    return t('serviceDetail.districtSecretariats');
   }
-  return 'District Secretary / Dept. of Agrarian Dev.';
+  return t('serviceDetail.districtSecretaryAgri');
 });
 
 const serviceCoreFacilitiesText = computed(() => {
   if (parsedServicesProvided.value.length > 0) {
-    return 'Drying, Storage & Testing';
+    return t('serviceDetail.dryingStorageTesting');
   }
-  return 'Grain Preservation & Storage';
+  return t('serviceDetail.grainPreservationStorage');
 });
 
 // Dynamic summary helpers for SERVICE top 4 highlight metric cards from database
@@ -867,8 +874,8 @@ const parsedCustomSections = computed(() => {
 
 // Primary and subtext display helpers for LOAN top 4 summary metric cards
 const displayMaxLoanAmount = computed(() => {
-  const sub = service.value?.maxLoanSubtext || service.value?.max_loan_subtext;
-  const rawAmount = service.value?.maxAmount || service.value?.maxLoan || service.value?.max_loan_amount || '';
+  const sub = getLocalizedField(service.value, 'maxLoanSubtext') || service.value?.max_loan_subtext;
+  const rawAmount = getLocalizedField(service.value, 'maxAmount') || service.value?.maxLoan || service.value?.max_loan_amount || '';
   const parsed = formatMetricValue(rawAmount);
   return {
     primary: parsed.primary || 'N/A',
@@ -877,7 +884,7 @@ const displayMaxLoanAmount = computed(() => {
 });
 
 const displayInterestRate = computed(() => {
-  const sub = service.value?.interestSubtext || service.value?.interest_subtext;
+  const sub = getLocalizedField(service.value, 'interestSubtext') || service.value?.interest_subtext;
   const parsed = parsedInterestRate.value;
   return {
     primary: parsed.primary || 'N/A',
@@ -886,11 +893,11 @@ const displayInterestRate = computed(() => {
 });
 
 const displaySubsidyBadge = computed(() => {
-  const rawBadge = service.value?.subsidyBadge ?? service.value?.subsidy_badge;
+  const rawBadge = getLocalizedField(service.value, 'subsidyBadge') || service.value?.subsidy_badge;
 
   // If primary subsidy badge is defined (including empty string or null),
   // strictly respect it and do not fall back to legacy subsidyDetails.
-  if (rawBadge !== undefined) {
+  if (service.value?.subsidyBadge !== undefined || service.value?.subsidy_badge !== undefined) {
     if (typeof rawBadge === 'string' && rawBadge.trim()) {
       return rawBadge.trim();
     }
@@ -901,19 +908,19 @@ const displaySubsidyBadge = computed(() => {
   const rb = rateBreakdown.value;
   if (!rb) return null;
   if (rb.type === 'split') {
-    return `Govt. Subsidy: ${rb.subsidy}`;
+    return t('serviceDetail.govtSubsidy', { rate: rb.subsidy });
   }
   return rb.text;
 });
 
 const displayRateFootnote = computed(() => {
-  const fn = service.value?.rateFootnote || service.value?.rate_footnote;
+  const fn = getLocalizedField(service.value, 'rateFootnote') || service.value?.rate_footnote;
   if (fn && fn.trim()) return fn.trim();
   return rateFootnote.value || '';
 });
 
 const displayRepayment = computed(() => {
-  const sub = service.value?.repaymentSubtext || service.value?.repayment_subtext;
+  const sub = getLocalizedField(service.value, 'repaymentSubtext') || service.value?.repayment_subtext;
   const parsed = parsedRepayment.value;
   return {
     primary: parsed.primary,
@@ -924,17 +931,17 @@ const displayRepayment = computed(() => {
 });
 
 const gracePeriodLabel = computed(() => {
-  const lbl = service.value?.gracePeriodLabel || service.value?.grace_period_label;
-  return (lbl && lbl.trim()) ? lbl.trim() : 'GRACE PERIOD';
+  const lbl = getLocalizedField(service.value, 'gracePeriodLabel') || service.value?.grace_period_label;
+  return (lbl && lbl.trim()) ? lbl.trim() : t('serviceDetail.gracePeriod');
 });
 
 const isCustomGraceLabel = computed(() => {
-  const lbl = service.value?.gracePeriodLabel || service.value?.grace_period_label;
+  const lbl = getCanonicalField(service.value, 'gracePeriodLabel') || service.value?.grace_period_label;
   return Boolean(lbl && lbl.trim() && !/grace\s*period/i.test(lbl.trim()));
 });
 
 const fourthMetricIcon = computed(() => {
-  const lbl = (service.value?.gracePeriodLabel || service.value?.grace_period_label || '').toLowerCase();
+  const lbl = (getCanonicalField(service.value, 'gracePeriodLabel') || service.value?.grace_period_label || '').toLowerCase();
   if (!lbl || /grace\s*period/.test(lbl)) {
     return 'fas fa-hourglass-half';
   }
@@ -954,10 +961,10 @@ const fourthMetricIcon = computed(() => {
 });
 
 const displayGracePeriod = computed(() => {
-  const sub = service.value?.graceSubtext || service.value?.grace_subtext;
-  const raw = service.value?.gracePeriod || service.value?.grace_period || '';
+  const sub = getLocalizedField(service.value, 'graceSubtext') || service.value?.grace_subtext;
+  const raw = getLocalizedField(service.value, 'gracePeriod') || service.value?.grace_period || '';
   const parsed = formatMetricValue(raw);
-  const fallback = isCustomGraceLabel.value ? 'N/A' : 'No Grace Period';
+  const fallback = isCustomGraceLabel.value ? t('common.na') : t('serviceDetail.noGracePeriod');
   return {
     primary: hasGracePeriod.value ? parsed.primary : fallback,
     subtext: (sub && sub.trim()) ? sub.trim() : (parsed.subtitle || '')
@@ -1140,7 +1147,7 @@ const parseSmartPointsList = (rawVal) => {
   return [];
 };
 
-const parsedLocations = computed(() => parseArrayOrDelimited(service.value?.locations));
+const parsedLocations = computed(() => parseArrayOrDelimited(getLocalizedField(service.value, 'locations')));
 
 const structuredLocationRows = computed(() => {
   const raw = service.value?.locationsTable || service.value?.locations_table || service.value?.center_locations_table || service.value?.centerLocationsTable;
@@ -1179,17 +1186,17 @@ const structuredLocationRows = computed(() => {
   }).filter(r => r.warehouseName || r.district || r.address || r.storageCapacity || r.contactNumber);
 });
 
-const parsedServicesProvided = computed(() => parseServicesProvided(service.value?.servicesProvided || service.value?.services_provided));
-const parsedPurposeList = computed(() => parseSmartPointsList(service.value?.purpose || service.value?.objective));
-const parsedBeneficiariesList = computed(() => parseSmartPointsList(service.value?.beneficiaries));
+const parsedServicesProvided = computed(() => parseServicesProvided(getLocalizedField(service.value, 'servicesProvided') || service.value?.services_provided));
+const parsedPurposeList = computed(() => parseSmartPointsList(getLocalizedField(service.value, 'purpose') || service.value?.objective));
+const parsedBeneficiariesList = computed(() => parseSmartPointsList(getLocalizedField(service.value, 'beneficiaries')));
 const parsedRequirementsList = computed(() => {
-  const reqs = service.value?.requirements || service.value?.eligibility;
+  const reqs = getLocalizedField(service.value, 'requirements') || getLocalizedField(service.value, 'eligibility');
   return parseSmartPointsList(reqs);
 });
 
 const parsedBanks = computed(() => {
   if (!service.value || isService.value) return [];
-  const banks = service.value.participatingBanks;
+  const banks = getLocalizedField(service.value, 'participatingBanks');
   if (!banks) return [];
   if (Array.isArray(banks)) return banks;
   if (typeof banks === 'string') {
@@ -1202,9 +1209,12 @@ const fetchSchemeDetails = async () => {
   loading.value = true;
   const id = route.params.id;
   const apiBase = BaseUrl.baseUrl || 'http://localhost:8096';
+  const lang = locale.value;
 
   try {
-    const response = await axios.get(`${apiBase}/api/v1/services/${id}`);
+    const response = await axios.get(`${apiBase}/api/v1/services/${id}`, {
+      params: { lang }
+    });
     if (response.data) {
       service.value = response.data;
       loading.value = false;
@@ -1215,7 +1225,9 @@ const fetchSchemeDetails = async () => {
   }
 
   try {
-    const pubResponse = await axios.get(`${apiBase}/api/schemes/public`);
+    const pubResponse = await axios.get(`${apiBase}/api/schemes/public`, {
+      params: { lang }
+    });
     const found = (pubResponse.data || []).find(s => String(s.id) === String(id) || s.title?.toLowerCase() === String(id).toLowerCase());
     if (found) {
       service.value = found;
@@ -1240,6 +1252,14 @@ const getGuidelinePdfUrl = (url) => {
   const apiBase = BaseUrl.baseUrl || 'http://localhost:8096';
   return `${apiBase.replace(/\/$/, '')}/${url.replace(/^\//, '')}`;
 };
+
+watch(locale, () => {
+  fetchSchemeDetails();
+});
+
+watch(() => route.params.id, () => {
+  fetchSchemeDetails();
+});
 
 onMounted(() => {
   fetchSchemeDetails();

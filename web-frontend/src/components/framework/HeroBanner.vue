@@ -19,15 +19,15 @@
 
           <div class="hero-overlay">
             <p class="hero-tagline text-amber-400">
-              {{ slides[currentSlide].tagline }}
+              {{ $t('home.heroTagline') }}
             </p>
             <div class="hero-title">
-              <div class="title-line-1">To Strengthen</div>
-              <div class="title-line-1">The Economy true</div>
-              <div class="title-line-2">Financial Assistance</div>
+              <div class="title-line-1">{{ $t('home.heroTitleLine1') }}</div>
+              <div class="title-line-1">{{ $t('home.heroTitleLine2') }}</div>
+              <div class="title-line-2">{{ $t('home.heroTitleLine3') }}</div>
             </div>
             <router-link :to="slides[currentSlide].link" class="hero-btn">
-              <i class="fas fa-file-invoice-dollar"></i> READ MORE &rarr;
+              <i class="fas fa-file-invoice-dollar"></i> {{ $t('common.readMore') }} &rarr;
             </router-link>
           </div>
         </div>
